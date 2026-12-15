@@ -105,13 +105,47 @@ void main() {
       title: 'Bus',
       date: DateTime(2026, 2, 15),
     );
-    await db
-        .into(db.budgets)
+    final projectId = await db
+        .into(db.projects)
         .insert(
-          BudgetsCompanion.insert(
-            periodId: first.id,
-            categoryId: Value<int>(foodId),
-            limitMinor: 500000,
+          ProjectsCompanion.insert(
+            name: 'Client App',
+            clientName: const Value<String?>('Acme'),
+            targetAmountMinor: const Value<int?>(1000000),
+            startDate: DateTime(2026, 1, 10),
+          ),
+        );
+    final memberId = await db
+        .into(db.projectMembers)
+        .insert(
+          ProjectMembersCompanion.insert(
+            projectId: projectId,
+            name: 'Ahmed',
+            role: const Value<String?>('Designer'),
+            agreedAmountMinor: const Value<int?>(200000),
+          ),
+        );
+    await db
+        .into(db.projectEntries)
+        .insert(
+          ProjectEntriesCompanion.insert(
+            projectId: projectId,
+            type: 'income',
+            amountMinor: 500000,
+            title: 'Deposit',
+            date: DateTime(2026, 1, 12),
+          ),
+        );
+    await db
+        .into(db.projectEntries)
+        .insert(
+          ProjectEntriesCompanion.insert(
+            projectId: projectId,
+            type: 'member_payout',
+            amountMinor: 100000,
+            title: 'First payout',
+            memberId: Value<int?>(memberId),
+            date: DateTime(2026, 1, 15),
           ),
         );
     final goal = await savings.createGoal(
@@ -179,7 +213,9 @@ void main() {
     expect(await count(db2.financialPeriods), 2);
     expect(await count(db2.transactions), 4);
     expect(await count(db2.categories), 3);
-    expect(await count(db2.budgets), 1);
+    expect(await count(db2.projects), 1);
+    expect(await count(db2.projectMembers), 1);
+    expect(await count(db2.projectEntries), 2);
     expect(await count(db2.savingsGoals), 1);
     expect(await count(db2.goalMovements), 1);
     expect(await count(db2.recurringTransactions), 1);
@@ -224,12 +260,14 @@ void main() {
       periods.firstWhere((p) => p.id == ids['secondPeriod']).budgetMinor,
       800000,
     );
-    // Available = 1,150,000 - 50,000 = 1,100,000 (budgetMinor is NOT added);
-    // Accumulated Savings = 200,000; Total Funds = 1,300,000.
+    // Archived P1 (opening 900k + bonus 200k - groceries 400k - legacy savings 200k
+    // = 500k leftover auto-saved + 200k legacy savings = 700k total savings).
+    // Active P2: Available = 1,150,000 - 50,000 = 1,100,000 (budgetMinor is NOT added);
+    // Accumulated Savings = 700,000; Total Funds = 1,800,000.
     final periodsRepo = PeriodRepositoryImpl(db2);
     expect(await periodsRepo.getAvailableBalanceMinor(), 1100000);
-    expect(await periodsRepo.getAccumulatedSavingsMinor(), 200000);
-    expect(await periodsRepo.getTotalFundsMinor(), 1300000);
+    expect(await periodsRepo.getAccumulatedSavingsMinor(), 700000);
+    expect(await periodsRepo.getTotalFundsMinor(), 1800000);
     // Settings were restored from the backup, not the fresh prefs.
     expect(prefs2.getString('currency'), 'USD');
     expect(prefs2.getInt('default_opening_balance_minor'), 1250000);
@@ -251,7 +289,9 @@ void main() {
       periods: exported.periods,
       transactions: exported.transactions,
       categories: exported.categories,
-      budgets: exported.budgets,
+      projects: exported.projects,
+      projectMembers: exported.projectMembers,
+      projectEntries: exported.projectEntries,
       savingsGoals: exported.savingsGoals,
       goalMovements: exported.goalMovements,
       recurringTransactions: exported.recurringTransactions,
@@ -314,7 +354,9 @@ void main() {
           'createdAt': '2026-01-05T00:00:00.000',
         },
       ],
-      budgets: document.budgets,
+      projects: document.projects,
+      projectMembers: document.projectMembers,
+      projectEntries: document.projectEntries,
       savingsGoals: document.savingsGoals,
       goalMovements: document.goalMovements,
       recurringTransactions: document.recurringTransactions,
@@ -331,8 +373,8 @@ void main() {
     expect(await count(db.financialPeriods), 2);
     final periodsRepo = PeriodRepositoryImpl(db);
     expect(await periodsRepo.getAvailableBalanceMinor(), 1100000);
-    expect(await periodsRepo.getAccumulatedSavingsMinor(), 200000);
-    expect(await periodsRepo.getTotalFundsMinor(), 1300000);
+    expect(await periodsRepo.getAccumulatedSavingsMinor(), 700000);
+    expect(await periodsRepo.getTotalFundsMinor(), 1800000);
   });
 
   test('CSV exports contain headers and resolved names', () async {
@@ -363,7 +405,9 @@ void main() {
     expect(await count(db.financialPeriods), 2);
     expect(await count(db.transactions), 4);
     expect(await count(db.categories), 3);
-    expect(await count(db.budgets), 1);
+    expect(await count(db.projects), 1);
+    expect(await count(db.projectMembers), 1);
+    expect(await count(db.projectEntries), 2);
     expect(await count(db.savingsGoals), 1);
     expect(await count(db.goalMovements), 1);
     expect(await count(db.recurringTransactions), 1);
@@ -375,7 +419,9 @@ void main() {
     expect(await count(db.financialPeriods), 0);
     expect(await count(db.transactions), 0);
     expect(await count(db.categories), 0);
-    expect(await count(db.budgets), 0);
+    expect(await count(db.projects), 0);
+    expect(await count(db.projectMembers), 0);
+    expect(await count(db.projectEntries), 0);
     expect(await count(db.savingsGoals), 0);
     expect(await count(db.goalMovements), 0);
     expect(await count(db.recurringTransactions), 0);

@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// Drift table definitions (schema v2).
+/// Drift table definitions (schema v3).
 ///
 /// Money is stored as integers in minor units (see core/utils/money.dart).
 /// Dates are stored as [DateTime] (Drift persists them as epoch millis).
@@ -74,24 +74,71 @@ class Categories extends Table {
 
 }
 
-class Budgets extends Table {
+class Projects extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get periodId => integer().references(
-        FinancialPeriods,
-        #id,
-        onDelete: KeyAction.cascade,
-      )();
-  // Null means an overall budget for the whole period.
-  IntColumn get categoryId => integer()
-      .nullable()
-      .references(Categories, #id, onDelete: KeyAction.cascade)();
-  IntColumn get limitMinor => integer()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  TextColumn get clientName => text().nullable()();
+  IntColumn get targetAmountMinor => integer().nullable()();
+  DateTimeColumn get startDate => dateTime()();
+  DateTimeColumn get endDate => dateTime().nullable()();
+  // 'active' | 'closed' — multiple active projects are allowed simultaneously.
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get closedAt => dateTime().nullable()();
+
+  @override
+  List<String> get customConstraints => <String>[
+    'CHECK (target_amount_minor IS NULL OR target_amount_minor > 0)',
+  ];
+}
+
+class ProjectMembers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get projectId => integer().references(
+    Projects,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  TextColumn get role => text().nullable()();
+  IntColumn get agreedAmountMinor => integer().nullable()();
   DateTimeColumn get createdAt =>
       dateTime().withDefault(currentDateAndTime)();
 
   @override
   List<String> get customConstraints => <String>[
-    'CHECK (limit_minor > 0)',
+    'CHECK (agreed_amount_minor IS NULL OR agreed_amount_minor > 0)',
+  ];
+}
+
+class ProjectEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get projectId => integer().references(
+    Projects,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  // 'income' | 'expense' | 'member_payout' | 'transfer_to_monthly' |
+  // 'transfer_to_savings'
+  TextColumn get type => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get title => text().withLength(min: 1, max: 200)();
+  IntColumn get memberId => integer()
+      .nullable()
+      .references(ProjectMembers, #id, onDelete: KeyAction.setNull)();
+  IntColumn get linkedTransactionId => integer()
+      .nullable()
+      .references(Transactions, #id, onDelete: KeyAction.setNull)();
+  DateTimeColumn get date => dateTime()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => <String>[
+    'CHECK (amount_minor > 0)',
   ];
 }
 

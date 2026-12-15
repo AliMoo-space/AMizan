@@ -6,6 +6,7 @@ import '../../../../domain/entities/category.dart';
 class CategoriesState extends Equatable {
   const CategoriesState({
     required this.categories,
+    this.hiddenPresetKeys = const <String>{},
     this.isLoading = false,
     this.isSaving = false,
     this.errorCode,
@@ -17,6 +18,7 @@ class CategoriesState extends Equatable {
   );
 
   final List<Category> categories;
+  final Set<String> hiddenPresetKeys;
   final bool isLoading;
   final bool isSaving;
   final String? errorCode;
@@ -43,12 +45,14 @@ class CategoriesState extends Equatable {
 
   CategoriesState copyWith({
     List<Category>? categories,
+    Set<String>? hiddenPresetKeys,
     bool? isLoading,
     bool? isSaving,
     String? errorCode,
     bool clearError = false,
   }) => CategoriesState(
     categories: categories ?? this.categories,
+    hiddenPresetKeys: hiddenPresetKeys ?? this.hiddenPresetKeys,
     isLoading: isLoading ?? this.isLoading,
     isSaving: isSaving ?? this.isSaving,
     errorCode: clearError ? null : (errorCode ?? this.errorCode),
@@ -57,6 +61,7 @@ class CategoriesState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     categories,
+    hiddenPresetKeys,
     isLoading,
     isSaving,
     errorCode,

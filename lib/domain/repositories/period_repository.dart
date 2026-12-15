@@ -26,8 +26,12 @@ abstract class PeriodRepository {
   /// expenses and savings (0 when there is no active period).
   Future<int> getAvailableBalanceMinor();
 
-  /// Accumulated savings recorded across all periods (current + closed).
+  /// Accumulated savings recorded across all periods (current + closed)
+  /// plus direct savings transfers from open projects.
   Future<int> getAccumulatedSavingsMinor();
+
+  /// Total direct transfers from projects into accumulated savings.
+  Future<int> getProjectSavingsTransfersMinor();
 
   /// Total Funds = Available Balance + Accumulated Savings.
   Future<int> getTotalFundsMinor();

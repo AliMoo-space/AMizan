@@ -6,11 +6,11 @@ import 'core/di/injection.dart';
 import 'domain/repositories/recurring_repository.dart';
 import 'domain/usecases/periods/ensure_initial_period.dart';
 import 'domain/usecases/periods/process_overdue_periods.dart';
-import 'features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'features/categories/presentation/cubit/categories_cubit.dart';
 import 'features/data_management/presentation/cubit/data_management_cubit.dart';
 import 'features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'features/periods/presentation/cubit/periods_cubit.dart';
+import 'features/projects/presentation/manager/projects_cubit.dart';
 import 'features/recurring/presentation/cubit/recurring_cubit.dart';
 import 'features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
@@ -64,8 +64,8 @@ Future<void> main() async {
         BlocProvider<PaymentMethodsCubit>(
           create: (_) => getIt<PaymentMethodsCubit>()..load(),
         ),
-        BlocProvider<BudgetsCubit>(
-          create: (_) => getIt<BudgetsCubit>()..load(),
+        BlocProvider<ProjectsCubit>(
+          create: (_) => getIt<ProjectsCubit>()..load(),
         ),
         BlocProvider<StatisticsCubit>(
           create: (_) => getIt<StatisticsCubit>()..load(),

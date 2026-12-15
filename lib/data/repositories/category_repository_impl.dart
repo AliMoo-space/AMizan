@@ -108,8 +108,10 @@ class CategoryRepositoryImpl implements CategoryRepository {
     if (existing == null) {
       throw const NotFoundFailure('category_not_found');
     }
-    final usedBy = await countTransactionsForCategory(id);
-    if (usedBy > 0) {
+    final usedByTransactions = await countTransactionsForCategory(id);
+    final usedByRecurring = await countRecurringForCategory(id);
+    final hasUsage = usedByTransactions > 0 || usedByRecurring > 0;
+    if (hasUsage) {
       if (moveTransactionsToId == null || moveTransactionsToId == id) {
         throw const ValidationFailure('category_has_transactions');
       }
@@ -119,11 +121,20 @@ class CategoryRepositoryImpl implements CategoryRepository {
       }
     }
     await _db.transaction(() async {
-      if (usedBy > 0) {
+      if (usedByTransactions > 0) {
         await (_db.update(_db.transactions)
               ..where((t) => t.categoryId.equals(id)))
             .write(
               TransactionsCompanion(
+                categoryId: Value<int>(moveTransactionsToId!),
+              ),
+            );
+      }
+      if (usedByRecurring > 0) {
+        await (_db.update(_db.recurringTransactions)
+              ..where((r) => r.categoryId.equals(id)))
+            .write(
+              RecurringTransactionsCompanion(
                 categoryId: Value<int>(moveTransactionsToId!),
               ),
             );
@@ -136,6 +147,14 @@ class CategoryRepositoryImpl implements CategoryRepository {
   Future<int> countTransactionsForCategory(int categoryId) async {
     final rows = await (_db.select(_db.transactions)
           ..where((t) => t.categoryId.equals(categoryId)))
+        .get();
+    return rows.length;
+  }
+
+  @override
+  Future<int> countRecurringForCategory(int categoryId) async {
+    final rows = await (_db.select(_db.recurringTransactions)
+          ..where((r) => r.categoryId.equals(categoryId)))
         .get();
     return rows.length;
   }

@@ -1,24 +1,29 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
-import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../domain/entities/category.dart';
-import '../../../periods/presentation/widgets/period_error_text.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 import '../../../common/widgets/empty_state.dart';
+import '../../../periods/presentation/widgets/period_error_text.dart';
+import '../../../recurring/presentation/cubit/recurring_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
+import '../../../transactions/presentation/widgets/pinned_category_presets.dart';
 import '../cubit/categories_cubit.dart';
 import '../cubit/categories_state.dart';
 import '../widgets/category_form_dialog.dart';
 
-/// Manage categories, split into income and expense.
+/// Manage categories across Expense and Income (plus legacy Savings if any
+/// exist), unified with the quick-pick presets shown on Add Transaction and
+/// Add Recurring screens.
 ///
-/// Deleting a category that transactions use moves those
-/// transactions to a replacement category of the same type first
-/// (chosen in the confirmation dialog); the move and the delete run
-/// in one database transaction.
+/// Deleting a saved category that transactions or recurring rules use moves
+/// them to a replacement category of the same type first in one database
+/// transaction. Deleting a preset hides it across the entire app, and hidden
+/// presets can be restored here at any time.
 class CategoriesPage extends StatelessWidget {
   const CategoriesPage({super.key});
 
@@ -31,7 +36,9 @@ class CategoriesPage extends StatelessWidget {
         listener: (BuildContext context, CategoriesState state) {
           if (state.errorCode != null) {
             showErrorSnackBar(
-                context, periodErrorMessage(l10n, state.errorCode!));
+              context,
+              periodErrorMessage(l10n, state.errorCode!),
+            );
             context.read<CategoriesCubit>().clearError();
           }
         },
@@ -40,7 +47,31 @@ class CategoriesPage extends StatelessWidget {
             if (state.isLoading) {
               return const Center(child: CircularProgressIndicator());
             }
-            if (state.categories.isEmpty) {
+
+            final expensePresets = visiblePresetsFor(
+              l10n,
+              CategoryType.expense,
+              state.categories,
+              state.hiddenPresetKeys,
+            );
+            final incomePresets = visiblePresetsFor(
+              l10n,
+              CategoryType.income,
+              state.categories,
+              state.hiddenPresetKeys,
+            );
+            final restorableHiddenCount = _countRestorableHiddenPresets(
+              l10n,
+              state.categories,
+              state.hiddenPresetKeys,
+            );
+
+            final hasAnyVisible =
+                state.categories.isNotEmpty ||
+                expensePresets.isNotEmpty ||
+                incomePresets.isNotEmpty;
+
+            if (!hasAnyVisible) {
               return EmptyState(
                 icon: Icons.category_outlined,
                 title: l10n.categoriesEmptyTitle,
@@ -48,7 +79,7 @@ class CategoriesPage extends StatelessWidget {
                 action: Column(
                   children: <Widget>[
                     FilledButton.icon(
-                      onPressed: () => showCategoryFormDialog(
+                      onPressed: () => _openCreateDialog(
                         context,
                         type: CategoryType.expense,
                       ),
@@ -57,44 +88,63 @@ class CategoriesPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
-                      onPressed: () => showCategoryFormDialog(
+                      onPressed: () => _openCreateDialog(
                         context,
                         type: CategoryType.income,
                       ),
                       icon: const Icon(Icons.add),
                       label: Text(l10n.categoriesAddIncome),
                     ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () => showCategoryFormDialog(
-                        context,
-                        type: CategoryType.savings,
+                    if (restorableHiddenCount > 0) ...<Widget>[
+                      const SizedBox(height: 8),
+                      TextButton.icon(
+                        onPressed: () => _restorePresets(context),
+                        icon: const Icon(Icons.restore_rounded, size: 18),
+                        label: Text(
+                          l10n.categoriesRestorePresets(restorableHiddenCount),
+                        ),
                       ),
-                      icon: const Icon(Icons.savings_outlined),
-                      label: Text(l10n.categoriesAddSavings),
-                    ),
+                    ],
                   ],
                 ),
               );
             }
+
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               children: <Widget>[
                 _Section(
-                  title: l10n.categoriesIncome,
-                  categories: state.incomeCategories,
-                  type: CategoryType.income,
-                ),
-                _Section(
                   title: l10n.categoriesExpense,
                   categories: state.expenseCategories,
+                  presets: expensePresets,
                   type: CategoryType.expense,
                 ),
                 _Section(
-                  title: l10n.categoriesSavings,
-                  categories: state.savingsCategories,
-                  type: CategoryType.savings,
+                  title: l10n.categoriesIncome,
+                  categories: state.incomeCategories,
+                  presets: incomePresets,
+                  type: CategoryType.income,
                 ),
+                if (state.savingsCategories.isNotEmpty)
+                  _Section(
+                    title: l10n.categoriesSavings,
+                    categories: state.savingsCategories,
+                    presets: const <PinnedCategoryPreset>[],
+                    type: CategoryType.savings,
+                    allowAdd: false,
+                  ),
+                if (restorableHiddenCount > 0) ...<Widget>[
+                  const SizedBox(height: 20),
+                  Center(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _restorePresets(context),
+                      icon: const Icon(Icons.restore_rounded, size: 18),
+                      label: Text(
+                        l10n.categoriesRestorePresets(restorableHiddenCount),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             );
           },
@@ -102,23 +152,71 @@ class CategoriesPage extends StatelessWidget {
       ),
     );
   }
+
+  static int _countRestorableHiddenPresets(
+    AppLocalizations l10n,
+    List<Category> savedCategories,
+    Set<String> hiddenKeys,
+  ) {
+    if (hiddenKeys.isEmpty) return 0;
+    var count = 0;
+    for (final type in const <CategoryType>[
+      CategoryType.expense,
+      CategoryType.income,
+    ]) {
+      final existingNames = savedCategories
+          .where((Category c) => c.type == type)
+          .map((Category c) => c.name.trim().toLowerCase())
+          .toSet();
+      for (final preset in pinnedCategoriesFor(l10n, type)) {
+        if (hiddenKeys.contains(preset.key) &&
+            !existingNames.contains(preset.name.trim().toLowerCase())) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  static Future<void> _openCreateDialog(
+    BuildContext context, {
+    required CategoryType type,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await showCategoryFormDialog(context, type: type);
+    if (saved == true && context.mounted) {
+      showSuccessSnackBar(context, l10n.categoriesSaved);
+    }
+  }
+
+  static Future<void> _restorePresets(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    await context.read<CategoriesCubit>().restoreHiddenPresets();
+    if (!context.mounted) return;
+    showSuccessSnackBar(context, l10n.categoriesPresetsRestored);
+  }
 }
 
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
     required this.categories,
+    required this.presets,
     required this.type,
+    this.allowAdd = true,
   });
 
   final String title;
   final List<Category> categories;
+  final List<PinnedCategoryPreset> presets;
   final CategoryType type;
+  final bool allowAdd;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final totalItems = categories.length + presets.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -135,18 +233,32 @@ class _Section extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => showCategoryFormDialog(context, type: type),
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
+              if (allowAdd)
+                TextButton.icon(
+                  onPressed: () =>
+                      CategoriesPage._openCreateDialog(context, type: type),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(l10n.commonAdd),
                 ),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(l10n.commonAdd),
-              ),
             ],
           ),
         ),
-        if (categories.isNotEmpty)
+        if (totalItems == 0)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: AppTheme.cardDecoration(context, radius: 18),
+            child: Text(
+              l10n.categoriesSectionEmpty,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          )
+        else
           Container(
             decoration: AppTheme.cardDecoration(context, radius: 18),
             clipBehavior: Clip.antiAlias,
@@ -156,7 +268,12 @@ class _Section extends StatelessWidget {
                 children: <Widget>[
                   for (var i = 0; i < categories.length; i++) ...<Widget>[
                     _CategoryRow(category: categories[i]),
-                    if (i < categories.length - 1)
+                    if (i < categories.length - 1 || presets.isNotEmpty)
+                      const Divider(height: 1, indent: 68, endIndent: 16),
+                  ],
+                  for (var i = 0; i < presets.length; i++) ...<Widget>[
+                    _PresetCategoryRow(preset: presets[i], type: type),
+                    if (i < presets.length - 1)
                       const Divider(height: 1, indent: 68, endIndent: 16),
                   ],
                 ],
@@ -177,21 +294,38 @@ class _CategoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final color = Color(category.color);
-    final usedBy = context
+    final color = AppTheme.categoryColorOf(context, category.color);
+    final softColor = AppTheme.categorySoftOf(context, category.color);
+    final usedByTx = context
         .watch<TransactionsCubit>()
         .state
         .transactions
         .where((t) => t.categoryId == category.id)
         .length;
+    final usedByRecurring = context
+        .watch<RecurringCubit>()
+        .state
+        .rules
+        .where((r) => r.categoryId == category.id)
+        .length;
+
+    final usageParts = <String>[
+      if (usedByTx > 0) l10n.categoriesUsedBy(usedByTx),
+      if (usedByRecurring > 0) l10n.categoriesUsedByRecurring(usedByRecurring),
+    ];
+
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      onTap: () => _openEdit(context),
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        _confirmDelete(context, usedByTx, usedByRecurring);
+      },
       leading: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: isDark ? 0.20 : 0.12),
+          color: softColor,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(
@@ -206,10 +340,10 @@ class _CategoryRow extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      subtitle: usedBy == 0
+      subtitle: usageParts.isEmpty
           ? null
           : Text(
-              l10n.categoriesUsedBy(usedBy),
+              usageParts.join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -220,40 +354,49 @@ class _CategoryRow extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 20),
             tooltip: l10n.commonEdit,
-            onPressed: () => showCategoryFormDialog(
-              context,
-              type: category.type,
-              existing: category,
-            ),
+            onPressed: () => _openEdit(context),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, size: 20),
             tooltip: l10n.commonDelete,
-            onPressed: () => _confirmDelete(context, usedBy),
+            onPressed: () => _confirmDelete(context, usedByTx, usedByRecurring),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, int usedBy) async {
+  Future<void> _openEdit(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await showCategoryFormDialog(
+      context,
+      type: category.type,
+      existing: category,
+    );
+    if (saved == true && context.mounted) {
+      showSuccessSnackBar(context, l10n.categoriesSaved);
+    }
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    int usedByTx,
+    int usedByRecurring,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<CategoriesCubit>();
-    int? moveToId;
+    final totalUsed = usedByTx + usedByRecurring;
     final targets = cubit.state.moveTargetsFor(category);
-    if (usedBy > 0 && targets.isEmpty) {
-      // No replacement exists yet, and there is no seeded "Other"
-      // to fall back to: deleting would orphan the transactions.
-      // Block the delete and send the user to create a replacement
-      // first — the dialog's action opens the category form for the
-      // same type, and the delete can be retried after that.
+
+    if (totalUsed > 0 && targets.isEmpty) {
+      final message = usedByTx > 0
+          ? l10n.categoriesDeleteNeedsReplacement(usedByTx)
+          : l10n.categoriesDeleteNeedsReplacementRecurring(usedByRecurring);
       final createFirst = await showDialog<bool>(
         context: context,
         builder: (BuildContext dialogContext) => AlertDialog(
           title: Text(l10n.categoriesDeleteTitle),
-          content: Text(
-            l10n.categoriesDeleteNeedsReplacement(usedBy),
-          ),
+          content: Text(message),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -267,78 +410,218 @@ class _CategoryRow extends StatelessWidget {
         ),
       );
       if (createFirst == true && context.mounted) {
-        await showCategoryFormDialog(context, type: category.type);
+        await CategoriesPage._openCreateDialog(context, type: category.type);
       }
       return;
     }
-    moveToId = targets.isEmpty ? null : targets.first.id;
+
+    int? moveToId = totalUsed > 0 ? targets.first.id : null;
+    final bodyMessage = totalUsed == 0
+        ? l10n.categoriesDeleteBody
+        : usedByTx > 0 && usedByRecurring > 0
+        ? l10n.categoriesDeleteWithMixedUsage(usedByTx, usedByRecurring)
+        : usedByTx > 0
+        ? l10n.categoriesDeleteWithTransactions(usedByTx)
+        : l10n.categoriesDeleteWithRecurring(usedByRecurring);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => StatefulBuilder(
         builder: (BuildContext context, StateSetter setDialogState) =>
             AlertDialog(
-          title: Text(l10n.categoriesDeleteTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                usedBy > 0
-                    ? l10n.categoriesDeleteWithTransactions(usedBy)
-                    : l10n.categoriesDeleteBody,
-              ),
-              if (usedBy > 0) ...<Widget>[
-                const SizedBox(height: 16),
-                DropdownButtonFormField<int>(
-                  key: ValueKey<int?>(moveToId),
-                  initialValue: moveToId,
-                  decoration: InputDecoration(
-                    labelText: l10n.categoriesMoveTo,
-                  ),
-                  items: <DropdownMenuItem<int>>[
-                    for (final target in targets)
-                      DropdownMenuItem<int>(
-                        value: target.id,
-                        child: Text(target.name),
+              title: Text(l10n.categoriesDeleteTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(bodyMessage),
+                  if (totalUsed > 0) ...<Widget>[
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      key: ValueKey<int?>(moveToId),
+                      initialValue: moveToId,
+                      decoration: InputDecoration(
+                        labelText: l10n.categoriesMoveTo,
                       ),
+                      items: <DropdownMenuItem<int>>[
+                        for (final target in targets)
+                          DropdownMenuItem<int>(
+                            value: target.id,
+                            child: Text(target.name),
+                          ),
+                      ],
+                      onChanged: (int? value) =>
+                          setDialogState(() => moveToId = value),
+                    ),
                   ],
-                  onChanged: (int? value) =>
-                      setDialogState(() => moveToId = value),
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.commonCancel),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
+                  ),
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.commonDelete),
                 ),
               ],
-            ],
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.commonCancel),
             ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-                foregroundColor: Theme.of(context).colorScheme.onError,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.commonDelete),
-            ),
-          ],
-        ),
       ),
     );
     if (confirmed != true || !context.mounted) return;
+
+    final matchingPresetKey = findMatchingPresetKey(
+      l10n,
+      category.type,
+      category.name,
+    );
     final ok = await cubit.deleteCategory(
       category.id,
       moveTransactionsToId: moveToId,
     );
     if (!context.mounted) return;
     if (ok) {
-      // Transactions may have moved to another category.
-      await context.read<TransactionsCubit>().load();
+      if (matchingPresetKey != null) {
+        await cubit.hidePreset(matchingPresetKey);
+      }
+      if (!context.mounted) return;
+      if (usedByTx > 0) {
+        await context.read<TransactionsCubit>().refresh();
+      }
+      if (!context.mounted) return;
+      if (usedByRecurring > 0) {
+        await context.read<RecurringCubit>().refresh();
+      }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.categoriesDeleted)),
-        );
+        showInfoSnackBar(context, l10n.categoriesDeleted);
       }
     }
+  }
+}
+
+class _PresetCategoryRow extends StatelessWidget {
+  const _PresetCategoryRow({required this.preset, required this.type});
+
+  final PinnedCategoryPreset preset;
+  final CategoryType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final color = AppTheme.categoryColorOf(context, preset.color);
+    final softColor = AppTheme.categorySoftOf(context, preset.color);
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      onTap: () => _openEditPreset(context),
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        _confirmHidePreset(context);
+      },
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: softColor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          CategoryIcons.fromName(preset.icon),
+          color: color,
+          size: 20,
+        ),
+      ),
+      title: Row(
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              preset.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              l10n.categoriesPresetBadge,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          IconButton(
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            tooltip: l10n.commonEdit,
+            onPressed: () => _openEditPreset(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline, size: 20),
+            tooltip: l10n.commonDelete,
+            onPressed: () => _confirmHidePreset(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openEditPreset(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await showCategoryFormDialog(
+      context,
+      type: type,
+      preset: preset,
+    );
+    if (saved == true && context.mounted) {
+      showSuccessSnackBar(context, l10n.categoriesSaved);
+    }
+  }
+
+  Future<void> _confirmHidePreset(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.categoriesDeleteTitle),
+        content: Text(l10n.transactionDeleteCategoryConfirm(preset.name)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await context.read<CategoriesCubit>().hidePreset(preset.key);
+    if (!context.mounted) return;
+    showInfoSnackBar(context, l10n.categoriesDeleted);
   }
 }

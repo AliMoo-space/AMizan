@@ -21,6 +21,7 @@ class TransactionTile extends StatelessWidget {
     required this.paymentMethod,
     required this.currencyCode,
     this.onTap,
+    this.onLongPress,
     this.showDivider = true,
   });
 
@@ -29,13 +30,13 @@ class TransactionTile extends StatelessWidget {
   final PaymentMethod? paymentMethod;
   final String currencyCode;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final isSavings = transaction.type == TransactionType.savings;
     final amountColor = switch (transaction.type) {
       TransactionType.income => AppTheme.incomeOf(context),
@@ -48,8 +49,11 @@ class TransactionTile extends StatelessWidget {
       TransactionType.savings => '↗',
     };
     final badgeColor = category != null
-        ? Color(category!.color)
+        ? AppTheme.categoryColorOf(context, category!.color)
         : theme.colorScheme.primary;
+    final badgeBackground = category != null
+        ? AppTheme.categorySoftOf(context, category!.color)
+        : theme.colorScheme.primaryContainer;
 
     final categoryName = category?.name ?? l10n.transactionUnknownCategory;
     final showSavingsTag =
@@ -68,6 +72,7 @@ class TransactionTile extends StatelessWidget {
       children: <Widget>[
         InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -76,7 +81,7 @@ class TransactionTile extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: isDark ? 0.20 : 0.12),
+                    color: badgeBackground,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(

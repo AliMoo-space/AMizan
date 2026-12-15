@@ -51,17 +51,28 @@ abstract final class Money {
   /// Formats minor units for display. Changing the display currency never
   /// converts old values; it only changes how they are shown. Digits
   /// are always Western (0-9), even with an Arabic locale — see
-  /// [Digits.normalize].
+  /// [Digits.normalize]. Whole amounts omit trailing `.00` decimals while
+  /// fractional amounts keep two decimal digits.
   static String format(
     int minor, {
     required String currencyCode,
     String? locale,
   }) {
+    final hasFraction = minor % minorUnitsPerMajor != 0;
     final format = NumberFormat.currency(
       name: currencyCode,
-      decimalDigits: 2,
+      decimalDigits: hasFraction ? 2 : 0,
       locale: locale,
     );
     return Digits.normalize(format.format(toMajor(minor)));
+  }
+
+  /// Formats minor units for an editable amount field without a currency
+  /// symbol or grouping separators, omitting `.00` for whole amounts.
+  static String formatEditable(int minor) {
+    if (minor % minorUnitsPerMajor == 0) {
+      return '${minor ~/ minorUnitsPerMajor}';
+    }
+    return toMajor(minor).toStringAsFixed(2);
   }
 }

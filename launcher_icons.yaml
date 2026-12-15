@@ -1,0 +1,7 @@
+launcher_icons:
+  image_path: "assets/icons/app_icon.png"
+  android:
+    generate: true
+  ios:
+    generate: true
+    remove_alpha: true

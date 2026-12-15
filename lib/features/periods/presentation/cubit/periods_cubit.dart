@@ -294,7 +294,12 @@ class PeriodsCubit extends Cubit<PeriodsState> {
       latestActiveTransactionDate: latestActiveTransactionDate,
     );
 
-    final accumulatedSavings = state.overview.accumulatedSavingsMinor;
+    final autoSavedOnClose = PeriodRules.autoSavingsOnCloseMinor(
+      summary.availableBalanceMinor,
+    );
+    final periodSavingsOnClose = summary.totalSavingsMinor + autoSavedOnClose;
+    final accumulatedSavings =
+        state.overview.accumulatedSavingsMinor + autoSavedOnClose;
     final newAvailable = newOpeningBalanceMinor;
     return ResetPreview(
       closingEndDate: closeDay,
@@ -304,7 +309,7 @@ class PeriodsCubit extends Cubit<PeriodsState> {
       currentBudgetMinor: summary.budgetMinor,
       currentIncomeMinor: summary.totalIncomeMinor,
       currentExpenseMinor: summary.totalExpenseMinor,
-      currentSavingsMinor: summary.totalSavingsMinor,
+      currentSavingsMinor: periodSavingsOnClose,
       currentAvailableBalanceMinor: summary.availableBalanceMinor,
       currentTransactionCount: summary.transactionCount,
       newPeriodOpeningBalanceMinor: newOpeningBalanceMinor,

@@ -10,7 +10,6 @@ import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/services/period_rules.dart';
-import '../../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
@@ -47,15 +46,8 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
     final defaultOpeningMinor =
         context.read<SettingsCubit>().state.defaultOpeningBalanceMinor;
     _openingBalanceController = TextEditingController(
-      text: _formatEditableMinor(defaultOpeningMinor),
+      text: Money.formatEditable(defaultOpeningMinor),
     );
-  }
-
-  String _formatEditableMinor(int minor) {
-    if (minor % Money.minorUnitsPerMajor == 0) {
-      return '${minor ~/ Money.minorUnitsPerMajor}';
-    }
-    return Money.toMajor(minor).toStringAsFixed(2);
   }
 
   @override
@@ -94,11 +86,15 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
               TextFormField(
                 controller: _nameController,
                 maxLength: 120,
+                inputFormatters: const <TextInputFormatter>[
+                  DigitNormalizingFormatter(),
+                ],
                 decoration: InputDecoration(labelText: l10n.periodName),
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 16),
               ListTile(
+                tileColor: Theme.of(context).inputDecorationTheme.fillColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
@@ -133,6 +129,7 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
               ),
               const SizedBox(height: 12),
               ListTile(
+                tileColor: Theme.of(context).inputDecorationTheme.fillColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
@@ -208,6 +205,9 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _notesController,
+                inputFormatters: const <TextInputFormatter>[
+                  DigitNormalizingFormatter(),
+                ],
                 decoration: InputDecoration(labelText: l10n.periodNotes),
                 maxLines: 3,
               ),
@@ -227,7 +227,6 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                             final settingsCubit = context.read<SettingsCubit>();
                             final transactionsCubit =
                                 context.read<TransactionsCubit>();
-                            final budgetsCubit = context.read<BudgetsCubit>();
                             final statisticsCubit =
                                 context.read<StatisticsCubit>();
                             final ok = await context
@@ -244,7 +243,6 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                               openingMinor,
                             );
                             await transactionsCubit.load();
-                            await budgetsCubit.load();
                             await statisticsCubit.load();
                             if (context.mounted) {
                               Navigator.of(context).pop();

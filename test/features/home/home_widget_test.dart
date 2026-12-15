@@ -13,7 +13,7 @@ import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/payment_method.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 import 'package:personal_expense_tracker/domain/repositories/period_repository.dart';
-import 'package:personal_expense_tracker/features/transactions/presentation/widgets/quick_transaction_sheet.dart';
+import 'package:personal_expense_tracker/features/transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_helpers.dart';
@@ -70,20 +70,21 @@ void main() {
   });
 
   testWidgets(
-    'dashboard shows the simplified 4-section layout and period figures',
+    'dashboard shows the simplified 3-section layout, single unified add button, and period figures',
     (WidgetTester tester) async {
       db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
       await tester.pumpAndSettle();
 
       // Compact header with brand, greeting, and active period chip.
-      expect(find.text('تتبّع المصاريف'), findsOneWidget);
+      expect(find.text('AMizan'), findsOneWidget);
       expect(find.text(expectedGreetingAr()), findsOneWidget);
       expect(find.text('P1'), findsOneWidget);
 
-      // 1. Hero card: Available Balance, Accumulated Savings, Total Funds, edit hint.
+      // 1. Hero card: Available Balance, Spent today, edit hint (no Accumulated Savings / Total Funds clutter).
       expect(find.text('الرصيد المتاح'), findsOneWidget);
-      expect(find.text('الادخار التراكمي'), findsWidgets);
-      expect(find.text('إجمالي الأموال'), findsOneWidget);
+      expect(find.text('مصروف اليوم'), findsOneWidget);
+      expect(find.text('الادخار التراكمي'), findsNothing);
+      expect(find.text('إجمالي الأموال'), findsNothing);
       expect(find.text('اضغط لتعديل رصيد البداية'), findsOneWidget);
       // Opening 1,000,000 + income 1,000,000 − expense 25,000 = 1,975,000.
       expect(
@@ -101,9 +102,10 @@ void main() {
         findsWidgets,
       );
 
-      // 3. Quick actions: Add Expense & Add Income directly on Home.
-      expect(find.text('إضافة مصروف'), findsOneWidget);
-      expect(find.text('إضافة دخل'), findsOneWidget);
+      // 3. Single unified add-transaction action (no duplicate Add Expense/Income buttons on Home).
+      expect(find.text('إضافة معاملة'), findsOneWidget);
+      expect(find.text('إضافة مصروف'), findsNothing);
+      expect(find.text('إضافة دخل'), findsNothing);
 
       // 4. Short recent transactions list with View all.
       expect(find.text('Lunch'), findsOneWidget);
@@ -132,11 +134,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Real Home dashboard is immediately visible (no welcome blocker).
-      expect(find.text('تتبّع المصاريف'), findsOneWidget);
+      expect(find.text('AMizan'), findsOneWidget);
       expect(find.text(expectedGreetingAr()), findsOneWidget);
       expect(find.text('الرصيد المتاح'), findsOneWidget);
-      expect(find.text('إضافة مصروف'), findsOneWidget);
-      expect(find.text('إضافة دخل'), findsOneWidget);
+      expect(find.text('إضافة معاملة'), findsOneWidget);
+      expect(find.text('إضافة مصروف'), findsNothing);
+      expect(find.text('إضافة دخل'), findsNothing);
       expect(find.text('لسه مفيش معاملات'), findsOneWidget);
       expect(find.text(Money.format(0, currencyCode: 'EGP')), findsWidgets);
       expect(find.text('ابدأ تتبّع مصروفك'), findsNothing);
@@ -151,17 +154,17 @@ void main() {
       expect(find.text(Money.format(200000, currencyCode: 'EGP')), findsWidgets);
       expect(await getIt<PeriodRepository>().getAllPeriods(), hasLength(1));
 
-      // Quick expense right from Home works immediately on the auto-created period.
-      await tester.tap(find.text('إضافة مصروف'));
+      // Unified Add Transaction from Home works immediately on the auto-created period.
+      await tester.tap(find.text('إضافة معاملة'));
       await tester.pumpAndSettle();
       final fields = find.descendant(
-        of: find.byType(QuickTransactionSheet),
+        of: find.byType(AddEditTransactionSheet),
         matching: find.byType(TextFormField),
       );
       await tester.enterText(fields.at(0), '100');
       await tester.tap(
         find.descendant(
-          of: find.byType(QuickTransactionSheet),
+          of: find.byType(AddEditTransactionSheet),
           matching: find.text('Coffee'),
         ),
       );
@@ -254,9 +257,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Before edit: Opening 2,000 - Expense 500 = 1,500 Available; Savings 1,000; Total 2,500.
+      // Before edit: Active P2: Opening 2,000 - Expense 500 = 1,500 Available.
       expect(find.text(Money.format(150000, currencyCode: 'EGP')), findsOneWidget);
-      expect(find.text(Money.format(250000, currencyCode: 'EGP')), findsOneWidget);
 
       // Tap the balance hero card.
       await tester.tap(find.text('Tap to edit opening balance'));
@@ -274,9 +276,8 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
-      // Immediately updated: Opening 5,000 - Expense 500 = 4,500 Available; Total 5,500.
+      // Immediately updated: Opening 5,000 - Expense 500 = 4,500 Available.
       expect(find.text(Money.format(450000, currencyCode: 'EGP')), findsOneWidget);
-      expect(find.text(Money.format(550000, currencyCode: 'EGP')), findsOneWidget);
 
       // Default starting balance saved for future periods.
       expect(
@@ -300,7 +301,7 @@ void main() {
   );
 
   testWidgets(
-    'quick Add Expense from Home saves without navigating away and refreshes immediately',
+    'unified Add Transaction button adds an expense from Home and refreshes immediately',
     (WidgetTester tester) async {
       db = await pumpTestApp(
         tester,
@@ -328,21 +329,23 @@ void main() {
 
       expect(find.text(Money.format(100000, currencyCode: 'EGP')), findsWidgets);
 
-      // Tap Add expense directly on Home.
-      await tester.tap(find.text('Add expense'));
+      // Tap unified Add transaction button from Home.
+      await tester.tap(find.text('Add transaction'));
       await tester.pumpAndSettle();
-      expect(find.byType(QuickTransactionSheet), findsOneWidget);
+      expect(find.byType(AddEditTransactionSheet), findsOneWidget);
 
-      // Enter amount (150), short description ("Morning latte"), select category & payment method.
+      // Expand optional details to add a custom title, enter amount (150), select category.
+      await tester.tap(find.text('Additional details'));
+      await tester.pumpAndSettle();
       final fields = find.descendant(
-        of: find.byType(QuickTransactionSheet),
+        of: find.byType(AddEditTransactionSheet),
         matching: find.byType(TextFormField),
       );
       await tester.enterText(fields.at(0), '150');
       await tester.enterText(fields.at(1), 'Morning latte');
       await tester.tap(
         find.descendant(
-          of: find.byType(QuickTransactionSheet),
+          of: find.byType(AddEditTransactionSheet),
           matching: find.text('Coffee'),
         ),
       );
@@ -353,7 +356,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Remains on Home (sheet closed, Home balance hero visible).
-      expect(find.byType(QuickTransactionSheet), findsNothing);
+      expect(find.byType(AddEditTransactionSheet), findsNothing);
       expect(find.text('Available balance'), findsOneWidget);
       // Available balance immediately drops from 1,000 to 850; recent list shows Morning latte.
       expect(find.text(Money.format(85000, currencyCode: 'EGP')), findsWidgets);
@@ -363,7 +366,7 @@ void main() {
   );
 
   testWidgets(
-    'quick Add Income from Home saves without navigating away and increases available balance',
+    'unified Add Transaction button switches to Income and increases available balance',
     (WidgetTester tester) async {
       db = await pumpTestApp(
         tester,
@@ -385,19 +388,29 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Add income'));
+      await tester.tap(find.text('Add transaction'));
       await tester.pumpAndSettle();
-      expect(find.byType(QuickTransactionSheet), findsOneWidget);
+      expect(find.byType(AddEditTransactionSheet), findsOneWidget);
 
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.text('Income'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Additional details'));
+      await tester.pumpAndSettle();
       final fields = find.descendant(
-        of: find.byType(QuickTransactionSheet),
+        of: find.byType(AddEditTransactionSheet),
         matching: find.byType(TextFormField),
       );
       await tester.enterText(fields.at(0), '250');
       await tester.enterText(fields.at(1), 'Client payout');
       await tester.tap(
         find.descendant(
-          of: find.byType(QuickTransactionSheet),
+          of: find.byType(AddEditTransactionSheet),
           matching: find.text('Freelance'),
         ),
       );
@@ -407,7 +420,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Still on Home; Available Balance increases from 1,000 to 1,250.
-      expect(find.byType(QuickTransactionSheet), findsNothing);
+      expect(find.byType(AddEditTransactionSheet), findsNothing);
       expect(find.text('Available balance'), findsOneWidget);
       expect(find.text(Money.format(125000, currencyCode: 'EGP')), findsWidgets);
       expect(find.text('Client payout'), findsOneWidget);
@@ -509,13 +522,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Expense Tracker'), findsOneWidget);
+    expect(find.text('AMizan'), findsOneWidget);
     expect(find.text(expectedGreetingEn()), findsOneWidget);
     expect(find.text('Available balance'), findsOneWidget);
-    expect(find.text('Accumulated savings'), findsWidgets);
-    expect(find.text('Total funds'), findsOneWidget);
-    expect(find.text('Add expense'), findsOneWidget);
-    expect(find.text('Add income'), findsOneWidget);
+    expect(find.text('Spent today'), findsOneWidget);
+    expect(find.text('Accumulated savings'), findsNothing);
+    expect(find.text('Total funds'), findsNothing);
+    expect(find.text('Add transaction'), findsOneWidget);
+    expect(find.text('Add expense'), findsNothing);
+    expect(find.text('Add income'), findsNothing);
     expect(find.text('P1'), findsOneWidget);
     expect(find.text('Lunch'), findsOneWidget);
 
@@ -580,13 +595,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('الرصيد المتاح'), findsOneWidget);
-    expect(find.text('إضافة مصروف'), findsOneWidget);
-    expect(find.text('إضافة دخل'), findsOneWidget);
+    expect(find.text('إضافة معاملة'), findsOneWidget);
+    expect(find.text('إضافة مصروف'), findsNothing);
+    expect(find.text('إضافة دخل'), findsNothing);
     expect(find.text('ابدأ تتبّع مصروفك'), findsNothing);
     expect(find.byType(BarChart), findsNothing);
   });
 
-  testWidgets('a period with no transactions shows a designed zero state and opens quick entry',
+  testWidgets('a period with no transactions shows a designed zero state and opens unified transaction sheet',
       (WidgetTester tester) async {
     Future<void> seedPeriodOnly(AppDatabase db) async {
       await PeriodRepositoryImpl(db).createFirstPeriod(
@@ -608,14 +624,17 @@ void main() {
     expect(find.byType(BarChart), findsNothing);
     expect(find.text('آخر المعاملات'), findsNothing);
 
-    // Tapping the zero-state CTA opens the lightweight quick expense sheet.
+    // Tapping the zero-state CTA opens the unified transaction sheet (Expense / Income only).
     await tester.tap(find.text('أضف أول معاملة'));
     await tester.pumpAndSettle();
-    expect(find.byType(QuickTransactionSheet), findsOneWidget);
+    expect(find.byType(AddEditTransactionSheet), findsOneWidget);
+    expect(find.text('مصروف'), findsOneWidget);
+    expect(find.text('دخل'), findsOneWidget);
+    expect(find.text('ادخار'), findsNothing);
     expect(find.text('حفظ المعاملة'), findsOneWidget);
   });
 
-  testWidgets('dark theme renders Home, Transactions, Statistics and Budgets '
+  testWidgets('dark theme renders Home, Transactions, Statistics and Projects '
       'cleanly at 360x640', (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
     await tester.pumpAndSettle();
@@ -630,7 +649,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    for (final tab in <String>['الرئيسية', 'المعاملات', 'الإحصائيات', 'الميزانيات']) {
+    for (final tab in <String>['الرئيسية', 'المعاملات', 'الإحصائيات', 'المشاريع']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -750,19 +769,17 @@ void main() {
       await tester.pumpAndSettle();
 
       // Period 2: Opening 10,000 + Income 500 - Expense 3,000 - Savings 1,000 = 6,500 Available.
-      // Accumulated Savings = P1 (2,000) + P2 (1,000) = 3,000.
-      // Total Funds = 6,500 + 3,000 = 9,500 (goal's 4,500 is NOT mixed in).
+      // Savings goal (4,500) is NOT mixed into available balance.
       expect(find.text('Available balance'), findsOneWidget);
       expect(find.text(Money.format(650000, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text('Accumulated savings'), findsWidgets);
-      expect(find.text(Money.format(300000, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text('Total funds'), findsOneWidget);
-      expect(find.text(Money.format(950000, currencyCode: 'EGP')), findsOneWidget);
+      expect(find.text('Spent today'), findsOneWidget);
+      expect(find.text('Accumulated savings'), findsNothing);
+      expect(find.text('Total funds'), findsNothing);
       expect(find.text(Money.format(450000, currencyCode: 'EGP')), findsNothing);
 
-      // Compact summary shows Income (500), Expenses (3,000), Savings (1,000).
+      // Compact summary shows active-period Income (500) and Expenses (3,000).
       expect(find.text(Money.format(50000, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text(Money.format(100000, currencyCode: 'EGP')), findsWidgets);
+      expect(find.text(Money.format(300000, currencyCode: 'EGP')), findsWidgets);
 
       // Recent transactions include Feb savings with the distinct transfer prefix.
       expect(find.text('Feb savings'), findsOneWidget);
@@ -835,11 +852,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Opening balance = 10,000; Accumulated savings = 2,000; Total funds = 12,000.
+      // Opening balance = 10,000; Spent today = 0.
       expect(find.text('Period 2'), findsOneWidget);
       expect(find.text(Money.format(1000000, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text(Money.format(200000, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text(Money.format(1200000, currencyCode: 'EGP')), findsOneWidget);
+      expect(find.text('Spent today'), findsOneWidget);
 
       // Current period transactions are reset.
       expect(find.text('No transactions yet'), findsOneWidget);
@@ -851,6 +867,223 @@ void main() {
       );
       expect(find.byType(BarChart), findsNothing);
       expect(find.text('Jan bills'), findsNothing);
+    },
+  );
+
+  testWidgets('Add Transaction button appears only on the Home tab', (
+    WidgetTester tester,
+  ) async {
+    db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
+    await tester.pumpAndSettle();
+
+    // Visible on Home.
+    expect(find.text('إضافة معاملة'), findsOneWidget);
+
+    // Hidden on all other tabs.
+    for (final tab in <String>[
+      'المعاملات',
+      'الإحصائيات',
+      'المشاريع',
+      'الإعدادات',
+    ]) {
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      expect(find.text('إضافة معاملة'), findsNothing);
+    }
+
+    // Visible again when returning to Home.
+    await tester.tap(find.text('الرئيسية'));
+    await tester.pumpAndSettle();
+    expect(find.text('إضافة معاملة'), findsOneWidget);
+  });
+
+  testWidgets(
+    'swiping a recent transaction on Home only works in one direction, '
+    'deletes it, updates balance, and supports Undo',
+    (WidgetTester tester) async {
+      db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
+      await tester.pumpAndSettle();
+
+      // Initially: Opening 10,000 + Salary 10,000 − Lunch 250 = 19,750.
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(
+        find.text(Money.format(1975000, currencyCode: 'EGP')),
+        findsWidgets,
+      );
+
+      // In Arabic RTL, startToEnd (right-to-left) must NOT delete the item.
+      await tester.drag(find.text('Lunch'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(
+        await TransactionRepositoryImpl(db).getAllTransactions(),
+        hasLength(2),
+      );
+
+      // In Arabic RTL, endToStart (left-to-right) deletes it.
+      await tester.drag(find.text('Lunch'), const Offset(500, 0));
+      await tester.pumpAndSettle();
+
+      // Lunch is removed from UI & DB, balance updates to 20,000, SnackBar shows with Undo.
+      expect(find.text('Lunch'), findsNothing);
+      expect(find.text('تم حذف المعاملة'), findsOneWidget);
+      expect(find.text('تراجع'), findsOneWidget);
+      expect(
+        find.text(Money.format(2000000, currencyCode: 'EGP')),
+        findsWidgets,
+      );
+      expect(
+        await TransactionRepositoryImpl(db).getAllTransactions(),
+        hasLength(1),
+      );
+
+      // Tap Undo -> Lunch is restored and balance returns to 19,750.
+      await tester.tap(find.text('تراجع'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(
+        find.text(Money.format(1975000, currencyCode: 'EGP')),
+        findsWidgets,
+      );
+      expect(
+        await TransactionRepositoryImpl(db).getAllTransactions(),
+        hasLength(2),
+      );
+    },
+  );
+
+  testWidgets(
+    'swiping the last recent transaction end-to-start shows the zero-transactions state '
+    'and auto-hides the deletion SnackBar after its duration',
+    (WidgetTester tester) async {
+      db = await pumpTestApp(
+        tester,
+        localeCode: 'en',
+        seed: (AppDatabase db) async {
+          await PeriodRepositoryImpl(db).createFirstPeriod(
+            name: 'P1',
+            startDate: DateTime(2026, 1, 5),
+            openingBalanceMinor: 500000,
+          );
+          final foodId = await createTestCategory(
+            db,
+            name: 'Food',
+            type: CategoryType.expense,
+          );
+          await TransactionRepositoryImpl(db).addTransaction(
+            type: TransactionType.expense,
+            amountMinor: 50000,
+            categoryId: foodId,
+            title: 'Coffee',
+            date: DateTime(2026, 1, 6),
+          );
+        },
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Coffee'), findsOneWidget);
+      expect(
+        find.text(Money.format(450000, currencyCode: 'EGP')),
+        findsWidgets,
+      );
+
+      // In English LTR, startToEnd (left-to-right) must NOT delete.
+      await tester.drag(find.text('Coffee'), const Offset(500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Coffee'), findsOneWidget);
+
+      // In English LTR, endToStart (right-to-left) deletes it.
+      await tester.drag(find.text('Coffee'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Coffee'), findsNothing);
+      expect(find.text('Transaction deleted'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+      expect(find.text('No transactions yet'), findsOneWidget);
+      expect(
+        find.text(Money.format(500000, currencyCode: 'EGP')),
+        findsWidgets,
+      );
+      expect(
+        await TransactionRepositoryImpl(db).getAllTransactions(),
+        isEmpty,
+      );
+
+      // SnackBar auto-dismisses after its 3-second duration.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Transaction deleted'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'hero card shows today expenses only (excluding previous days and income)',
+    (WidgetTester tester) async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+
+      db = await pumpTestApp(
+        tester,
+        seed: (AppDatabase db) async {
+          await PeriodRepositoryImpl(db).createFirstPeriod(
+            name: 'Current',
+            startDate: DateTime(now.year, now.month - 1, 1),
+            endDate: DateTime(now.year, now.month + 1, 28),
+            openingBalanceMinor: 1000000,
+          );
+          final foodId = await createTestCategory(
+            db,
+            name: 'Food',
+            type: CategoryType.expense,
+          );
+          final salaryId = await createTestCategory(
+            db,
+            name: 'Salary',
+            type: CategoryType.income,
+          );
+          final repo = TransactionRepositoryImpl(db);
+          await repo.addTransaction(
+            type: TransactionType.expense,
+            amountMinor: 12000,
+            categoryId: foodId,
+            title: 'Breakfast',
+            date: today,
+          );
+          await repo.addTransaction(
+            type: TransactionType.expense,
+            amountMinor: 18000,
+            categoryId: foodId,
+            title: 'Lunch',
+            date: today,
+          );
+          await repo.addTransaction(
+            type: TransactionType.income,
+            amountMinor: 50000,
+            categoryId: salaryId,
+            title: 'Bonus',
+            date: today,
+          );
+          await repo.addTransaction(
+            type: TransactionType.expense,
+            amountMinor: 40000,
+            categoryId: foodId,
+            title: 'Yesterday dinner',
+            date: yesterday,
+          );
+        },
+      );
+      await tester.pumpAndSettle();
+
+      // Today's expenses = 120 + 180 = 300 EGP (30000 minor).
+      expect(find.text('مصروف اليوم'), findsOneWidget);
+      expect(find.text('الادخار التراكمي'), findsNothing);
+      expect(find.text('إجمالي الأموال'), findsNothing);
+      expect(
+        find.text(Money.format(30000, currencyCode: 'EGP')),
+        findsOneWidget,
+      );
     },
   );
 }

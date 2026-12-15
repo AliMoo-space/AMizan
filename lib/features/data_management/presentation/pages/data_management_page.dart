@@ -5,6 +5,7 @@ import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
+import '../../../common/widgets/app_about_card.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
 import '../cubit/data_management_cubit.dart';
@@ -34,9 +35,13 @@ class DataManagementPage extends StatelessWidget {
             (previous.pendingImport == null && current.pendingImport != null),
         listener: (BuildContext context, DataManagementState state) {
           if (state.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(_messageText(l10n, state.message!))),
-            );
+            final msg = _messageText(l10n, state.message!);
+            if (state.message == 'dataManagementCleared' ||
+                state.message == 'dataManagementBackupShared') {
+              showInfoSnackBar(context, msg);
+            } else {
+              showSuccessSnackBar(context, msg);
+            }
             cubit.clearMessage();
           } else if (state.error != null) {
             showErrorSnackBar(
@@ -107,32 +112,7 @@ class DataManagementPage extends StatelessWidget {
                 ),
               ),
               _SectionHeader(l10n.dataManagementAboutTitle),
-              _GroupCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    ListTile(
-                      leading: const _BadgeIcon(icon: Icons.info_outlined),
-                      title: Text(
-                        l10n.appTitle,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(l10n.dataManagementVersion('1.0.0+1')),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                      child: Text(
-                        l10n.dataManagementAboutBody,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const AppAboutCard(),
               _SectionHeader(l10n.dataManagementPrivacyTitle),
               _GroupCard(
                 child: Padding(

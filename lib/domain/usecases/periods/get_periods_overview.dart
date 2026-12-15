@@ -19,11 +19,13 @@ class GetPeriodsOverview {
               .firstOrNull;
     final previousPeriodsSavings = summaries
         .where((summary) => !summary.period.isActive)
-        .fold<int>(0, (sum, summary) => sum + summary.totalSavingsMinor);
+        .fold<int>(0, (sum, summary) => sum + summary.effectiveSavingsMinor);
+    final projectSavings = await _repository.getProjectSavingsTransfersMinor();
     return PeriodsOverview(
       activePeriod: active,
       activeSummary: activeSummary,
       previousPeriodsSavingsMinor: previousPeriodsSavings,
+      projectSavingsMinor: projectSavings,
       allSummaries: summaries,
     );
   }

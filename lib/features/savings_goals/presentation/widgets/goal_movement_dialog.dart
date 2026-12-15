@@ -87,7 +87,7 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
                 decimal: true,
               ),
               inputFormatters: const <TextInputFormatter>[
-                DigitNormalizingFormatter(),
+                AmountInputFormatter(),
               ],
               textInputAction: TextInputAction.next,
               autofocus: true,
@@ -98,6 +98,9 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
               decoration: InputDecoration(
                 labelText: l10n.savingsNote,
               ),
+              inputFormatters: const <TextInputFormatter>[
+                DigitNormalizingFormatter(),
+              ],
               textInputAction: TextInputAction.done,
             ),
           ],

@@ -12,6 +12,7 @@ class PeriodsOverview extends Equatable {
     required this.activePeriod,
     required this.activeSummary,
     this.previousPeriodsSavingsMinor = 0,
+    this.projectSavingsMinor = 0,
     required this.allSummaries,
   });
 
@@ -21,6 +22,9 @@ class PeriodsOverview extends Equatable {
   /// Accumulated savings recorded across all closed/previous periods.
   final int previousPeriodsSavingsMinor;
 
+  /// Direct savings transfers received from open/closed projects.
+  final int projectSavingsMinor;
+
   final List<PeriodSummary> allSummaries;
 
   bool get hasActivePeriod => activePeriod != null;
@@ -28,9 +32,12 @@ class PeriodsOverview extends Equatable {
   /// Savings recorded during the currently active period.
   int get currentPeriodSavingsMinor => activeSummary?.totalSavingsMinor ?? 0;
 
-  /// Total accumulated savings across all periods (previous + current).
+  /// Total accumulated savings across all periods (previous + current)
+  /// plus direct savings transfers from projects.
   int get accumulatedSavingsMinor =>
-      previousPeriodsSavingsMinor + currentPeriodSavingsMinor;
+      previousPeriodsSavingsMinor +
+      currentPeriodSavingsMinor +
+      projectSavingsMinor;
 
   /// Money currently available for spending in the active period:
   /// `Opening Balance + Income - Expenses - Savings`.
@@ -46,6 +53,7 @@ class PeriodsOverview extends Equatable {
     activePeriod,
     activeSummary,
     previousPeriodsSavingsMinor,
+    projectSavingsMinor,
     allSummaries,
   ];
 }

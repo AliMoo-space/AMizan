@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_about_card.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -9,13 +10,17 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../domain/entities/category.dart';
 import '../../../../domain/services/biometric_lock_service.dart';
+import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../categories/presentation/pages/categories_page.dart';
 import '../../../data_management/presentation/pages/data_management_page.dart';
 import '../../../payment_methods/presentation/pages/payment_methods_page.dart';
 import '../../../periods/presentation/pages/periods_page.dart';
+import '../../../recurring/presentation/cubit/recurring_cubit.dart';
 import '../../../recurring/presentation/pages/recurring_page.dart';
 import '../../../savings_goals/presentation/pages/savings_goals_page.dart';
+import '../../../transactions/presentation/widgets/pinned_category_presets.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 
@@ -32,6 +37,30 @@ class SettingsPage extends StatelessWidget {
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (BuildContext context, SettingsState state) {
           final cubit = context.read<SettingsCubit>();
+          final categoriesState = context.watch<CategoriesCubit>().state;
+          final expenseCategoryCount = countVisibleCategoriesForType(
+            l10n,
+            CategoryType.expense,
+            categoriesState.categories,
+            categoriesState.hiddenPresetKeys,
+          );
+          final incomeCategoryCount = countVisibleCategoriesForType(
+            l10n,
+            CategoryType.income,
+            categoriesState.categories,
+            categoriesState.hiddenPresetKeys,
+          );
+          int? activeRecurringCount;
+          try {
+            activeRecurringCount = context
+                .watch<RecurringCubit>()
+                .state
+                .rules
+                .where((r) => r.isActive)
+                .length;
+          } catch (_) {
+            activeRecurringCount = null;
+          }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
             children: <Widget>[
@@ -143,7 +172,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              _SectionHeader(l10n.settingsCategories),
+              _SectionHeader(l10n.settingsManagement),
               _SettingsCard(
                 child: Column(
                   children: <Widget>[
@@ -160,6 +189,10 @@ class SettingsPage extends StatelessWidget {
                     _NavTile(
                       icon: Icons.category_outlined,
                       title: l10n.categoriesTitle,
+                      subtitle: l10n.settingsCategoriesSummary(
+                        expenseCategoryCount,
+                        incomeCategoryCount,
+                      ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const CategoriesPage(),
@@ -190,6 +223,11 @@ class SettingsPage extends StatelessWidget {
                     _NavTile(
                       icon: Icons.event_repeat_outlined,
                       title: l10n.settingsRecurring,
+                      subtitle:
+                          activeRecurringCount != null &&
+                              activeRecurringCount > 0
+                          ? l10n.recurringActiveCount(activeRecurringCount)
+                          : null,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const RecurringPage(),
@@ -222,6 +260,8 @@ class SettingsPage extends StatelessWidget {
                       _onBiometricToggle(context, cubit, value, l10n),
                 ),
               ),
+              _SectionHeader(l10n.dataManagementAboutTitle),
+              const AppAboutCard(),
             ],
           );
         },
@@ -245,9 +285,7 @@ class SettingsPage extends StatelessWidget {
     if (savedMinor == null || !context.mounted) return;
     await cubit.setDefaultOpeningBalance(savedMinor);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.settingsDefaultOpeningBalanceSaved)),
-    );
+    showSuccessSnackBar(context, l10n.settingsDefaultOpeningBalanceSaved);
   }
 
   Future<void> _onBiometricToggle(
@@ -271,9 +309,7 @@ class SettingsPage extends StatelessWidget {
     if (!ok) return;
     await cubit.setBiometricLockEnabled(true);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsBiometricEnabled)),
-      );
+      showSuccessSnackBar(context, l10n.settingsBiometricEnabled);
     }
   }
 
@@ -329,10 +365,12 @@ class _NavTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.onTap,
+    this.subtitle,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -344,6 +382,14 @@ class _NavTile extends StatelessWidget {
         title,
         style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
       trailing: Icon(
         Icons.chevron_right,
         color: theme.colorScheme.onSurfaceVariant,
@@ -375,11 +421,9 @@ class _DefaultOpeningBalanceDialogState
   @override
   void initState() {
     super.initState();
-    final minor = widget.initialMinor;
-    final initialText = minor % Money.minorUnitsPerMajor == 0
-        ? '${minor ~/ Money.minorUnitsPerMajor}'
-        : Money.toMajor(minor).toStringAsFixed(2);
-    _controller = TextEditingController(text: initialText);
+    _controller = TextEditingController(
+      text: Money.formatEditable(widget.initialMinor),
+    );
   }
 
   @override

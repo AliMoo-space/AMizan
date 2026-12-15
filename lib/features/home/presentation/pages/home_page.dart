@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
@@ -9,8 +10,9 @@ import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/financial_period.dart';
 import '../../../../domain/entities/transaction.dart';
 import '../../../../domain/services/period_rules.dart';
-import '../../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
+import '../../../common/widgets/app_snack_bar.dart';
+import '../../../common/widgets/confirm_delete_dialog.dart';
 import '../../../common/widgets/ledger_section.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../../periods/presentation/cubit/periods_cubit.dart';
@@ -24,28 +26,27 @@ import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../../transactions/presentation/pages/transaction_details_page.dart';
-import '../../../transactions/presentation/widgets/quick_transaction_sheet.dart';
+import '../../../transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 
 /// Simplified Home dashboard — Soft Minimal Obsidian & Sapphire identity.
 ///
-/// Focuses strictly on four high-signal elements:
+/// Focuses strictly on three high-signal elements:
 /// 1. Prominent tappable Available Balance hero card (with edit opening
-///    balance affordance, Accumulated Savings, and Total Funds).
-/// 2. Compact 3-column summary of active-period Income, Expenses, and Savings.
-/// 3. Quick actions for adding an Expense or Income directly on Home.
-/// 4. Short Recent Transactions list with a link to view all transactions.
+///    balance affordance and Today's Spending highlight).
+/// 2. Compact 2-column summary of active-period Income and Expenses.
+/// 3. Short Recent Transactions list with a link to view all transactions.
+///
+/// Adding any transaction (Expense, Income, or Savings) happens through the
+/// single unified central action button in [AppShell] (and the zero-state CTA).
 ///
 /// Supports read-only pull-to-refresh without mutating, resetting, or
 /// recreating any financial data.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, this.onViewAllTransactions, this.onViewBudgets});
+  const HomePage({super.key, this.onViewAllTransactions});
 
   /// Switches the shell to the Transactions tab.
   final VoidCallback? onViewAllTransactions;
-
-  /// Switches the shell to the Budgets tab.
-  final VoidCallback? onViewBudgets;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -53,6 +54,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   Future<void>? _refreshFuture;
+  final Set<int> _dismissingIds = <int>{};
 
   /// Strictly read-only reload of dashboard cubits from local repositories.
   /// Prevents duplicate concurrent refresh operations and never triggers
@@ -65,7 +67,6 @@ class _HomePageState extends State<HomePage> {
     final transactionsCubit = context.read<TransactionsCubit>();
     final categoriesCubit = context.read<CategoriesCubit>();
     final paymentMethodsCubit = context.read<PaymentMethodsCubit>();
-    final budgetsCubit = context.read<BudgetsCubit>();
     final statisticsCubit = context.read<StatisticsCubit>();
     final savingsGoalsCubit = context.read<SavingsGoalsCubit>();
     final settingsCubit = context.read<SettingsCubit>();
@@ -75,7 +76,6 @@ class _HomePageState extends State<HomePage> {
       transactionsCubit.refresh(),
       categoriesCubit.refresh(),
       paymentMethodsCubit.refresh(),
-      budgetsCubit.refresh(),
       statisticsCubit.refresh(),
       savingsGoalsCubit.refresh(),
       settingsCubit.refresh(),
@@ -106,7 +106,6 @@ class _HomePageState extends State<HomePage> {
     final periodsCubit = context.read<PeriodsCubit>();
     final settingsCubit = context.read<SettingsCubit>();
     final transactionsCubit = context.read<TransactionsCubit>();
-    final budgetsCubit = context.read<BudgetsCubit>();
     final statisticsCubit = context.read<StatisticsCubit>();
 
     final bool ok;
@@ -130,36 +129,89 @@ class _HomePageState extends State<HomePage> {
         await settingsCubit.setDefaultOpeningBalance(newOpening);
         await Future.wait<void>(<Future<void>>[
           transactionsCubit.refresh(),
-          budgetsCubit.refresh(),
           statisticsCubit.refresh(),
         ]);
       }
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? l10n.periodOpeningBalanceUpdated
-              : periodErrorMessage(
-                  l10n,
-                  periodsCubit.state.errorCode ?? 'error_generic',
-                ),
+    if (ok) {
+      showSuccessSnackBar(context, l10n.periodOpeningBalanceUpdated);
+    } else {
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(
+          l10n,
+          periodsCubit.state.errorCode ?? 'error_generic',
         ),
-      ),
-    );
+      );
+    }
   }
 
-  Future<void> _openQuickEntry(
+  Future<void> _openAddTransaction(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await showAddEditTransactionSheet(context);
+    if (saved == true && context.mounted) {
+      showSuccessSnackBar(context, l10n.transactionsSaved);
+    }
+  }
+
+  Future<void> _confirmLongPressDeleteTransaction(
     BuildContext context,
-    TransactionType type,
+    Transaction transaction,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final saved = await showQuickTransactionSheet(context, type: type);
-    if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(
+    final confirmed = await showDeleteConfirmDialog(
+      context,
+      title: l10n.transactionsDeleteTitle,
+      body: l10n.transactionsDeleteBody,
+    );
+    if (!confirmed || !context.mounted) return;
+    await _deleteRecentTransaction(context, transaction);
+  }
+
+  Future<void> _deleteRecentTransaction(
+    BuildContext context,
+    Transaction transaction,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final transactionsCubit = context.read<TransactionsCubit>();
+
+    setState(() => _dismissingIds.add(transaction.id));
+    final deleted = await transactionsCubit.deleteTransaction(transaction.id);
+    if (mounted) {
+      setState(() => _dismissingIds.remove(transaction.id));
+    }
+    if (!context.mounted) return;
+
+    hideCurrentAppSnackBar();
+    if (deleted) {
+      showInfoSnackBar(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.transactionsSaved)));
+        l10n.transactionsDeleted,
+        duration: const Duration(seconds: 3),
+        actionLabel: l10n.commonUndo,
+        onAction: () {
+          transactionsCubit.addTransaction(
+            type: transaction.type,
+            amountMinor: transaction.amountMinor,
+            categoryId: transaction.categoryId,
+            title: transaction.title,
+            date: transaction.date,
+            description: transaction.description,
+            time: transaction.time,
+            paymentMethodId: transaction.paymentMethodId,
+            notes: transaction.notes,
+          );
+        },
+      );
+    } else {
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(
+          l10n,
+          transactionsCubit.state.errorCode ?? 'error_generic',
+        ),
+      );
     }
   }
 
@@ -170,7 +222,9 @@ class _HomePageState extends State<HomePage> {
     final currencyCode = settingsState.currencyCode;
     final hideBalance = settingsState.hideBalance;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemOverlayStyleOf(context),
+      child: Scaffold(
       body: BlocBuilder<PeriodsCubit, PeriodsState>(
         builder: (BuildContext context, PeriodsState state) {
           final txCubit = context.watch<TransactionsCubit>();
@@ -191,7 +245,13 @@ class _HomePageState extends State<HomePage> {
               .methods;
           final recent = active == null
               ? const <Transaction>[]
-              : txCubit.recentForPeriod(active.id, limit: 5);
+              : txCubit
+                    .recentForPeriod(active.id, limit: 5)
+                    .where((Transaction t) => !_dismissingIds.contains(t.id))
+                    .toList();
+          final todayExpenseMinor = txCubit.expenseForDay(
+            excludeIds: _dismissingIds,
+          );
           final locale = Localizations.localeOf(context).languageCode;
           final shortDateFormat = DateFormat.MMMd(locale);
           final periodRangeText = active == null
@@ -226,7 +286,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 18),
 
-                  // 1. Prominent tappable Available Balance card.
+                  // 1. Prominent tappable Available Balance card with today's spending.
                   _BalanceHeroCard(
                     label: l10n.availableBalance,
                     editHint: l10n.homeEditOpeningBalanceHint,
@@ -234,14 +294,9 @@ class _HomePageState extends State<HomePage> {
                       overview.availableBalanceMinor,
                       currencyCode: currencyCode,
                     ),
-                    accumulatedSavingsLabel: l10n.accumulatedSavings,
-                    accumulatedSavingsText: Money.format(
-                      overview.accumulatedSavingsMinor,
-                      currencyCode: currencyCode,
-                    ),
-                    totalFundsLabel: l10n.totalFunds,
-                    totalFundsText: Money.format(
-                      overview.totalFundsMinor,
+                    todayExpenseLabel: l10n.homeSpentToday,
+                    todayExpenseText: Money.format(
+                      todayExpenseMinor,
                       currencyCode: currencyCode,
                     ),
                     hidden: hideBalance,
@@ -261,31 +316,18 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 14),
 
-                  // 2. Compact summary of Income, Expenses, and Savings.
+                  // 2. Compact summary of active-period Income and Expenses.
                   _CompactPeriodSummary(
                     incomeLabel: l10n.periodIncome,
                     incomeMinor: summary?.totalIncomeMinor ?? 0,
                     expenseLabel: l10n.periodExpense,
                     expenseMinor: summary?.totalExpenseMinor ?? 0,
-                    savingsLabel: l10n.periodSavings,
-                    savingsMinor: summary?.totalSavingsMinor ?? 0,
                     currencyCode: currencyCode,
                     hidden: hideBalance,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
 
-                  // 3. Quick actions for adding an Expense or Income.
-                  _QuickActionsRow(
-                    addExpenseLabel: l10n.homeAddExpense,
-                    addIncomeLabel: l10n.homeAddIncome,
-                    onAddExpense: () =>
-                        _openQuickEntry(context, TransactionType.expense),
-                    onAddIncome: () =>
-                        _openQuickEntry(context, TransactionType.income),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // 4. Short Recent Transactions list (or clean zero state).
+                  // 3. Short Recent Transactions list (or clean zero state).
                   if (recent.isEmpty)
                     _ZeroTransactionsCard(
                       activePeriodName: active?.name,
@@ -293,8 +335,7 @@ class _HomePageState extends State<HomePage> {
                       openingBalanceMinor: summary?.openingBalanceMinor ?? 0,
                       currencyCode: currencyCode,
                       hidden: hideBalance,
-                      onAddExpense: () =>
-                          _openQuickEntry(context, TransactionType.expense),
+                      onAddTransaction: () => _openAddTransaction(context),
                       onEditOpeningBalance: () => _editOpeningBalance(
                         context,
                         periodId: active?.id,
@@ -307,7 +348,7 @@ class _HomePageState extends State<HomePage> {
                   else
                     LedgerSection(
                       title: l10n.homeRecentTransactions,
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: EdgeInsets.zero,
                       trailing: TextButton(
                         onPressed: widget.onViewAllTransactions,
                         style: TextButton.styleFrom(
@@ -322,26 +363,48 @@ class _HomePageState extends State<HomePage> {
                       child: Column(
                         children: <Widget>[
                           for (var i = 0; i < recent.length; i++)
-                            TransactionTile(
-                              transaction: recent[i],
-                              category: categories
-                                  .where((c) => c.id == recent[i].categoryId)
-                                  .firstOrNull,
-                              paymentMethod: recent[i].paymentMethodId == null
-                                  ? null
-                                  : paymentMethods
-                                        .where(
-                                          (m) =>
-                                              m.id == recent[i].paymentMethodId,
-                                        )
-                                        .firstOrNull,
-                              currencyCode: currencyCode,
-                              showDivider: i < recent.length - 1,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => TransactionDetailsPage(
-                                    transaction: recent[i],
+                            Dismissible(
+                              key: ValueKey<int>(recent[i].id),
+                              direction: DismissDirection.endToStart,
+                              background: _SwipeDeleteBackground(
+                                alignment: AlignmentDirectional.centerEnd,
+                                label: l10n.commonDelete,
+                              ),
+                              onDismissed: (_) =>
+                                  _deleteRecentTransaction(context, recent[i]),
+                              child: Material(
+                                color: Theme.of(context).colorScheme.surface,
+                                child: TransactionTile(
+                                  transaction: recent[i],
+                                  category: categories
+                                      .where(
+                                        (c) => c.id == recent[i].categoryId,
+                                      )
+                                      .firstOrNull,
+                                  paymentMethod:
+                                      recent[i].paymentMethodId == null
+                                      ? null
+                                      : paymentMethods
+                                            .where(
+                                              (m) =>
+                                                  m.id ==
+                                                  recent[i].paymentMethodId,
+                                            )
+                                            .firstOrNull,
+                                  currencyCode: currencyCode,
+                                  showDivider: i < recent.length - 1,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => TransactionDetailsPage(
+                                        transaction: recent[i],
+                                      ),
+                                    ),
                                   ),
+                                  onLongPress: () =>
+                                      _confirmLongPressDeleteTransaction(
+                                        context,
+                                        recent[i],
+                                      ),
                                 ),
                               ),
                             ),
@@ -353,6 +416,7 @@ class _HomePageState extends State<HomePage> {
             ),
           );
         },
+      ),
       ),
     );
   }
@@ -579,16 +643,14 @@ class _HomeHeader extends StatelessWidget {
 }
 
 /// Tappable Sapphire hero card showing Available Balance (with an edit
-/// opening balance affordance), Accumulated Savings, and Total Funds.
+/// opening balance affordance) and Today's Spending.
 class _BalanceHeroCard extends StatelessWidget {
   const _BalanceHeroCard({
     required this.label,
     required this.editHint,
     required this.amountText,
-    required this.accumulatedSavingsLabel,
-    required this.accumulatedSavingsText,
-    required this.totalFundsLabel,
-    required this.totalFundsText,
+    required this.todayExpenseLabel,
+    required this.todayExpenseText,
     required this.hidden,
     required this.toggleTooltip,
     required this.onTap,
@@ -598,10 +660,8 @@ class _BalanceHeroCard extends StatelessWidget {
   final String label;
   final String editHint;
   final String amountText;
-  final String accumulatedSavingsLabel;
-  final String accumulatedSavingsText;
-  final String totalFundsLabel;
-  final String totalFundsText;
+  final String todayExpenseLabel;
+  final String todayExpenseText;
   final bool hidden;
   final String toggleTooltip;
   final VoidCallback onTap;
@@ -613,25 +673,7 @@ class _BalanceHeroCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: AppTheme.heroGradientOf(context),
-        borderRadius: BorderRadius.circular(24),
-        border: isDark
-            ? Border.all(
-                color: AppTheme.primaryDark.withValues(alpha: 0.28),
-                width: 1,
-              )
-            : null,
-        boxShadow: isDark
-            ? null
-            : <BoxShadow>[
-                BoxShadow(
-                  color: AppTheme.primary.withValues(alpha: 0.24),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-      ),
+      decoration: AppTheme.heroCardDecoration(context, radius: 24),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: Material(
@@ -777,33 +819,70 @@ class _BalanceHeroCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Divider(
-                        height: 1,
-                        color: Colors.white.withValues(alpha: 0.18),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: _HeroSubMetric(
-                              label: accumulatedSavingsLabel,
-                              value: hidden ? '••••' : accumulatedSavingsText,
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(
+                            alpha: isDark ? 0.08 : 0.14,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.white.withValues(
+                              alpha: isDark ? 0.10 : 0.18,
                             ),
                           ),
-                          Container(
-                            width: 1,
-                            height: 30,
-                            margin: const EdgeInsets.symmetric(horizontal: 12),
-                            color: Colors.white.withValues(alpha: 0.18),
-                          ),
-                          Expanded(
-                            child: _HeroSubMetric(
-                              label: totalFundsLabel,
-                              value: hidden ? '••••' : totalFundsText,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(9),
+                              ),
+                              child: Icon(
+                                Icons.today_rounded,
+                                size: 16,
+                                color: Colors.white.withValues(alpha: 0.94),
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                todayExpenseLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 150),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: Text(
+                                  hidden ? '••••' : todayExpenseText,
+                                  textDirection: TextDirection.ltr,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: hidden ? 2 : null,
+                                    fontFeatures: AppTheme.tabularFigures,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -817,55 +896,13 @@ class _BalanceHeroCard extends StatelessWidget {
   }
 }
 
-class _HeroSubMetric extends StatelessWidget {
-  const _HeroSubMetric({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: Colors.white.withValues(alpha: 0.78),
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            value,
-            textDirection: TextDirection.ltr,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              fontFeatures: AppTheme.tabularFigures,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Single compact card summarizing active-period Income, Expenses, and Savings.
+/// Single compact card summarizing active-period Income and Expenses.
 class _CompactPeriodSummary extends StatelessWidget {
   const _CompactPeriodSummary({
     required this.incomeLabel,
     required this.incomeMinor,
     required this.expenseLabel,
     required this.expenseMinor,
-    required this.savingsLabel,
-    required this.savingsMinor,
     required this.currencyCode,
     required this.hidden,
   });
@@ -874,8 +911,6 @@ class _CompactPeriodSummary extends StatelessWidget {
   final int incomeMinor;
   final String expenseLabel;
   final int expenseMinor;
-  final String savingsLabel;
-  final int savingsMinor;
   final String currencyCode;
   final bool hidden;
 
@@ -884,11 +919,10 @@ class _CompactPeriodSummary extends StatelessWidget {
     final theme = Theme.of(context);
     final incomeColor = AppTheme.incomeOf(context);
     final expenseColor = theme.colorScheme.error;
-    final savingsColor = theme.colorScheme.primary;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: AppTheme.cardDecoration(context, radius: 20),
       child: Row(
         children: <Widget>[
@@ -906,7 +940,7 @@ class _CompactPeriodSummary extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 12),
             color: theme.dividerColor,
           ),
           Expanded(
@@ -918,23 +952,6 @@ class _CompactPeriodSummary extends StatelessWidget {
               color: expenseColor,
               softColor: AppTheme.expenseSoftOf(context),
               icon: Icons.north_east_rounded,
-            ),
-          ),
-          Container(
-            width: 1,
-            height: 40,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: theme.dividerColor,
-          ),
-          Expanded(
-            child: _SummaryMetric(
-              label: savingsLabel,
-              amount: hidden
-                  ? '••••'
-                  : Money.format(savingsMinor, currencyCode: currencyCode),
-              color: savingsColor,
-              softColor: theme.colorScheme.primaryContainer,
-              icon: Icons.savings_outlined,
             ),
           ),
         ],
@@ -1008,81 +1025,6 @@ class _SummaryMetric extends StatelessWidget {
   }
 }
 
-/// Compact dual quick-entry buttons directly on Home: Add Expense & Add Income.
-class _QuickActionsRow extends StatelessWidget {
-  const _QuickActionsRow({
-    required this.addExpenseLabel,
-    required this.addIncomeLabel,
-    required this.onAddExpense,
-    required this.onAddIncome,
-  });
-
-  final String addExpenseLabel;
-  final String addIncomeLabel;
-  final VoidCallback onAddExpense;
-  final VoidCallback onAddIncome;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final expenseColor = theme.colorScheme.error;
-    final incomeColor = AppTheme.incomeOf(context);
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: expenseColor,
-              foregroundColor: theme.colorScheme.onError,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
-            ),
-            onPressed: onAddExpense,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Icon(Icons.remove_circle_outline_rounded, size: 18),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    addExpenseLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: FilledButton.tonal(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppTheme.incomeSoftOf(context),
-              foregroundColor: incomeColor,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
-            ),
-            onPressed: onAddIncome,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Icon(Icons.add_circle_outline_rounded, size: 18),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    addIncomeLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Compact zero-transactions state when the active period has no entries yet.
 class _ZeroTransactionsCard extends StatelessWidget {
   const _ZeroTransactionsCard({
@@ -1091,7 +1033,7 @@ class _ZeroTransactionsCard extends StatelessWidget {
     required this.openingBalanceMinor,
     required this.currencyCode,
     required this.hidden,
-    required this.onAddExpense,
+    required this.onAddTransaction,
     this.onEditOpeningBalance,
   });
 
@@ -1100,7 +1042,7 @@ class _ZeroTransactionsCard extends StatelessWidget {
   final int openingBalanceMinor;
   final String currencyCode;
   final bool hidden;
-  final VoidCallback onAddExpense;
+  final VoidCallback onAddTransaction;
   final VoidCallback? onEditOpeningBalance;
 
   @override
@@ -1187,7 +1129,7 @@ class _ZeroTransactionsCard extends StatelessWidget {
             runSpacing: 8,
             children: <Widget>[
               OutlinedButton.icon(
-                onPressed: onAddExpense,
+                onPressed: onAddTransaction,
                 icon: const Icon(Icons.add, size: 18),
                 label: Text(l10n.homeAddFirstTransaction),
               ),
@@ -1198,6 +1140,46 @@ class _ZeroTransactionsCard extends StatelessWidget {
                   label: Text(l10n.periodEditOpeningBalanceTitle),
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Destructive swipe background revealed behind a recent transaction row
+/// as the user drags it horizontally to delete.
+class _SwipeDeleteBackground extends StatelessWidget {
+  const _SwipeDeleteBackground({
+    required this.alignment,
+    required this.label,
+  });
+
+  final AlignmentGeometry alignment;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      color: theme.colorScheme.error,
+      alignment: alignment,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            Icons.delete_outline_rounded,
+            color: theme.colorScheme.onError,
+            size: 22,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onError,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),

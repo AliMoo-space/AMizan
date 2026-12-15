@@ -165,6 +165,22 @@ abstract final class TransactionStats {
     return result;
   }
 
+  /// Total expense amount (in minor units) on [day].
+  static int expenseTotalForDay(
+    List<Transaction> transactions,
+    DateTime day, {
+    Set<int> excludeIds = const <int>{},
+  }) {
+    var sum = 0;
+    for (final t in transactions) {
+      if (t.type != TransactionType.expense) continue;
+      if (excludeIds.contains(t.id)) continue;
+      if (!AppDates.isSameDay(t.date, day)) continue;
+      sum += t.amountMinor;
+    }
+    return sum;
+  }
+
   /// Daily expense totals across [start]..[end] (inclusive) as chart
   /// bars. Days without expenses get a zero bar so the chart spans the
   /// whole range. When the range is longer than 31 days the totals

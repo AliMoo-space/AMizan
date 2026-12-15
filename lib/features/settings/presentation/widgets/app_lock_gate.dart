@@ -107,7 +107,9 @@ class _LockedScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 l10n.appLockBody,
-                style: theme.textTheme.bodyMedium,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),

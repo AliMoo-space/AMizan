@@ -4,8 +4,10 @@ import 'package:personal_expense_tracker/core/errors/failures.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
 import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
+import 'package:personal_expense_tracker/data/repositories/recurring_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
 import 'package:personal_expense_tracker/domain/entities/category.dart';
+import 'package:personal_expense_tracker/domain/entities/recurring_transaction.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 
 void main() {
@@ -218,5 +220,42 @@ void main() {
       ),
       throwsA(isA<ValidationFailure>()),
     );
+  });
+
+  test('deleting a category used by recurring rules requires replacement and moves them', () async {
+    final recurring = RecurringRepositoryImpl(db);
+    final foodId = await addFood();
+    final other = await categories.addCategory(
+      name: 'Other',
+      type: CategoryType.expense,
+      icon: 'more_horiz',
+      color: 0xFF757575,
+    );
+    await recurring.createRecurring(
+      title: 'Meal plan',
+      type: 'expense',
+      amountMinor: 50000,
+      categoryId: foodId,
+      frequency: RecurrenceFrequency.monthly,
+      startDate: DateTime(2026, 1, 1),
+    );
+
+    expect(await categories.countRecurringForCategory(foodId), 1);
+    await expectLater(
+      () => categories.deleteCategory(foodId),
+      throwsA(
+        isA<ValidationFailure>().having(
+          (f) => f.message,
+          'message',
+          'category_has_transactions',
+        ),
+      ),
+    );
+
+    await categories.deleteCategory(foodId, moveTransactionsToId: other.id);
+    expect(await categories.getCategoryById(foodId), isNull);
+    final rules = await recurring.getAllRecurring();
+    expect(rules, hasLength(1));
+    expect(rules.first.categoryId, other.id);
   });
 }

@@ -109,5 +109,16 @@ void main() {
     expect(rows.first.name, 'Legacy P1');
     expect(rows.first.openingBalance, 50000);
     expect(rows.first.budgetMinor, 0);
+
+    // Schema v3 tables are created cleanly during v1 -> v3 upgrade.
+    final projectId = await db
+        .into(db.projects)
+        .insert(
+          ProjectsCompanion.insert(
+            name: 'Migrated Project',
+            startDate: DateTime(2026, 2, 1),
+          ),
+        );
+    expect(projectId, greaterThan(0));
   });
 }

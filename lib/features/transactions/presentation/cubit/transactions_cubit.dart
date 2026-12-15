@@ -80,6 +80,19 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     ),
   );
 
+  /// Clears the active category filter if it points at a category that no
+  /// longer exists (e.g. after deletion from the Categories screen).
+  void pruneDeletedCategoryFilter(Set<int> validCategoryIds) {
+    final currentId = state.filter.categoryId;
+    if (currentId != null && !validCategoryIds.contains(currentId)) {
+      emit(
+        state.copyWith(
+          filter: state.filter.copyWith(clearCategory: true),
+        ),
+      );
+    }
+  }
+
   void setPaymentMethodFilter(int? paymentMethodId) => emit(
     state.copyWith(
       filter: state.filter.copyWith(
@@ -141,6 +154,16 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     final list = transactionsForPeriod(periodId);
     return list.length <= limit ? list : list.sublist(0, limit);
   }
+
+  /// Total expenses recorded on [day] (defaults to today).
+  int expenseForDay({
+    DateTime? day,
+    Set<int> excludeIds = const <int>{},
+  }) => TransactionStats.expenseTotalForDay(
+    state.transactions,
+    day ?? DateTime.now(),
+    excludeIds: excludeIds,
+  );
 
   /// Chart bars of one period's expenses (daily, weekly for long
   /// periods). The end is capped at today so future days never show.

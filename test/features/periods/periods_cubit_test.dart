@@ -81,11 +81,13 @@ void main() {
     expect(ok, isTrue);
     expect(cubit.state.justReset, isTrue);
     expect(cubit.state.overview.activePeriod!.startDate, DateTime(2026, 2, 12));
-    // No carryover of previous period balance into the new period.
+    // No carryover of previous period balance into the new period's opening balance;
+    // positive leftover (100,000) automatically transfers into accumulated savings.
     expect(cubit.state.overview.activePeriod!.openingBalanceMinor, 0);
     expect(cubit.state.overview.allSummaries, hasLength(2));
     expect(cubit.state.overview.availableBalanceMinor, 0);
-    expect(cubit.state.overview.totalFundsMinor, 0);
+    expect(cubit.state.overview.accumulatedSavingsMinor, 100000);
+    expect(cubit.state.overview.totalFundsMinor, 100000);
   });
 
   test('reset with an invalid start date fails and keeps the old period', () async {
@@ -176,6 +178,46 @@ void main() {
       ),
       throwsA(isA<ValidationFailure>()),
     );
+  });
+
+  test('buildResetPreview automatically projects remaining positive balance into savings on close', () async {
+    await cubit.startFirstPeriod(
+      startDate: DateTime(2026, 1, 5),
+      endDate: DateTime(2026, 2, 4),
+      openingBalanceMinor: 1000000,
+    );
+    final foodId = await db
+        .into(db.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            name: 'Food',
+            type: 'expense',
+            icon: 'circle',
+            color: 0xFF0F766E,
+          ),
+        );
+    await TransactionRepositoryImpl(db).addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 650000,
+      categoryId: foodId,
+      title: 'Expenses',
+      date: DateTime(2026, 1, 15),
+    );
+    await cubit.load();
+
+    // Remaining available balance is 350,000 -> auto-transfers to savings on close.
+    final preview = cubit.buildResetPreview(
+      closingEndDate: DateTime(2026, 2, 4),
+      newStartDate: DateTime(2026, 2, 5),
+      newEndDate: DateTime(2026, 3, 4),
+      newOpeningBalanceMinor: 1000000,
+    );
+    expect(preview, isNotNull);
+    expect(preview!.currentAvailableBalanceMinor, 350000);
+    expect(preview.currentSavingsMinor, 350000);
+    expect(preview.accumulatedSavingsMinor, 350000);
+    expect(preview.newAvailableBalanceMinor, 1000000);
+    expect(preview.newTotalFundsMinor, 1350000);
   });
 
   test('updateActivePeriodOpeningBalance updates active period and default starting balance, blocks closed periods', () async {

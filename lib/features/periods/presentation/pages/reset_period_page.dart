@@ -12,7 +12,6 @@ import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/financial_period.dart';
 import '../../../../domain/services/period_rules.dart';
-import '../../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
@@ -81,7 +80,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
     final defaultOpeningMinor =
         context.read<SettingsCubit>().state.defaultOpeningBalanceMinor;
     _openingBalanceController = TextEditingController(
-      text: _formatEditableMinor(defaultOpeningMinor),
+      text: Money.formatEditable(defaultOpeningMinor),
     );
     _initDatesIfNeeded();
   }
@@ -100,13 +99,6 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
     _newStartDate = nextStart;
     _newEndDate = PeriodRules.defaultEndDateFor(nextStart);
     _initializedDates = true;
-  }
-
-  String _formatEditableMinor(int minor) {
-    if (minor % Money.minorUnitsPerMajor == 0) {
-      return '${minor ~/ Money.minorUnitsPerMajor}';
-    }
-    return Money.toMajor(minor).toStringAsFixed(2);
   }
 
   @override
@@ -210,6 +202,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 ),
                 const SizedBox(height: 12),
                 ListTile(
+                  tileColor: Theme.of(context).inputDecorationTheme.fillColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
@@ -259,6 +252,9 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 TextFormField(
                   controller: _nameController,
                   maxLength: 120,
+                  inputFormatters: const <TextInputFormatter>[
+                    DigitNormalizingFormatter(),
+                  ],
                   decoration: InputDecoration(
                     labelText: l10n.periodName,
                     hintText: PeriodRules.defaultNameFor(effectiveStart),
@@ -267,6 +263,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 ),
                 const SizedBox(height: 12),
                 ListTile(
+                  tileColor: Theme.of(context).inputDecorationTheme.fillColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
@@ -313,6 +310,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 ),
                 const SizedBox(height: 12),
                 ListTile(
+                  tileColor: Theme.of(context).inputDecorationTheme.fillColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
@@ -395,6 +393,9 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _notesController,
+                  inputFormatters: const <TextInputFormatter>[
+                    DigitNormalizingFormatter(),
+                  ],
                   decoration: InputDecoration(labelText: l10n.periodNotes),
                   maxLines: 3,
                 ),
@@ -481,7 +482,6 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
     final periodsCubit = context.read<PeriodsCubit>();
     final settingsCubit = context.read<SettingsCubit>();
     final transactionsCubit = context.read<TransactionsCubit>();
-    final budgetsCubit = context.read<BudgetsCubit>();
     final statisticsCubit = context.read<StatisticsCubit>();
 
     final ok = await periodsCubit.resetPeriod(
@@ -502,7 +502,6 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
     }
     await Future.wait<void>(<Future<void>>[
       transactionsCubit.load(),
-      budgetsCubit.load(),
       statisticsCubit.load(),
     ]);
     if (!context.mounted) return;
@@ -685,12 +684,13 @@ class _SummaryCard extends StatelessWidget {
             currencyCode: currencyCode,
             color: theme.colorScheme.error,
           ),
-          _AmountRow(
-            label: l10n.periodSavings,
-            minor: savingsMinor,
-            currencyCode: currencyCode,
-            color: theme.colorScheme.primary,
-          ),
+          if (savingsMinor > 0)
+            _AmountRow(
+              label: l10n.periodSavings,
+              minor: savingsMinor,
+              currencyCode: currencyCode,
+              color: theme.colorScheme.primary,
+            ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 6),
             child: Divider(height: 1),

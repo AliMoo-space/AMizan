@@ -46,7 +46,7 @@ void main() {
       expect(Money.tryParseMajorToMinor('999999999999.99'), Money.maxAmountMinor);
     });
 
-    test('format shows the amount with the currency code', () {
+    test('format shows fractional amounts with two decimals and currency code', () {
       expect(
         Money.format(1050, currencyCode: 'EGP', locale: 'en'),
         contains('10.50'),
@@ -55,6 +55,49 @@ void main() {
         Money.format(1050, currencyCode: 'EGP', locale: 'en'),
         contains('EGP'),
       );
+      expect(
+        Money.format(1025, currencyCode: 'EGP', locale: 'en'),
+        contains('10.25'),
+      );
+    });
+
+    test('format omits trailing .00 decimals for whole amounts', () {
+      final formatted5500En = Money.format(
+        550000,
+        currencyCode: 'EGP',
+        locale: 'en',
+      );
+      expect(formatted5500En, contains('5,500'));
+      expect(formatted5500En, isNot(contains('.00')));
+
+      final formatted5500Ar = Money.format(
+        550000,
+        currencyCode: 'EGP',
+        locale: 'ar',
+      );
+      expect(formatted5500Ar, isNot(contains('.00')));
+      expect(formatted5500Ar, isNot(contains('\u066B00')));
+      expect(formatted5500Ar.replaceAll(RegExp('[^0-9]'), ''), '5500');
+
+      final formattedZero = Money.format(0, currencyCode: 'EGP', locale: 'en');
+      expect(formattedZero, isNot(contains('.00')));
+      expect(formattedZero.replaceAll(RegExp('[^0-9]'), ''), '0');
+
+      final formattedNegative = Money.format(
+        -550000,
+        currencyCode: 'EGP',
+        locale: 'en',
+      );
+      expect(formattedNegative, contains('5,500'));
+      expect(formattedNegative, isNot(contains('.00')));
+    });
+
+    test('formatEditable omits .00 for whole amounts and keeps two decimals for fractions', () {
+      expect(Money.formatEditable(550000), '5500');
+      expect(Money.formatEditable(0), '0');
+      expect(Money.formatEditable(-550000), '-5500');
+      expect(Money.formatEditable(1050), '10.50');
+      expect(Money.formatEditable(1025), '10.25');
     });
   });
 }

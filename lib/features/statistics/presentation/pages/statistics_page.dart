@@ -27,7 +27,6 @@ class StatisticsPage extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.statisticsTitle)),
       body: BlocBuilder<StatisticsCubit, StatisticsState>(
@@ -210,23 +209,30 @@ class StatisticsPage extends StatelessWidget {
                               centerSpaceRadius: 42,
                               sectionsSpace: 3,
                               sections: <PieChartSectionData>[
-                                for (final entry in byCategory)
-                                  PieChartSectionData(
-                                    value: Money.toMajor(entry.totalMinor),
-                                    color: Color(entry.category.color),
-                                    radius: 44,
-                                    title: entry.share >= 0.08
-                                        ? '${(entry.share * 100).round()}%'
-                                        : '',
-                                    titleStyle: theme.textTheme.labelSmall
-                                        ?.copyWith(
-                                          color: _pieLabelColor(
-                                            context,
-                                            Color(entry.category.color),
+                                for (final entry in byCategory) ...<PieChartSectionData>[
+                                  (() {
+                                    final sliceColor = AppTheme.categoryColorOf(
+                                      context,
+                                      entry.category.color,
+                                    );
+                                    return PieChartSectionData(
+                                      value: Money.toMajor(entry.totalMinor),
+                                      color: sliceColor,
+                                      radius: 44,
+                                      title: entry.share >= 0.08
+                                          ? '${(entry.share * 100).round()}%'
+                                          : '',
+                                      titleStyle: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: _pieLabelColor(
+                                              context,
+                                              sliceColor,
+                                            ),
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
+                                    );
+                                  })(),
+                                ],
                               ],
                             ),
                           ),
@@ -236,7 +242,6 @@ class StatisticsPage extends StatelessWidget {
                           _CategoryBreakdownItem(
                             entry: byCategory[i],
                             currencyCode: currencyCode,
-                            isDark: isDark,
                           ),
                           if (i < byCategory.length - 1)
                             Padding(
@@ -346,17 +351,16 @@ class _CategoryBreakdownItem extends StatelessWidget {
   const _CategoryBreakdownItem({
     required this.entry,
     required this.currencyCode,
-    required this.isDark,
   });
 
   final CategoryExpense entry;
   final String currencyCode;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = Color(entry.category.color);
+    final color = AppTheme.categoryColorOf(context, entry.category.color);
+    final softColor = AppTheme.categorySoftOf(context, entry.category.color);
     final percent = (entry.share * 100).round();
     return Row(
       children: <Widget>[
@@ -364,7 +368,7 @@ class _CategoryBreakdownItem extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: isDark ? 0.20 : 0.12),
+            color: softColor,
             borderRadius: BorderRadius.circular(11),
           ),
           child: Icon(
@@ -478,7 +482,7 @@ class _StatFigure extends StatelessWidget {
 }
 
 Color _pieLabelColor(BuildContext context, Color slice) {
-  return slice.computeLuminance() > 0.5 ? AppTheme.primaryText : Colors.white;
+  return slice.computeLuminance() > 0.36 ? AppTheme.primaryText : Colors.white;
 }
 
 class _LegendDot extends StatelessWidget {

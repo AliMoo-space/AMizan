@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// App theme — Modern Fintech Obsidian & Sapphire palette.
@@ -31,6 +32,9 @@ abstract final class AppTheme {
   /// Pure white card & sheet surfaces on light.
   static const Color surface = Color(0xFFFFFFFF);
 
+  /// Subtle cool mist fill for recessed inputs on pure white sheets/dialogs.
+  static const Color surfaceSubtle = Color(0xFFF8FAFC);
+
   /// Subtle cool slate fill for inputs, tracks, and quiet badges on light.
   static const Color secondarySurface = Color(0xFFEEF2F6);
 
@@ -43,20 +47,20 @@ abstract final class AppTheme {
   /// Crisp hairline borders on light.
   static const Color border = Color(0xFFE2E8F0);
 
-  /// Income / positive / on-track on light.
-  static const Color income = Color(0xFF0D9468);
+  /// Income / positive / on-track on light (WCAG AA on white & incomeSoft).
+  static const Color income = Color(0xFF0A7E58);
 
   /// Soft income pill tint on light.
   static const Color incomeSoft = Color(0xFFE6F7F1);
 
-  /// Expense / negative / over-budget on light.
-  static const Color expense = Color(0xFFDC3848);
+  /// Expense / negative / over-budget on light (WCAG AA on white & expenseSoft).
+  static const Color expense = Color(0xFFCC293B);
 
   /// Soft expense pill tint on light.
   static const Color expenseSoft = Color(0xFFFDECEF);
 
-  /// Near-limit warning on light.
-  static const Color warning = Color(0xFFD97706);
+  /// Near-limit warning on light (WCAG AA on white & warningSoft).
+  static const Color warning = Color(0xFFB45309);
 
   /// Soft warning pill tint on light.
   static const Color warningSoft = Color(0xFFFEF3DC);
@@ -74,8 +78,14 @@ abstract final class AppTheme {
   /// Sleek deep obsidian canvas on dark.
   static const Color backgroundDark = Color(0xFF0B0F17);
 
+  /// Intermediate dark canvas step (surfaceContainerLow).
+  static const Color surfaceLowDark = Color(0xFF101622);
+
   /// Elevated charcoal-slate card & sheet surface on dark.
   static const Color surfaceDark = Color(0xFF131A26);
+
+  /// Elevated container step between surfaceDark and secondarySurfaceDark.
+  static const Color surfaceHighDark = Color(0xFF182130);
 
   /// Nested slate fill for inputs, tracks, and quiet pills on dark.
   static const Color secondarySurfaceDark = Color(0xFF1C2536);
@@ -111,6 +121,22 @@ abstract final class AppTheme {
   static bool _isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
+  /// Status bar overlay style matching the current theme brightness.
+  static SystemUiOverlayStyle systemOverlayStyleOf(BuildContext context) =>
+      _isDark(context) ? _darkSystemUiStyle : _lightSystemUiStyle;
+
+  static const SystemUiOverlayStyle _lightSystemUiStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+  );
+
+  static const SystemUiOverlayStyle _darkSystemUiStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+  );
+
   /// The income token for the current brightness.
   static Color incomeOf(BuildContext context) =>
       _isDark(context) ? incomeDark : income;
@@ -127,7 +153,37 @@ abstract final class AppTheme {
   static Color warningSoftOf(BuildContext context) =>
       _isDark(context) ? warningSoftDark : warningSoft;
 
-  /// Rich hero gradient for the primary balance card.
+  /// Adapts a stored category ARGB color so icons, progress bars, and labels
+  /// stay legible and vibrant on both light and dark surfaces without mutating
+  /// the stored database color.
+  static Color categoryColorOf(BuildContext context, int argb) {
+    final base = Color(argb);
+    final hsl = HSLColor.fromColor(base);
+    if (_isDark(context)) {
+      final lightness = hsl.lightness < 0.64
+          ? (0.64 + (hsl.lightness * 0.14)).clamp(0.64, 0.78)
+          : hsl.lightness.clamp(0.64, 0.80);
+      final saturation = hsl.saturation > 0.12
+          ? hsl.saturation.clamp(0.36, 0.72)
+          : hsl.saturation;
+      return hsl
+          .withLightness(lightness)
+          .withSaturation(saturation)
+          .toColor();
+    }
+    if (hsl.lightness > 0.45) {
+      return hsl.withLightness(0.42).toColor();
+    }
+    return base;
+  }
+
+  /// Soft tinted badge background paired with [categoryColorOf].
+  static Color categorySoftOf(BuildContext context, int argb) {
+    final color = categoryColorOf(context, argb);
+    return color.withValues(alpha: _isDark(context) ? 0.18 : 0.12);
+  }
+
+  /// Rich hero gradient for primary balance & overview cards.
   static LinearGradient heroGradientOf(BuildContext context) => _isDark(context)
       ? const LinearGradient(
           begin: AlignmentDirectional.topStart,
@@ -139,6 +195,35 @@ abstract final class AppTheme {
           end: AlignmentDirectional.bottomEnd,
           colors: <Color>[primary, primaryDeep],
         );
+
+  /// Unified Sapphire hero card decoration across Home and Projects: gradient
+  /// fill, subtle sapphire hairline in dark mode, and soft ambient shadow in
+  /// light mode.
+  static BoxDecoration heroCardDecoration(
+    BuildContext context, {
+    double radius = 24,
+  }) {
+    final isDark = _isDark(context);
+    return BoxDecoration(
+      gradient: heroGradientOf(context),
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? Border.all(
+              color: primaryDark.withValues(alpha: 0.28),
+              width: 1,
+            )
+          : null,
+      boxShadow: isDark
+          ? null
+          : <BoxShadow>[
+              BoxShadow(
+                color: primary.withValues(alpha: 0.24),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+    );
+  }
 
   /// Unified elevated card decoration: crisp pure surface + subtle hairline
   /// border in both themes, plus a whisper-soft ambient shadow in light mode.
@@ -195,6 +280,9 @@ abstract final class AppTheme {
       filled: true,
       fillColor: fillColor,
       hintStyle: TextStyle(color: hintColor),
+      labelStyle: TextStyle(color: hintColor),
+      prefixIconColor: hintColor,
+      suffixIconColor: hintColor,
       border: borderFor(borderColor),
       enabledBorder: borderFor(borderColor),
       focusedBorder: borderFor(focusedColor, width: 1.5),
@@ -203,6 +291,28 @@ abstract final class AppTheme {
       disabledBorder: borderFor(borderColor.withValues(alpha: 0.6)),
     );
   }
+
+  static SwitchThemeData _switchTheme({
+    required Color activeTrack,
+    required Color activeThumb,
+    required Color inactiveTrack,
+    required Color inactiveThumb,
+    required Color inactiveOutline,
+  }) => SwitchThemeData(
+    thumbColor: WidgetStateProperty.resolveWith<Color>(
+      (Set<WidgetState> states) =>
+          states.contains(WidgetState.selected) ? activeThumb : inactiveThumb,
+    ),
+    trackColor: WidgetStateProperty.resolveWith<Color>(
+      (Set<WidgetState> states) =>
+          states.contains(WidgetState.selected) ? activeTrack : inactiveTrack,
+    ),
+    trackOutlineColor: WidgetStateProperty.resolveWith<Color>(
+      (Set<WidgetState> states) => states.contains(WidgetState.selected)
+          ? Colors.transparent
+          : inactiveOutline,
+    ),
+  );
 
   static final ThemeData light = ThemeData(
     useMaterial3: true,
@@ -214,11 +324,23 @@ abstract final class AppTheme {
       onPrimaryContainer: primaryDeep,
       secondary: warning,
       onSecondary: surface,
+      secondaryContainer: primarySoft,
+      onSecondaryContainer: primaryDeep,
+      tertiary: income,
+      onTertiary: surface,
+      tertiaryContainer: incomeSoft,
+      onTertiaryContainer: income,
       error: expense,
       onError: surface,
+      errorContainer: expenseSoft,
+      onErrorContainer: expense,
       surface: surface,
       onSurface: primaryText,
       onSurfaceVariant: secondaryText,
+      surfaceContainerLowest: surface,
+      surfaceContainerLow: surfaceSubtle,
+      surfaceContainer: background,
+      surfaceContainerHigh: secondarySurface,
       surfaceContainerHighest: secondarySurface,
       outline: border,
       outlineVariant: border,
@@ -232,6 +354,9 @@ abstract final class AppTheme {
       thickness: 1,
       space: 1,
     ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: secondaryText,
+    ),
     appBarTheme: const AppBarTheme(
       centerTitle: true,
       elevation: 0,
@@ -239,6 +364,7 @@ abstract final class AppTheme {
       surfaceTintColor: Colors.transparent,
       backgroundColor: background,
       foregroundColor: primaryText,
+      systemOverlayStyle: _lightSystemUiStyle,
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
         fontSize: 18,
@@ -256,7 +382,7 @@ abstract final class AppTheme {
       ),
     ),
     inputDecorationTheme: _inputDecorationTheme(
-      fillColor: surface,
+      fillColor: surfaceSubtle,
       borderColor: border,
       focusedColor: primary,
       errorColor: expense,
@@ -283,6 +409,37 @@ abstract final class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),
         side: BorderSide(color: border),
+      ),
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      rangeSelectionBackgroundColor: primarySoft,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+      ),
+    ),
+    timePickerTheme: const TimePickerThemeData(
+      backgroundColor: surface,
+      dialBackgroundColor: secondarySurface,
+      hourMinuteColor: secondarySurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+      ),
+    ),
+    switchTheme: _switchTheme(
+      activeTrack: primary,
+      activeThumb: surface,
+      inactiveTrack: secondarySurface,
+      inactiveThumb: secondaryText,
+      inactiveOutline: Color(0xFFCBD5E1),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: primary,
+      foregroundColor: surface,
+      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -337,6 +494,17 @@ abstract final class AppTheme {
       backgroundColor: surface,
       selectedColor: primarySoft,
       checkmarkColor: primary,
+      labelStyle: TextStyle(
+        fontFamily: fontFamily,
+        color: primaryText,
+        fontWeight: FontWeight.w500,
+      ),
+      secondaryLabelStyle: TextStyle(
+        fontFamily: fontFamily,
+        color: primary,
+        fontWeight: FontWeight.w700,
+      ),
+      iconTheme: IconThemeData(color: secondaryText, size: 18),
       side: BorderSide(color: border),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -382,14 +550,17 @@ abstract final class AppTheme {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: primaryText,
+      elevation: 6,
+      backgroundColor: surface,
       contentTextStyle: const TextStyle(
         fontFamily: fontFamily,
-        color: surface,
+        color: primaryText,
+        fontWeight: FontWeight.w600,
       ),
-      actionTextColor: primaryDark,
+      actionTextColor: primary,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: border),
       ),
     ),
   );
@@ -404,11 +575,23 @@ abstract final class AppTheme {
       onPrimaryContainer: primaryTextDark,
       secondary: warningDark,
       onSecondary: backgroundDark,
+      secondaryContainer: primarySoftDark,
+      onSecondaryContainer: primaryDark,
+      tertiary: incomeDark,
+      onTertiary: backgroundDark,
+      tertiaryContainer: incomeSoftDark,
+      onTertiaryContainer: incomeDark,
       error: expenseDark,
       onError: backgroundDark,
+      errorContainer: expenseSoftDark,
+      onErrorContainer: expenseDark,
       surface: surfaceDark,
       onSurface: primaryTextDark,
       onSurfaceVariant: secondaryTextDark,
+      surfaceContainerLowest: backgroundDark,
+      surfaceContainerLow: surfaceLowDark,
+      surfaceContainer: surfaceDark,
+      surfaceContainerHigh: surfaceHighDark,
       surfaceContainerHighest: secondarySurfaceDark,
       outline: borderDark,
       outlineVariant: borderDark,
@@ -422,6 +605,9 @@ abstract final class AppTheme {
       thickness: 1,
       space: 1,
     ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: secondaryTextDark,
+    ),
     appBarTheme: const AppBarTheme(
       centerTitle: true,
       elevation: 0,
@@ -429,6 +615,7 @@ abstract final class AppTheme {
       surfaceTintColor: Colors.transparent,
       backgroundColor: backgroundDark,
       foregroundColor: primaryTextDark,
+      systemOverlayStyle: _darkSystemUiStyle,
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
         fontSize: 18,
@@ -474,6 +661,39 @@ abstract final class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),
         side: BorderSide(color: borderDark),
+      ),
+    ),
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: surfaceDark,
+      surfaceTintColor: Colors.transparent,
+      rangeSelectionBackgroundColor: primarySoftDark,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+        side: BorderSide(color: borderDark),
+      ),
+    ),
+    timePickerTheme: const TimePickerThemeData(
+      backgroundColor: surfaceDark,
+      dialBackgroundColor: secondarySurfaceDark,
+      hourMinuteColor: secondarySurfaceDark,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+        side: BorderSide(color: borderDark),
+      ),
+    ),
+    switchTheme: _switchTheme(
+      activeTrack: primaryDark,
+      activeThumb: backgroundDark,
+      inactiveTrack: secondarySurfaceDark,
+      inactiveThumb: secondaryTextDark,
+      inactiveOutline: Color(0xFF3A4A63),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: primaryDark,
+      foregroundColor: backgroundDark,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -528,6 +748,17 @@ abstract final class AppTheme {
       backgroundColor: surfaceDark,
       selectedColor: primarySoftDark,
       checkmarkColor: primaryDark,
+      labelStyle: TextStyle(
+        fontFamily: fontFamily,
+        color: primaryTextDark,
+        fontWeight: FontWeight.w500,
+      ),
+      secondaryLabelStyle: TextStyle(
+        fontFamily: fontFamily,
+        color: primaryDark,
+        fontWeight: FontWeight.w700,
+      ),
+      iconTheme: IconThemeData(color: secondaryTextDark, size: 18),
       side: BorderSide(color: borderDark),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
@@ -573,14 +804,16 @@ abstract final class AppTheme {
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: secondarySurfaceDark,
+      elevation: 6,
+      backgroundColor: surfaceHighDark,
       contentTextStyle: const TextStyle(
         fontFamily: fontFamily,
         color: primaryTextDark,
+        fontWeight: FontWeight.w600,
       ),
       actionTextColor: primaryDark,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: borderDark),
       ),
     ),

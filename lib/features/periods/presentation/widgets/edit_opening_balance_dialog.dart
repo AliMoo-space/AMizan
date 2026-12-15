@@ -45,11 +45,9 @@ class _EditOpeningBalanceDialogState extends State<_EditOpeningBalanceDialog> {
   @override
   void initState() {
     super.initState();
-    final minor = widget.currentOpeningBalanceMinor;
-    final text = minor % Money.minorUnitsPerMajor == 0
-        ? '${minor ~/ Money.minorUnitsPerMajor}'
-        : Money.toMajor(minor).toStringAsFixed(2);
-    _controller = TextEditingController(text: text);
+    _controller = TextEditingController(
+      text: Money.formatEditable(widget.currentOpeningBalanceMinor),
+    );
   }
 
   @override

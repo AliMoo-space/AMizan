@@ -2,24 +2,20 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_expense_tracker/core/errors/failures.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/budget_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/repositories/budget_repository.dart';
 import 'package:personal_expense_tracker/domain/repositories/period_repository.dart';
 
 void main() {
   late AppDatabase db;
   late PeriodRepository periods;
   late TransactionRepositoryImpl transactions;
-  late BudgetRepository budgets;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     periods = PeriodRepositoryImpl(db);
     transactions = TransactionRepositoryImpl(db);
-    budgets = BudgetRepositoryImpl(db);
   });
 
   tearDown(() async {
@@ -201,8 +197,9 @@ void main() {
       title: 'Groceries',
       date: DateTime(2026, 1, 10),
     );
-    // Period 1 has 600,000 remaining. Period 2 must start with its own configured
-    // opening balance (1,000,000), never 1,600,000.
+    // Period 1 has 600,000 remaining. On close, that leftover automatically
+    // moves to accumulated savings (not into Period 2's opening balance).
+    // Period 2 starts with its own configured opening balance (1,000,000).
     final second = await periods.resetPeriod(
       name: 'Period 2',
       newStartDate: DateTime(2026, 2, 12),
@@ -212,7 +209,8 @@ void main() {
     expect(second.openingBalanceMinor, 1000000);
     expect(second.notes, 'Fresh monthly cycle');
     expect(await periods.getAvailableBalanceMinor(), 1000000);
-    expect(await periods.getTotalFundsMinor(), 1000000);
+    expect(await periods.getAccumulatedSavingsMinor(), 600000);
+    expect(await periods.getTotalFundsMinor(), 1600000);
   });
 
   test('reset without an active period fails', () async {
@@ -258,25 +256,21 @@ void main() {
     expect(await periods.getTotalFundsMinor(), 610000);
   });
 
-  test('deleting an empty period removes it and its budgets', () async {
+  test('deleting an empty period removes it cleanly', () async {
     final first = await periods.createFirstPeriod(
       name: 'Period 1',
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 100000,
     );
-    await budgets.setBudget(periodId: first.id, limitMinor: 50000);
     final second = await periods.resetPeriod(
       name: 'Period 2',
       newStartDate: DateTime(2026, 2, 12),
       newOpeningBalanceMinor: 100000,
     );
-    expect(await budgets.getBudgetsForPeriod(first.id), hasLength(1));
 
     await periods.deletePeriod(first.id);
 
     expect(await periods.getPeriodById(first.id), isNull);
-    // Budgets cascade with the period at the database level.
-    expect(await budgets.getBudgetsForPeriod(first.id), isEmpty);
     // The surviving period is untouched.
     expect((await periods.getActivePeriod())!.id, second.id);
     expect(await periods.getAvailableBalanceMinor(), 100000);
@@ -363,8 +357,10 @@ void main() {
       title: 'Bonus',
       date: DateTime(2026, 2, 15),
     );
+    // Period 1 closed with 100,000 unspent -> automatically counted in savings.
     expect(await periods.getAvailableBalanceMinor(), 150000);
-    expect(await periods.getTotalFundsMinor(), 150000);
+    expect(await periods.getAccumulatedSavingsMinor(), 100000);
+    expect(await periods.getTotalFundsMinor(), 250000);
 
     // Period 1 is empty, so it can go; Period 2's opening balance + income stay intact.
     final first = (await periods.getAllPeriods()).firstWhere(
@@ -373,6 +369,7 @@ void main() {
     await periods.deletePeriod(first.id);
 
     expect(await periods.getAvailableBalanceMinor(), 150000);
+    expect(await periods.getAccumulatedSavingsMinor(), 0);
     expect(await periods.getTotalFundsMinor(), 150000);
     expect((await periods.getActivePeriod())!.id, second.id);
   });
@@ -465,8 +462,9 @@ void main() {
       expect(updated.openingBalanceMinor, 1250000);
       expect((await periods.getSummary(second.id)).availableBalanceMinor, 1250000);
       expect(await periods.getAvailableBalanceMinor(), 1250000);
-      expect(await periods.getAccumulatedSavingsMinor(), 200000);
-      expect(await periods.getTotalFundsMinor(), 1450000);
+      // Period 1 closed with 200k legacy savings + 800k leftover auto-saved = 1,000,000.
+      expect(await periods.getAccumulatedSavingsMinor(), 1000000);
+      expect(await periods.getTotalFundsMinor(), 2250000);
       // Archived first period retains its exact historical opening balance.
       expect((await periods.getPeriodById(first.id))!.openingBalanceMinor, 1000000);
       expect((await transactions.getAllTransactions()), hasLength(1));

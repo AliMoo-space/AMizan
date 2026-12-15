@@ -37,6 +37,7 @@ class TypeToggle extends StatelessWidget {
             icon: Icons.remove_circle_outline,
             selected: selected == TransactionType.expense,
             activeColor: theme.colorScheme.error,
+            activeBackground: AppTheme.expenseSoftOf(context),
             onTap: () => onChanged(TransactionType.expense),
           ),
         ),
@@ -47,6 +48,7 @@ class TypeToggle extends StatelessWidget {
             icon: Icons.add_circle_outline,
             selected: selected == TransactionType.income,
             activeColor: AppTheme.incomeOf(context),
+            activeBackground: AppTheme.incomeSoftOf(context),
             onTap: () => onChanged(TransactionType.income),
           ),
         ),
@@ -58,6 +60,7 @@ class TypeToggle extends StatelessWidget {
               icon: Icons.savings_outlined,
               selected: selected == TransactionType.savings,
               activeColor: theme.colorScheme.primary,
+              activeBackground: theme.colorScheme.primaryContainer,
               onTap: () => onChanged(TransactionType.savings),
             ),
           ),
@@ -73,6 +76,7 @@ class _TypeOption extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.activeColor,
+    required this.activeBackground,
     required this.onTap,
   });
 
@@ -80,6 +84,7 @@ class _TypeOption extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final Color activeColor;
+  final Color activeBackground;
   final VoidCallback onTap;
 
   @override
@@ -89,7 +94,7 @@ class _TypeOption extends StatelessWidget {
         selected ? activeColor : theme.colorScheme.onSurfaceVariant;
     return Material(
       color: selected
-          ? activeColor.withValues(alpha: 0.14)
+          ? activeBackground
           : theme.colorScheme.surfaceContainerHighest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),

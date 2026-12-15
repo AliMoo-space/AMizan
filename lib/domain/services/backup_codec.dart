@@ -21,17 +21,22 @@ abstract final class BackupCodec {
   static const int currentSchemaVersion = AppConstants.backupSchemaVersion;
   static const String appId = AppConstants.backupAppId;
 
-  static const List<String> _sections = <String>[
+  static const List<String> _requiredSections = <String>[
     'periods',
     'transactions',
     'categories',
-    'budgets',
     'savingsGoals',
     'goalMovements',
     'recurringTransactions',
     'recurringOccurrences',
     'paymentMethods',
     'appSettings',
+  ];
+
+  static const List<String> _optionalSections = <String>[
+    'projects',
+    'projectMembers',
+    'projectEntries',
   ];
 
   static String encode(BackupDocument document) =>
@@ -60,8 +65,14 @@ abstract final class BackupCodec {
     final exportedAt = _date(decoded['exportedAt']);
     final settings = _settings(decoded['settings']);
     final sections = <String, List<Map<String, dynamic>>>{};
-    for (final name in _sections) {
+    for (final name in _requiredSections) {
       sections[name] = _rows(decoded[name]);
+    }
+    for (final name in _optionalSections) {
+      final raw = decoded[name];
+      sections[name] = raw == null
+          ? <Map<String, dynamic>>[]
+          : _rows(raw);
     }
     _validateRows(sections);
     return BackupDocument(
@@ -72,7 +83,9 @@ abstract final class BackupCodec {
       periods: sections['periods']!,
       transactions: sections['transactions']!,
       categories: sections['categories']!,
-      budgets: sections['budgets']!,
+      projects: sections['projects']!,
+      projectMembers: sections['projectMembers']!,
+      projectEntries: sections['projectEntries']!,
       savingsGoals: sections['savingsGoals']!,
       goalMovements: sections['goalMovements']!,
       recurringTransactions: sections['recurringTransactions']!,
@@ -152,8 +165,13 @@ abstract final class BackupCodec {
       s['recurringTransactions']!,
       (r) => _recurring(r),
     );
-    for (final row in s['budgets']!) {
-      _budget(row);
+    final projectIds = _ids(s['projects']!, (r) => _project(r));
+    final projectMemberIds = _ids(
+      s['projectMembers']!,
+      (r) => _projectMember(r),
+    );
+    for (final row in s['projectEntries']!) {
+      _projectEntry(row);
     }
     for (final row in s['goalMovements']!) {
       _goalMovement(row);
@@ -172,9 +190,17 @@ abstract final class BackupCodec {
       _optionalRef(periodIds, row['periodId'], 'periodId');
       _optionalRef(paymentIds, row['paymentMethodId'], 'paymentMethodId');
     }
-    for (final row in s['budgets']!) {
-      _requireRef(periodIds, row['periodId'], 'periodId');
-      _optionalRef(categoryIds, row['categoryId'], 'categoryId');
+    for (final row in s['projectMembers']!) {
+      _requireRef(projectIds, row['projectId'], 'projectId');
+    }
+    for (final row in s['projectEntries']!) {
+      _requireRef(projectIds, row['projectId'], 'projectId');
+      _optionalRef(projectMemberIds, row['memberId'], 'memberId');
+      _optionalRef(
+        transactionIds,
+        row['linkedTransactionId'],
+        'linkedTransactionId',
+      );
     }
     for (final row in s['goalMovements']!) {
       _requireRef(goalIds, row['goalId'], 'goalId');
@@ -276,8 +302,45 @@ abstract final class BackupCodec {
     return _id(r);
   }
 
-  static void _budget(Map<String, dynamic> r) {
-    _intMin(r, 'limitMinor', 1);
+  static int _project(Map<String, dynamic> r) {
+    _reqString(r, 'name');
+    _optionalString(r, 'clientName');
+    _optionalIntMin(r, 'targetAmountMinor', 1);
+    _date(r['startDate']);
+    _optionalDate(r['endDate']);
+    if (r['status'] is! String ||
+        !<String>['active', 'closed'].contains(r['status'])) {
+      throw const ValidationFailure('backup_invalid');
+    }
+    _optionalString(r, 'notes');
+    _date(r['createdAt']);
+    _optionalDate(r['closedAt']);
+    return _id(r);
+  }
+
+  static int _projectMember(Map<String, dynamic> r) {
+    _reqString(r, 'name');
+    _optionalString(r, 'role');
+    _optionalIntMin(r, 'agreedAmountMinor', 1);
+    _date(r['createdAt']);
+    return _id(r);
+  }
+
+  static void _projectEntry(Map<String, dynamic> r) {
+    if (r['type'] is! String ||
+        !<String>[
+          'income',
+          'expense',
+          'member_payout',
+          'transfer_to_monthly',
+          'transfer_to_savings',
+        ].contains(r['type'])) {
+      throw const ValidationFailure('backup_invalid');
+    }
+    _intMin(r, 'amountMinor', 1);
+    _reqString(r, 'title');
+    _date(r['date']);
+    _optionalString(r, 'notes');
     _date(r['createdAt']);
     _id(r);
   }

@@ -245,4 +245,31 @@ void main() {
       expect(savingsOnly.map((t) => t.id), <int>[2]);
     });
   });
+
+  group('expenseTotalForDay', () {
+    test('sums only expenses on the target calendar day and respects excludeIds', () {
+      final today = DateTime(2026, 5, 10, 14, 30);
+      final all = <Transaction>[
+        _tx(id: 1, type: TransactionType.expense, amountMinor: 12000, date: DateTime(2026, 5, 10)),
+        _tx(id: 2, type: TransactionType.expense, amountMinor: 8000, date: DateTime(2026, 5, 10)),
+        _tx(id: 3, type: TransactionType.income, amountMinor: 500000, date: DateTime(2026, 5, 10)),
+        _tx(id: 4, type: TransactionType.savings, amountMinor: 100000, date: DateTime(2026, 5, 10)),
+        _tx(id: 5, type: TransactionType.expense, amountMinor: 30000, date: DateTime(2026, 5, 9)),
+      ];
+
+      expect(TransactionStats.expenseTotalForDay(all, today), 20000);
+      expect(
+        TransactionStats.expenseTotalForDay(
+          all,
+          today,
+          excludeIds: const <int>{2},
+        ),
+        12000,
+      );
+      expect(
+        TransactionStats.expenseTotalForDay(all, DateTime(2026, 5, 11)),
+        0,
+      );
+    });
+  });
 }

@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/database/app_database.dart';
 import '../../data/repositories/backup_repository_impl.dart';
-import '../../data/repositories/budget_repository_impl.dart';
 import '../../data/repositories/category_repository_impl.dart';
 import '../../data/repositories/payment_method_repository_impl.dart';
 import '../../data/repositories/period_repository_impl.dart';
@@ -14,7 +13,6 @@ import '../../data/repositories/transaction_repository_impl.dart';
 import '../../data/services/backup_file_service.dart';
 import '../../data/services/biometric_lock_service_impl.dart';
 import '../../domain/repositories/backup_repository.dart';
-import '../../domain/repositories/budget_repository.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/repositories/payment_method_repository.dart';
 import '../../domain/repositories/period_repository.dart';
@@ -32,11 +30,26 @@ import '../../domain/usecases/periods/reset_financial_period.dart';
 import '../../domain/usecases/periods/start_first_period.dart';
 import '../../domain/usecases/periods/update_active_period_budget.dart';
 import '../../domain/usecases/periods/update_active_period_opening_balance.dart';
-import '../../features/budgets/presentation/cubit/budgets_cubit.dart';
 import '../../features/categories/presentation/cubit/categories_cubit.dart';
 import '../../features/data_management/presentation/cubit/data_management_cubit.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/periods/presentation/cubit/periods_cubit.dart';
+import '../../features/projects/data/datasource/projects_local_datasource.dart';
+import '../../features/projects/data/repo/projects_repository_impl.dart';
+import '../../features/projects/domain/repo/projects_repository.dart';
+import '../../features/projects/domain/usecases/add_project_entry.dart';
+import '../../features/projects/domain/usecases/add_project_member.dart';
+import '../../features/projects/domain/usecases/close_project.dart';
+import '../../features/projects/domain/usecases/create_project.dart';
+import '../../features/projects/domain/usecases/delete_project.dart';
+import '../../features/projects/domain/usecases/delete_project_entry.dart';
+import '../../features/projects/domain/usecases/delete_project_member.dart';
+import '../../features/projects/domain/usecases/get_project_details.dart';
+import '../../features/projects/domain/usecases/get_projects_overview.dart';
+import '../../features/projects/domain/usecases/transfer_project_funds.dart';
+import '../../features/projects/domain/usecases/update_project.dart';
+import '../../features/projects/domain/usecases/update_project_member.dart';
+import '../../features/projects/presentation/manager/projects_cubit.dart';
 import '../../features/recurring/presentation/cubit/recurring_cubit.dart';
 import '../../features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
@@ -83,8 +96,47 @@ Future<void> setupLocator({
   getIt.registerLazySingleton<PaymentMethodRepository>(
     () => PaymentMethodRepositoryImpl(getIt<AppDatabase>()),
   );
-  getIt.registerLazySingleton<BudgetRepository>(
-    () => BudgetRepositoryImpl(getIt<AppDatabase>()),
+  getIt.registerLazySingleton<ProjectsLocalDataSource>(
+    () => ProjectsLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<ProjectsRepository>(
+    () => ProjectsRepositoryImpl(getIt<ProjectsLocalDataSource>()),
+  );
+  getIt.registerLazySingleton<GetProjectsOverview>(
+    () => GetProjectsOverview(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<GetProjectDetails>(
+    () => GetProjectDetails(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<CreateProject>(
+    () => CreateProject(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateProject>(
+    () => UpdateProject(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<DeleteProject>(
+    () => DeleteProject(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<AddProjectMember>(
+    () => AddProjectMember(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateProjectMember>(
+    () => UpdateProjectMember(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<DeleteProjectMember>(
+    () => DeleteProjectMember(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<AddProjectEntry>(
+    () => AddProjectEntry(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<DeleteProjectEntry>(
+    () => DeleteProjectEntry(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<TransferProjectFunds>(
+    () => TransferProjectFunds(getIt<ProjectsRepository>()),
+  );
+  getIt.registerLazySingleton<CloseProject>(
+    () => CloseProject(getIt<ProjectsRepository>()),
   );
   getIt.registerLazySingleton<SavingsRepository>(
     () => SavingsRepositoryImpl(getIt<AppDatabase>()),
@@ -157,10 +209,20 @@ Future<void> setupLocator({
   getIt.registerFactory<PaymentMethodsCubit>(
     () => PaymentMethodsCubit(getIt<PaymentMethodRepository>()),
   );
-  getIt.registerFactory<BudgetsCubit>(
-    () => BudgetsCubit(
-      getIt<BudgetRepository>(),
-      getIt<PeriodRepository>(),
+  getIt.registerFactory<ProjectsCubit>(
+    () => ProjectsCubit(
+      getProjectsOverview: getIt<GetProjectsOverview>(),
+      getProjectDetails: getIt<GetProjectDetails>(),
+      createProject: getIt<CreateProject>(),
+      updateProject: getIt<UpdateProject>(),
+      deleteProject: getIt<DeleteProject>(),
+      addProjectMember: getIt<AddProjectMember>(),
+      updateProjectMember: getIt<UpdateProjectMember>(),
+      deleteProjectMember: getIt<DeleteProjectMember>(),
+      addProjectEntry: getIt<AddProjectEntry>(),
+      deleteProjectEntry: getIt<DeleteProjectEntry>(),
+      transferProjectFunds: getIt<TransferProjectFunds>(),
+      closeProject: getIt<CloseProject>(),
     ),
   );
   getIt.registerFactory<StatisticsCubit>(

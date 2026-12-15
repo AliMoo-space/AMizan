@@ -8,7 +8,10 @@ import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/savings_goal.dart';
+import '../../../common/widgets/app_snack_bar.dart';
+import '../../../common/widgets/confirm_delete_dialog.dart';
 import '../../../common/widgets/empty_state.dart';
+import '../../../periods/presentation/widgets/period_error_text.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../cubit/savings_goals_cubit.dart';
 import '../cubit/savings_goals_state.dart';
@@ -154,9 +157,7 @@ class SavingsGoalsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final saved = await showSavingsGoalFormDialog(context);
     if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.savingsGoalSaved)));
+      showSuccessSnackBar(context, l10n.savingsGoalSaved);
     }
   }
 }
@@ -202,6 +203,7 @@ class _GoalRow extends StatelessWidget {
               context.read<SavingsGoalsCubit>().clearSelection();
             }
           },
+          onLongPress: () => _confirmDeleteGoal(context),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -310,5 +312,26 @@ class _GoalRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDeleteGoal(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDeleteConfirmDialog(
+      context,
+      title: l10n.savingsDeleteTitle,
+      body: l10n.savingsDeleteBody,
+    );
+    if (!confirmed || !context.mounted) return;
+    final cubit = context.read<SavingsGoalsCubit>();
+    final ok = await cubit.deleteGoal(goal.id);
+    if (!context.mounted) return;
+    if (ok) {
+      showInfoSnackBar(context, l10n.savingsGoalDeleted);
+    } else {
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(l10n, cubit.state.errorCode ?? 'error_generic'),
+      );
+    }
   }
 }

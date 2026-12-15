@@ -276,6 +276,12 @@ abstract final class PeriodRules {
     totalSavingsMinor: totalSavingsMinor,
   );
 
+  /// Automatic savings earned when a period closes: any positive remaining
+  /// available balance automatically transfers into accumulated savings;
+  /// zero or negative remaining balance contributes 0.
+  static int autoSavingsOnCloseMinor(int availableBalanceMinor) =>
+      availableBalanceMinor > 0 ? availableBalanceMinor : 0;
+
   /// Closing balance of a period: remaining available balance at close.
   static int closingBalance({
     required int openingBalanceMinor,

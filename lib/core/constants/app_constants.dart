@@ -11,7 +11,7 @@ abstract final class AppConstants {
   static const List<String> supportedLanguageCodes = <String>['ar', 'en'];
 
   static const String databaseName = 'expense_tracker';
-  static const int databaseSchemaVersion = 2;
+  static const int databaseSchemaVersion = 3;
 
   // SharedPreferences keys (simple settings only).
   static const String prefsLocaleKey = 'locale';
@@ -23,10 +23,15 @@ abstract final class AppConstants {
       'default_monthly_budget_minor';
   static const String prefsDefaultOpeningBalanceKey =
       'default_opening_balance_minor';
+  static const String prefsHiddenPresetCategoriesKey =
+      'hidden_preset_categories';
 
   /// Current backup file format version. A restore only accepts files
   /// whose `schemaVersion` matches this number.
   static const int backupSchemaVersion = 1;
 
   static const String backupAppId = 'personal_expense_tracker';
+
+  /// Display version shown in About & App Information sections.
+  static const String appVersion = '1.0.0+1';
 }

@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/utils/digits.dart';
 import '../../../../domain/entities/payment_method.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
 import '../cubit/payment_methods_cubit.dart';
@@ -62,6 +64,9 @@ class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
         children: <Widget>[
           TextFormField(
             controller: _nameController,
+            inputFormatters: const <TextInputFormatter>[
+              DigitNormalizingFormatter(),
+            ],
             decoration: InputDecoration(
               labelText: l10n.paymentMethodsName,
             ),

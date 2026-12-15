@@ -527,6 +527,63 @@ void main() {
       expect(overviewP2.totalFundsMinor, 1200000);
     });
 
+    test('autoSavingsOnCloseMinor and PeriodSummary.effectiveSavingsMinor compute automatic close savings accurately', () {
+      expect(PeriodRules.autoSavingsOnCloseMinor(350000), 350000);
+      expect(PeriodRules.autoSavingsOnCloseMinor(0), 0);
+      expect(PeriodRules.autoSavingsOnCloseMinor(-50000), 0);
+
+      // Active period: positive available balance stays spendable (autoSavingsMinor == 0).
+      final activePeriod = period(
+        id: 1,
+        start: DateTime(2026, 1, 5),
+        end: DateTime(2026, 2, 4),
+        opening: 1000000,
+        status: PeriodStatus.active,
+      );
+      final activeSummary = PeriodSummary(
+        period: activePeriod,
+        totalIncomeMinor: 50000,
+        totalExpenseMinor: 700000,
+        transactionCount: 2,
+      );
+      expect(activeSummary.availableBalanceMinor, 350000);
+      expect(activeSummary.autoSavingsMinor, 0);
+      expect(activeSummary.effectiveSavingsMinor, 0);
+
+      // Closed period with positive leftover: automatically transferred to savings.
+      final closedPositive = PeriodSummary(
+        period: period(
+          id: 2,
+          start: DateTime(2026, 1, 5),
+          end: DateTime(2026, 2, 4),
+          opening: 1000000,
+          status: PeriodStatus.closed,
+        ),
+        totalIncomeMinor: 50000,
+        totalExpenseMinor: 700000,
+        transactionCount: 2,
+      );
+      expect(closedPositive.autoSavingsMinor, 350000);
+      expect(closedPositive.effectiveSavingsMinor, 350000);
+
+      // Closed overspent period: negative balance contributes 0 savings.
+      final closedNegative = PeriodSummary(
+        period: period(
+          id: 3,
+          start: DateTime(2026, 1, 5),
+          end: DateTime(2026, 2, 4),
+          opening: 500000,
+          status: PeriodStatus.closed,
+        ),
+        totalIncomeMinor: 0,
+        totalExpenseMinor: 650000,
+        transactionCount: 1,
+      );
+      expect(closedNegative.availableBalanceMinor, -150000);
+      expect(closedNegative.autoSavingsMinor, 0);
+      expect(closedNegative.effectiveSavingsMinor, 0);
+    });
+
     test('validateOpeningBalanceMinor rejects negative and overflowing values', () {
       PeriodRules.validateOpeningBalanceMinor(0);
       PeriodRules.validateOpeningBalanceMinor(1000000);

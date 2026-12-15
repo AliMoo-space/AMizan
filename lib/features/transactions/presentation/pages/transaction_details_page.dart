@@ -68,9 +68,7 @@ class TransactionDetailsPage extends StatelessWidget {
                 existing: transaction,
               );
               if (edited == true && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.transactionsUpdated)),
-                );
+                showSuccessSnackBar(context, l10n.transactionsUpdated);
                 Navigator.of(context).pop(true);
               }
             },
@@ -88,10 +86,12 @@ class TransactionDetailsPage extends StatelessWidget {
           Builder(
             builder: (BuildContext context) {
               final theme = Theme.of(context);
-              final isDark = theme.brightness == Brightness.dark;
               final badgeColor = category != null
-                  ? Color(category.color)
+                  ? AppTheme.categoryColorOf(context, category.color)
                   : theme.colorScheme.primary;
+              final badgeBackground = category != null
+                  ? AppTheme.categorySoftOf(context, category.color)
+                  : theme.colorScheme.primaryContainer;
               final amountColor = switch (transaction.type) {
                 TransactionType.income => AppTheme.incomeOf(context),
                 TransactionType.expense => theme.colorScheme.error,
@@ -114,9 +114,7 @@ class TransactionDetailsPage extends StatelessWidget {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: badgeColor.withValues(
-                          alpha: isDark ? 0.22 : 0.13,
-                        ),
+                        color: badgeBackground,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Icon(

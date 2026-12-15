@@ -30,7 +30,9 @@ class BackupRepositoryImpl implements BackupRepository {
     final periods = await _db.select(_db.financialPeriods).get();
     final transactions = await _db.select(_db.transactions).get();
     final categories = await _db.select(_db.categories).get();
-    final budgets = await _db.select(_db.budgets).get();
+    final projects = await _db.select(_db.projects).get();
+    final projectMembers = await _db.select(_db.projectMembers).get();
+    final projectEntries = await _db.select(_db.projectEntries).get();
     final goals = await _db.select(_db.savingsGoals).get();
     final movements = await _db.select(_db.goalMovements).get();
     final recurring = await _db.select(_db.recurringTransactions).get();
@@ -53,7 +55,9 @@ class BackupRepositoryImpl implements BackupRepository {
       periods: periods.map(_periodJson).toList(),
       transactions: transactions.map(_transactionJson).toList(),
       categories: categories.map(_categoryJson).toList(),
-      budgets: budgets.map(_budgetJson).toList(),
+      projects: projects.map(_projectJson).toList(),
+      projectMembers: projectMembers.map(_projectMemberJson).toList(),
+      projectEntries: projectEntries.map(_projectEntryJson).toList(),
       savingsGoals: goals.map(_goalJson).toList(),
       goalMovements: movements.map(_movementJson).toList(),
       recurringTransactions: recurring.map(_recurringJson).toList(),
@@ -72,8 +76,10 @@ class BackupRepositoryImpl implements BackupRepository {
       // RESTRICT, so they must go before their categories.
       await _db.delete(_db.recurringOccurrences).go();
       await _db.delete(_db.goalMovements).go();
+      await _db.delete(_db.projectEntries).go();
+      await _db.delete(_db.projectMembers).go();
+      await _db.delete(_db.projects).go();
       await _db.delete(_db.transactions).go();
-      await _db.delete(_db.budgets).go();
       await _db.delete(_db.recurringTransactions).go();
       await _db.delete(_db.savingsGoals).go();
       await _db.delete(_db.categories).go();
@@ -148,13 +154,52 @@ class BackupRepositoryImpl implements BackupRepository {
           ),
         );
       }
-      for (final row in document.budgets) {
-        await _db.into(_db.budgets).insert(
-          BudgetsCompanion.insert(
+      for (final row in document.projects) {
+        await _db.into(_db.projects).insert(
+          ProjectsCompanion.insert(
             id: Value<int>(row['id'] as int),
-            periodId: row['periodId'] as int,
-            categoryId: Value<int?>(_nullableInt(row['categoryId'])),
-            limitMinor: row['limitMinor'] as int,
+            name: row['name'] as String,
+            clientName: Value<String?>(row['clientName'] as String?),
+            targetAmountMinor: Value<int?>(
+              _nullableInt(row['targetAmountMinor']),
+            ),
+            startDate: _date(row['startDate']),
+            endDate: Value<DateTime?>(_nullableDate(row['endDate'])),
+            status: Value<String>(row['status'] as String),
+            notes: Value<String?>(row['notes'] as String?),
+            createdAt: Value<DateTime>(_date(row['createdAt'])),
+            closedAt: Value<DateTime?>(_nullableDate(row['closedAt'])),
+          ),
+        );
+      }
+      for (final row in document.projectMembers) {
+        await _db.into(_db.projectMembers).insert(
+          ProjectMembersCompanion.insert(
+            id: Value<int>(row['id'] as int),
+            projectId: row['projectId'] as int,
+            name: row['name'] as String,
+            role: Value<String?>(row['role'] as String?),
+            agreedAmountMinor: Value<int?>(
+              _nullableInt(row['agreedAmountMinor']),
+            ),
+            createdAt: Value<DateTime>(_date(row['createdAt'])),
+          ),
+        );
+      }
+      for (final row in document.projectEntries) {
+        await _db.into(_db.projectEntries).insert(
+          ProjectEntriesCompanion.insert(
+            id: Value<int>(row['id'] as int),
+            projectId: row['projectId'] as int,
+            type: row['type'] as String,
+            amountMinor: row['amountMinor'] as int,
+            title: row['title'] as String,
+            memberId: Value<int?>(_nullableInt(row['memberId'])),
+            linkedTransactionId: Value<int?>(
+              _nullableInt(row['linkedTransactionId']),
+            ),
+            date: _date(row['date']),
+            notes: Value<String?>(row['notes'] as String?),
             createdAt: Value<DateTime>(_date(row['createdAt'])),
           ),
         );
@@ -253,8 +298,10 @@ class BackupRepositoryImpl implements BackupRepository {
       // Children first, same order as the import's delete phase.
       await _db.delete(_db.recurringOccurrences).go();
       await _db.delete(_db.goalMovements).go();
+      await _db.delete(_db.projectEntries).go();
+      await _db.delete(_db.projectMembers).go();
+      await _db.delete(_db.projects).go();
       await _db.delete(_db.transactions).go();
-      await _db.delete(_db.budgets).go();
       await _db.delete(_db.recurringTransactions).go();
       await _db.delete(_db.savingsGoals).go();
       await _db.delete(_db.categories).go();
@@ -440,13 +487,42 @@ class BackupRepositoryImpl implements BackupRepository {
         'createdAt': r.createdAt.toIso8601String(),
       };
 
-  static Map<String, dynamic> _budgetJson(Budget r) => <String, dynamic>{
+  static Map<String, dynamic> _projectJson(Project r) => <String, dynamic>{
     'id': r.id,
-    'periodId': r.periodId,
-    'categoryId': r.categoryId,
-    'limitMinor': r.limitMinor,
+    'name': r.name,
+    'clientName': r.clientName,
+    'targetAmountMinor': r.targetAmountMinor,
+    'startDate': r.startDate.toIso8601String(),
+    'endDate': r.endDate?.toIso8601String(),
+    'status': r.status,
+    'notes': r.notes,
     'createdAt': r.createdAt.toIso8601String(),
+    'closedAt': r.closedAt?.toIso8601String(),
   };
+
+  static Map<String, dynamic> _projectMemberJson(ProjectMember r) =>
+      <String, dynamic>{
+        'id': r.id,
+        'projectId': r.projectId,
+        'name': r.name,
+        'role': r.role,
+        'agreedAmountMinor': r.agreedAmountMinor,
+        'createdAt': r.createdAt.toIso8601String(),
+      };
+
+  static Map<String, dynamic> _projectEntryJson(ProjectEntry r) =>
+      <String, dynamic>{
+        'id': r.id,
+        'projectId': r.projectId,
+        'type': r.type,
+        'amountMinor': r.amountMinor,
+        'title': r.title,
+        'memberId': r.memberId,
+        'linkedTransactionId': r.linkedTransactionId,
+        'date': r.date.toIso8601String(),
+        'notes': r.notes,
+        'createdAt': r.createdAt.toIso8601String(),
+      };
 
   static Map<String, dynamic> _goalJson(SavingsGoal r) =>
       <String, dynamic>{

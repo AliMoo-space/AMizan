@@ -97,8 +97,9 @@ void main() {
 
     expect(find.text('الرصيد المتاح'), findsOneWidget);
     expect(find.text('P1'), findsOneWidget);
-    expect(find.text('إضافة مصروف'), findsOneWidget);
-    expect(find.text('إضافة دخل'), findsOneWidget);
+    expect(find.text('إضافة معاملة'), findsOneWidget);
+    expect(find.text('إضافة مصروف'), findsNothing);
+    expect(find.text('إضافة دخل'), findsNothing);
     expect(find.text('Lunch'), findsOneWidget);
     expect(find.text('Salary'), findsWidgets);
   });
@@ -282,44 +283,119 @@ void main() {
   });
 
   testWidgets(
-    'suggested categories never auto-create and prevent duplicates',
+    'add sheet shows pinned categories, single new-category button, Other custom entry, '
+    'and long-press delete',
     (WidgetTester tester) async {
       db = await pumpTestApp(tester, seed: seedBarePeriod);
       await tester.pumpAndSettle();
 
-      // Verify zero categories exist initially.
+      // Verify zero categories exist in DB initially.
       expect(await CategoryRepositoryImpl(db).getAllCategories(), isEmpty);
 
       await tester.tap(find.text('إضافة معاملة'));
       await tester.pumpAndSettle();
 
-      // Still zero categories in DB even after opening the modal.
+      // Still zero categories in DB just from opening the sheet.
       expect(await CategoryRepositoryImpl(db).getAllCategories(), isEmpty);
 
-      // Open suggested categories dialog and explicitly select الطعام & المواصلات.
-      await tester.tap(find.text('إضافة تصنيفات مقترحة'));
-      await tester.pumpAndSettle();
-      expect(find.text('تصنيفات مقترحة'), findsOneWidget);
+      // Single add-category button only (no duplicate suggested categories button).
+      expect(find.text('تصنيف جديد'), findsOneWidget);
+      expect(find.text('إضافة تصنيفات مقترحة'), findsNothing);
 
-      await tester.tap(find.text('الطعام'));
-      await tester.tap(find.text('المواصلات'));
+      // Pinned expense categories and "أخرى" appear right on screen.
+      expect(find.text('الطعام'), findsOneWidget);
+      expect(find.text('المواصلات'), findsOneWidget);
+      expect(find.text('أخرى'), findsOneWidget);
+
+      // Long-press a pinned category ("المواصلات") to delete it.
+      await tester.longPress(find.text('المواصلات'));
+      await tester.pumpAndSettle();
+      expect(find.text('حذف التصنيف؟'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+      await tester.pumpAndSettle();
+      expect(find.text('المواصلات'), findsNothing);
+
+      // Tap "أخرى" -> inline item input appears right on screen.
+      await tester.tap(find.text('أخرى'));
+      await tester.pumpAndSettle();
+      expect(find.text('اكتب اسم البند'), findsOneWidget);
+
+      // Enter amount and custom item name, then save.
+      final fields = find.descendant(
+        of: find.byType(AddEditTransactionSheet),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(fields.at(0), '150');
+      await tester.enterText(fields.at(1), 'صيانة موبايل');
+      await tester.tap(find.text('حفظ المعاملة'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('إضافة المحدد (2)'));
-      await tester.pumpAndSettle();
+      final savedTx = await TransactionRepositoryImpl(db).getAllTransactions();
+      expect(savedTx, hasLength(1));
+      expect(savedTx.first.title, 'صيانة موبايل');
+      expect(savedTx.first.amountMinor, 15000);
+      final savedCats = await CategoryRepositoryImpl(db).getAllCategories();
+      expect(savedCats.map((c) => c.name), <String>['أخرى']);
 
-      final categories = await CategoryRepositoryImpl(db).getAllCategories();
+      // Reopen sheet: deleted pinned category ("المواصلات") stays removed,
+      // and switching to Income shows pinned income categories + "أخرى".
+      await tester.tap(find.text('إضافة معاملة'));
+      await tester.pumpAndSettle();
+      expect(find.text('المواصلات'), findsNothing);
+      expect(find.text('الطعام'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.text('دخل'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('الراتب'), findsOneWidget);
+      expect(find.text('العمل الحر'), findsOneWidget);
       expect(
-        categories.map((c) => c.name).toSet(),
-        <String>{'الطعام', 'المواصلات'},
+        find.descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.text('أخرى'),
+        ),
+        findsOneWidget,
       );
 
-      // Reopening shows them as already added (cannot duplicate).
-      await tester.tap(find.text('إضافة تصنيفات مقترحة'));
+      // Selecting a pinned income category ("الراتب") and saving persists it.
+      final incomeAmount = find.descendant(
+        of: find.byType(AddEditTransactionSheet),
+        matching: find.byType(EditableText),
+      ).first;
+      await tester.enterText(incomeAmount, '5000');
+      await tester.tap(find.text('الراتب'));
       await tester.pumpAndSettle();
-      expect(find.text('مضاف بالفعل'), findsNWidgets(2));
+      await tester.tap(find.text('حفظ المعاملة'));
+      await tester.pumpAndSettle();
+
+      final allTx = await TransactionRepositoryImpl(db).getAllTransactions();
+      expect(allTx.any((t) => t.title == 'الراتب' && t.amountMinor == 500000), isTrue);
     },
   );
+
+  testWidgets('long-pressing a saved category in Add sheet deletes it from DB',
+      (WidgetTester tester) async {
+    db = await pumpTestApp(tester, seed: seedPeriodOnly);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إضافة معاملة'));
+    await tester.pumpAndSettle();
+    expect(find.text('Food'), findsOneWidget);
+
+    await tester.longPress(find.text('Food'));
+    await tester.pumpAndSettle();
+    expect(find.text('حذف التصنيف؟'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Food'), findsNothing);
+    final remaining = await CategoryRepositoryImpl(db).getAllCategories();
+    expect(remaining.any((c) => c.name == 'Food'), isFalse);
+  });
 
   testWidgets('save failure retains user inputs and shows error inline',
       (WidgetTester tester) async {
@@ -371,22 +447,20 @@ void main() {
     expect(find.text('Coffee shop'), findsOneWidget);
   });
 
-  testWidgets('categories page shows a designed empty state with '
+  testWidgets('categories page shows unified preset sections with '
       'create actions', (WidgetTester tester) async {
     db = await pumpTestApp(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('التصنيفات').last);
+    await tester.tap(find.text('التصنيفات'));
     await tester.pumpAndSettle();
-    expect(find.text('لا توجد تصنيفات بعد'), findsOneWidget);
-    expect(find.textContaining('أنشئ أول تصنيف'), findsOneWidget);
-    expect(find.text('تصنيف مصروف جديد'), findsOneWidget);
-    expect(find.text('تصنيف دخل جديد'), findsOneWidget);
-    expect(find.text('تصنيف ادخار جديد'), findsOneWidget);
+    expect(find.text('تصنيفات المصروفات'), findsOneWidget);
+    expect(find.text('الطعام'), findsOneWidget);
+    expect(find.text('تصنيفات الادخار'), findsNothing);
 
-    await tester.tap(find.text('تصنيف مصروف جديد'));
+    await tester.tap(find.text('إضافة').first);
     await tester.pumpAndSettle();
     expect(find.text('تصنيف جديد'), findsWidgets);
     expect(find.text('الاسم'), findsOneWidget);
@@ -515,8 +589,8 @@ void main() {
   });
 
   testWidgets(
-    'recording a savings transaction reduces available balance, keeps total funds '
-    'unchanged, and excludes savings from expenses and charts',
+    'add transaction sheet shows only Expense and Income while period close '
+    'automatically moves remaining positive balance into accumulated savings',
     (WidgetTester tester) async {
       Future<void> seedBudgetAndExpense(AppDatabase db) async {
         final periods = PeriodRepositoryImpl(db);
@@ -531,12 +605,6 @@ void main() {
           name: 'Food',
           type: CategoryType.expense,
           icon: 'restaurant',
-        );
-        await createTestCategory(
-          db,
-          name: 'Emergency fund',
-          type: CategoryType.savings,
-          icon: 'savings',
         );
         await TransactionRepositoryImpl(db).addTransaction(
           type: TransactionType.expense,
@@ -554,78 +622,52 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Before savings: Available = 2,000, Accumulated = 0, Total Funds = 2,000.
+      // Before closing: Available = 2,000, Accumulated = 0, Total Funds = 2,000.
       expect(find.text(Money.format(200000, currencyCode: 'EGP')), findsWidgets);
 
-      // Open Add Transaction modal and switch to Savings (3rd option).
+      // Open Add Transaction modal: only Expense and Income options are offered.
       await tester.tap(find.text('Add transaction'));
       await tester.pumpAndSettle();
-      await tester.tap(
+      expect(
+        find.descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.text('Expense'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.text('Income'),
+        ),
+        findsOneWidget,
+      );
+      expect(
         find.descendant(
           of: find.byType(AddEditTransactionSheet),
           matching: find.text('Savings'),
         ),
-      );
-      await tester.pumpAndSettle();
-
-      // Savings transfer hint appears and only savings categories show.
-      expect(
-        find.textContaining('not counted as an expense'),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byType(AddEditTransactionSheet),
-          matching: find.text('Emergency fund'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byType(AddEditTransactionSheet),
-          matching: find.text('Food'),
-        ),
         findsNothing,
       );
 
-      // Enter 2000, pick Emergency fund, and save.
-      final amountField = find.descendant(
-        of: find.byType(AddEditTransactionSheet),
-        matching: find.byType(EditableText),
-      ).first;
-      await tester.enterText(amountField, '2000');
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AddEditTransactionSheet),
-          matching: find.text('Emergency fund'),
-        ),
-      );
+      // Close modal.
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Save transaction'));
-      await tester.pumpAndSettle();
-
-      // Verify saved in DB as TransactionType.savings linked to the active period.
-      final all = await TransactionRepositoryImpl(db).getAllTransactions();
-      final savedSavings = all.firstWhere(
-        (t) => t.type == TransactionType.savings,
+      // Closing May Cycle automatically transfers its 2,000 leftover into Accumulated Savings.
+      await PeriodRepositoryImpl(db).resetPeriod(
+        name: 'June Cycle',
+        closingEndDate: DateTime(2026, 5, 31),
+        newStartDate: DateTime(2026, 6, 1),
+        newEndDate: DateTime(2026, 6, 30),
+        newOpeningBalanceMinor: 500000,
       );
-      expect(savedSavings.amountMinor, 200000);
-      expect(savedSavings.title, 'Emergency fund');
-      expect(savedSavings.periodId, isPositive);
-
-      // After savings:
-      // - Available Balance = 0 (10,000 - 8,000 - 2,000)
-      // - Accumulated Savings = 2,000
-      // - Total Funds = 2,000 (unchanged!)
-      // - Expenses remain 8,000 (never 10,000!)
-      expect(find.text(Money.format(0, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text(Money.format(200000, currencyCode: 'EGP')), findsWidgets);
-      expect(find.text(Money.format(800000, currencyCode: 'EGP')), findsWidgets);
       expect(
-        find.text('↗ ${Money.format(200000, currencyCode: 'EGP')}'),
-        findsOneWidget,
+        await PeriodRepositoryImpl(db).getAccumulatedSavingsMinor(),
+        200000,
       );
+      expect(await PeriodRepositoryImpl(db).getAvailableBalanceMinor(), 500000);
+      expect(await PeriodRepositoryImpl(db).getTotalFundsMinor(), 700000);
     },
   );
 

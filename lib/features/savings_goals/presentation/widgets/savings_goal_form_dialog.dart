@@ -63,9 +63,7 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
     final existing = widget.existing;
     if (existing != null) {
       _nameController.text = existing.name;
-      _targetController.text = Money.toMajor(
-        existing.targetMinor,
-      ).toStringAsFixed(2);
+      _targetController.text = Money.formatEditable(existing.targetMinor);
       _targetDate = existing.targetDate;
       _icon = existing.icon ?? 'savings';
     }
@@ -84,7 +82,7 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
     final isEdit = widget.existing != null;
-    final primary = Theme.of(context).colorScheme.primary;
+    final theme = Theme.of(context);
     return AlertDialog(
       title: Text(isEdit ? l10n.savingsEditTitle : l10n.savingsAddTitle),
       content: SingleChildScrollView(
@@ -97,6 +95,9 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
               decoration: InputDecoration(
                 labelText: l10n.savingsName,
               ),
+              inputFormatters: const <TextInputFormatter>[
+                DigitNormalizingFormatter(),
+              ],
               textInputAction: TextInputAction.next,
               autofocus: true,
             ),
@@ -114,7 +115,7 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
                 decimal: true,
               ),
               inputFormatters: const <TextInputFormatter>[
-                DigitNormalizingFormatter(),
+                AmountInputFormatter(),
               ],
               textInputAction: TextInputAction.done,
             ),
@@ -137,7 +138,10 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
                       onPressed: () => setState(() => _targetDate = null),
                     ),
                   IconButton(
-                    icon: const Icon(Icons.calendar_month_outlined),
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
                     onPressed: () async {
                       final picked = await showDatePicker(
                         context: context,
@@ -165,14 +169,12 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
                   IconButton(
                     icon: Icon(CategoryIcons.fromName(iconName)),
                     color: _icon == iconName
-                        ? Theme.of(context).colorScheme.primary
-                        : primary,
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant,
                     style: IconButton.styleFrom(
                       backgroundColor: _icon == iconName
-                          ? Theme.of(context).colorScheme.primaryContainer
-                          : Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerHighest,
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.surfaceContainerHighest,
                     ),
                     onPressed: () => setState(() => _icon = iconName),
                   ),

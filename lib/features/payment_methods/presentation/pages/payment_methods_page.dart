@@ -171,9 +171,9 @@ class PaymentMethodsPage extends StatelessWidget {
       existing: existing,
     );
     if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(AppLocalizations.of(context)!.paymentMethodsSaved)),
+      showSuccessSnackBar(
+        context,
+        AppLocalizations.of(context)!.paymentMethodsSaved,
       );
     }
   }

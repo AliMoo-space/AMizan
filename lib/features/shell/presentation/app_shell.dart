@@ -5,14 +5,16 @@ import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 import '../../../core/di/injection.dart';
 import '../../../domain/repositories/recurring_repository.dart';
 import '../../../domain/usecases/periods/process_overdue_periods.dart';
-import '../../budgets/presentation/cubit/budgets_cubit.dart';
-import '../../budgets/presentation/pages/budgets_page.dart';
+import '../../common/widgets/app_snack_bar.dart';
 import '../../categories/presentation/cubit/categories_cubit.dart';
+import '../../categories/presentation/cubit/categories_state.dart';
 import '../../data_management/presentation/cubit/data_management_cubit.dart';
 import '../../data_management/presentation/cubit/data_management_state.dart';
 import '../../home/presentation/pages/home_page.dart';
 import '../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../periods/presentation/cubit/periods_cubit.dart';
+import '../../projects/presentation/manager/projects_cubit.dart';
+import '../../projects/presentation/view/projects_view.dart';
 import '../../recurring/presentation/cubit/recurring_cubit.dart';
 import '../../savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import '../../settings/presentation/cubit/settings_cubit.dart';
@@ -24,8 +26,8 @@ import '../../transactions/presentation/cubit/transactions_state.dart';
 import '../../transactions/presentation/pages/transactions_page.dart';
 import '../../transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 
-/// Bottom-navigation shell: Home / Transactions / Statistics / Budgets /
-/// Settings, with a central quick-add button for a new transaction.
+/// Bottom-navigation shell: Home / Transactions / Statistics / Projects /
+/// Settings, with a central quick-add button shown only on the Home tab.
 /// The selected tab index is local UI state only (not feature state),
 /// so a plain [StatefulWidget] is used here; all feature state lives
 /// in Cubits.
@@ -83,7 +85,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       if (!mounted) return;
       context.read<PeriodsCubit>().load();
       context.read<TransactionsCubit>().load();
-      context.read<BudgetsCubit>().load();
+      context.read<ProjectsCubit>().refresh();
       context.read<StatisticsCubit>().load();
       context.read<RecurringCubit>().load();
     } catch (_) {
@@ -107,27 +109,43 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         // keep showing the pre-restore data. A wipe additionally
         // returns to the home tab, which now shows the first-run
         // welcome.
+        if (state.clearedAt != null && state.clearedAt != _lastClearedAt) {
+          _lastClearedAt = state.clearedAt;
+          context.read<CategoriesCubit>().restoreHiddenPresets();
+          setState(() => _currentIndex = 0);
+        }
         context.read<SettingsCubit>().load();
         context.read<PeriodsCubit>().load();
         context.read<TransactionsCubit>().load();
         context.read<CategoriesCubit>().load();
         context.read<PaymentMethodsCubit>().load();
-        context.read<BudgetsCubit>().load();
+        context.read<ProjectsCubit>().load();
         context.read<StatisticsCubit>().load();
         context.read<SavingsGoalsCubit>().load();
         context.read<RecurringCubit>().load();
-        if (state.clearedAt != null && state.clearedAt != _lastClearedAt) {
-          _lastClearedAt = state.clearedAt;
-          setState(() => _currentIndex = 0);
-        }
       },
-      child: BlocListener<TransactionsCubit, TransactionsState>(
+      child: BlocListener<CategoriesCubit, CategoriesState>(
+        listenWhen: (CategoriesState previous, CategoriesState current) =>
+            !previous.isLoading &&
+            !current.isLoading &&
+            previous.categories != current.categories,
+        listener: (BuildContext context, CategoriesState state) {
+          context.read<StatisticsCubit>().refresh();
+          context.read<TransactionsCubit>().pruneDeletedCategoryFilter(
+            state.categories.map((c) => c.id).toSet(),
+          );
+          try {
+            context.read<RecurringCubit>().refresh();
+          } catch (_) {
+            // RecurringCubit may not be mounted in minimal smoke tests.
+          }
+        },
+        child: BlocListener<TransactionsCubit, TransactionsState>(
       listenWhen:
           (TransactionsState previous, TransactionsState current) =>
               previous.transactions != current.transactions,
       listener: (BuildContext context, TransactionsState state) {
         context.read<PeriodsCubit>().refresh();
-        context.read<BudgetsCubit>().refresh();
         context.read<StatisticsCubit>().refresh();
       },
       child: Scaffold(
@@ -137,35 +155,36 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             HomePage(
               onViewAllTransactions: () =>
                   setState(() => _currentIndex = 1),
-              onViewBudgets: () => setState(() => _currentIndex = 3),
             ),
             const TransactionsPage(),
             const StatisticsPage(),
-            const BudgetsPage(),
+            const ProjectsView(),
             const SettingsPage(),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          backgroundColor: Theme.of(context).colorScheme.primary,
-          foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          elevation: Theme.of(context).brightness == Brightness.dark ? 0 : 3,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          onPressed: () async {
-            final saved = await showAddEditTransactionSheet(context);
-            if (saved == true && context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(l10n.transactionsSaved)));
-            }
-          },
-          icon: const Icon(Icons.add_rounded),
-          label: Text(
-            l10n.transactionAddTitle,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
+        floatingActionButton: _currentIndex == 0
+            ? FloatingActionButton.extended(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                elevation: Theme.of(context).brightness == Brightness.dark
+                    ? 0
+                    : 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                onPressed: () async {
+                  final saved = await showAddEditTransactionSheet(context);
+                  if (saved == true && context.mounted) {
+                    showSuccessSnackBar(context, l10n.transactionsSaved);
+                  }
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: Text(
+                  l10n.transactionAddTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              )
+            : null,
         floatingActionButtonLocation:
             FloatingActionButtonLocation.centerFloat,
         bottomNavigationBar: DecoratedBox(
@@ -196,9 +215,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 label: l10n.navStatistics,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.account_balance_wallet_outlined),
-                selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
-                label: l10n.navBudgets,
+                icon: const Icon(Icons.work_outline_rounded),
+                selectedIcon: const Icon(Icons.work_rounded),
+                label: l10n.navProjects,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.settings_outlined),
@@ -209,6 +228,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           ),
         ),
       ),
+    ),
     ),
     );
   }

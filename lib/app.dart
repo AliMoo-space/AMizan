@@ -41,6 +41,13 @@ class ExpenseTrackerApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: state.themeMode,
+          builder: (BuildContext context, Widget? child) {
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           home: const AppLockGate(child: AppShell()),
         );
       },

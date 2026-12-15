@@ -1862,11 +1862,11 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   }
 }
 
-class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
+class $ProjectsTable extends Projects with TableInfo<$ProjectsTable, Project> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $BudgetsTable(this.attachedDatabase, [this._alias]);
+  $ProjectsTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -1876,30 +1876,540 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
       requiredDuringInsert: false,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
-  static const VerificationMeta _periodIdMeta =
-      const VerificationMeta('periodId');
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
-  late final GeneratedColumn<int> periodId = GeneratedColumn<int>(
-      'period_id', aliasedName, false,
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 120),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _clientNameMeta =
+      const VerificationMeta('clientName');
+  @override
+  late final GeneratedColumn<String> clientName = GeneratedColumn<String>(
+      'client_name', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _targetAmountMinorMeta =
+      const VerificationMeta('targetAmountMinor');
+  @override
+  late final GeneratedColumn<int> targetAmountMinor = GeneratedColumn<int>(
+      'target_amount_minor', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _startDateMeta =
+      const VerificationMeta('startDate');
+  @override
+  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
+      'start_date', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _endDateMeta =
+      const VerificationMeta('endDate');
+  @override
+  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
+      'end_date', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('active'));
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _closedAtMeta =
+      const VerificationMeta('closedAt');
+  @override
+  late final GeneratedColumn<DateTime> closedAt = GeneratedColumn<DateTime>(
+      'closed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        name,
+        clientName,
+        targetAmountMinor,
+        startDate,
+        endDate,
+        status,
+        notes,
+        createdAt,
+        closedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'projects';
+  @override
+  VerificationContext validateIntegrity(Insertable<Project> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('client_name')) {
+      context.handle(
+          _clientNameMeta,
+          clientName.isAcceptableOrUnknown(
+              data['client_name']!, _clientNameMeta));
+    }
+    if (data.containsKey('target_amount_minor')) {
+      context.handle(
+          _targetAmountMinorMeta,
+          targetAmountMinor.isAcceptableOrUnknown(
+              data['target_amount_minor']!, _targetAmountMinorMeta));
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(_startDateMeta,
+          startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta));
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(_endDateMeta,
+          endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(_closedAtMeta,
+          closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Project map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Project(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      clientName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}client_name']),
+      targetAmountMinor: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}target_amount_minor']),
+      startDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}start_date'])!,
+      endDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}end_date']),
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      closedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}closed_at']),
+    );
+  }
+
+  @override
+  $ProjectsTable createAlias(String alias) {
+    return $ProjectsTable(attachedDatabase, alias);
+  }
+}
+
+class Project extends DataClass implements Insertable<Project> {
+  final int id;
+  final String name;
+  final String? clientName;
+  final int? targetAmountMinor;
+  final DateTime startDate;
+  final DateTime? endDate;
+  final String status;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime? closedAt;
+  const Project(
+      {required this.id,
+      required this.name,
+      this.clientName,
+      this.targetAmountMinor,
+      required this.startDate,
+      this.endDate,
+      required this.status,
+      this.notes,
+      required this.createdAt,
+      this.closedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || clientName != null) {
+      map['client_name'] = Variable<String>(clientName);
+    }
+    if (!nullToAbsent || targetAmountMinor != null) {
+      map['target_amount_minor'] = Variable<int>(targetAmountMinor);
+    }
+    map['start_date'] = Variable<DateTime>(startDate);
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<DateTime>(endDate);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<DateTime>(closedAt);
+    }
+    return map;
+  }
+
+  ProjectsCompanion toCompanion(bool nullToAbsent) {
+    return ProjectsCompanion(
+      id: Value(id),
+      name: Value(name),
+      clientName: clientName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientName),
+      targetAmountMinor: targetAmountMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetAmountMinor),
+      startDate: Value(startDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+      status: Value(status),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      createdAt: Value(createdAt),
+      closedAt: closedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedAt),
+    );
+  }
+
+  factory Project.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Project(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      clientName: serializer.fromJson<String?>(json['clientName']),
+      targetAmountMinor: serializer.fromJson<int?>(json['targetAmountMinor']),
+      startDate: serializer.fromJson<DateTime>(json['startDate']),
+      endDate: serializer.fromJson<DateTime?>(json['endDate']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      closedAt: serializer.fromJson<DateTime?>(json['closedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'clientName': serializer.toJson<String?>(clientName),
+      'targetAmountMinor': serializer.toJson<int?>(targetAmountMinor),
+      'startDate': serializer.toJson<DateTime>(startDate),
+      'endDate': serializer.toJson<DateTime?>(endDate),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'closedAt': serializer.toJson<DateTime?>(closedAt),
+    };
+  }
+
+  Project copyWith(
+          {int? id,
+          String? name,
+          Value<String?> clientName = const Value.absent(),
+          Value<int?> targetAmountMinor = const Value.absent(),
+          DateTime? startDate,
+          Value<DateTime?> endDate = const Value.absent(),
+          String? status,
+          Value<String?> notes = const Value.absent(),
+          DateTime? createdAt,
+          Value<DateTime?> closedAt = const Value.absent()}) =>
+      Project(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        clientName: clientName.present ? clientName.value : this.clientName,
+        targetAmountMinor: targetAmountMinor.present
+            ? targetAmountMinor.value
+            : this.targetAmountMinor,
+        startDate: startDate ?? this.startDate,
+        endDate: endDate.present ? endDate.value : this.endDate,
+        status: status ?? this.status,
+        notes: notes.present ? notes.value : this.notes,
+        createdAt: createdAt ?? this.createdAt,
+        closedAt: closedAt.present ? closedAt.value : this.closedAt,
+      );
+  Project copyWithCompanion(ProjectsCompanion data) {
+    return Project(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      clientName:
+          data.clientName.present ? data.clientName.value : this.clientName,
+      targetAmountMinor: data.targetAmountMinor.present
+          ? data.targetAmountMinor.value
+          : this.targetAmountMinor,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Project(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('clientName: $clientName, ')
+          ..write('targetAmountMinor: $targetAmountMinor, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('closedAt: $closedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, clientName, targetAmountMinor,
+      startDate, endDate, status, notes, createdAt, closedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Project &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.clientName == this.clientName &&
+          other.targetAmountMinor == this.targetAmountMinor &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.closedAt == this.closedAt);
+}
+
+class ProjectsCompanion extends UpdateCompanion<Project> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String?> clientName;
+  final Value<int?> targetAmountMinor;
+  final Value<DateTime> startDate;
+  final Value<DateTime?> endDate;
+  final Value<String> status;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> closedAt;
+  const ProjectsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.clientName = const Value.absent(),
+    this.targetAmountMinor = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.closedAt = const Value.absent(),
+  });
+  ProjectsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.clientName = const Value.absent(),
+    this.targetAmountMinor = const Value.absent(),
+    required DateTime startDate,
+    this.endDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.closedAt = const Value.absent(),
+  })  : name = Value(name),
+        startDate = Value(startDate);
+  static Insertable<Project> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? clientName,
+    Expression<int>? targetAmountMinor,
+    Expression<DateTime>? startDate,
+    Expression<DateTime>? endDate,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? closedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (clientName != null) 'client_name': clientName,
+      if (targetAmountMinor != null) 'target_amount_minor': targetAmountMinor,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (closedAt != null) 'closed_at': closedAt,
+    });
+  }
+
+  ProjectsCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? name,
+      Value<String?>? clientName,
+      Value<int?>? targetAmountMinor,
+      Value<DateTime>? startDate,
+      Value<DateTime?>? endDate,
+      Value<String>? status,
+      Value<String?>? notes,
+      Value<DateTime>? createdAt,
+      Value<DateTime?>? closedAt}) {
+    return ProjectsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      clientName: clientName ?? this.clientName,
+      targetAmountMinor: targetAmountMinor ?? this.targetAmountMinor,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      closedAt: closedAt ?? this.closedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (clientName.present) {
+      map['client_name'] = Variable<String>(clientName.value);
+    }
+    if (targetAmountMinor.present) {
+      map['target_amount_minor'] = Variable<int>(targetAmountMinor.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<DateTime>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<DateTime>(endDate.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<DateTime>(closedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('clientName: $clientName, ')
+          ..write('targetAmountMinor: $targetAmountMinor, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('closedAt: $closedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectMembersTable extends ProjectMembers
+    with TableInfo<$ProjectMembersTable, ProjectMember> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectMembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _projectIdMeta =
+      const VerificationMeta('projectId');
+  @override
+  late final GeneratedColumn<int> projectId = GeneratedColumn<int>(
+      'project_id', aliasedName, false,
       type: DriftSqlType.int,
       requiredDuringInsert: true,
       defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES financial_periods (id) ON DELETE CASCADE'));
-  static const VerificationMeta _categoryIdMeta =
-      const VerificationMeta('categoryId');
+          'REFERENCES projects (id) ON DELETE CASCADE'));
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
-  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
-      'category_id', aliasedName, true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES categories (id) ON DELETE CASCADE'));
-  static const VerificationMeta _limitMinorMeta =
-      const VerificationMeta('limitMinor');
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 120),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
   @override
-  late final GeneratedColumn<int> limitMinor = GeneratedColumn<int>(
-      'limit_minor', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+      'role', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _agreedAmountMinorMeta =
+      const VerificationMeta('agreedAmountMinor');
+  @override
+  late final GeneratedColumn<int> agreedAmountMinor = GeneratedColumn<int>(
+      'agreed_amount_minor', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -1910,39 +2420,41 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
       defaultValue: currentDateAndTime);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, periodId, categoryId, limitMinor, createdAt];
+      [id, projectId, name, role, agreedAmountMinor, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'budgets';
+  static const String $name = 'project_members';
   @override
-  VerificationContext validateIntegrity(Insertable<Budget> instance,
+  VerificationContext validateIntegrity(Insertable<ProjectMember> instance,
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('period_id')) {
-      context.handle(_periodIdMeta,
-          periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta));
+    if (data.containsKey('project_id')) {
+      context.handle(_projectIdMeta,
+          projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta));
     } else if (isInserting) {
-      context.missing(_periodIdMeta);
+      context.missing(_projectIdMeta);
     }
-    if (data.containsKey('category_id')) {
+    if (data.containsKey('name')) {
       context.handle(
-          _categoryIdMeta,
-          categoryId.isAcceptableOrUnknown(
-              data['category_id']!, _categoryIdMeta));
-    }
-    if (data.containsKey('limit_minor')) {
-      context.handle(
-          _limitMinorMeta,
-          limitMinor.isAcceptableOrUnknown(
-              data['limit_minor']!, _limitMinorMeta));
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
-      context.missing(_limitMinorMeta);
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+          _roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
+    }
+    if (data.containsKey('agreed_amount_minor')) {
+      context.handle(
+          _agreedAmountMinorMeta,
+          agreedAmountMinor.isAcceptableOrUnknown(
+              data['agreed_amount_minor']!, _agreedAmountMinorMeta));
     }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
@@ -1954,73 +2466,82 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Budget map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ProjectMember map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Budget(
+    return ProjectMember(
       id: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      periodId: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}period_id'])!,
-      categoryId: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}category_id']),
-      limitMinor: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}limit_minor'])!,
+      projectId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}project_id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      role: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}role']),
+      agreedAmountMinor: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}agreed_amount_minor']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
   }
 
   @override
-  $BudgetsTable createAlias(String alias) {
-    return $BudgetsTable(attachedDatabase, alias);
+  $ProjectMembersTable createAlias(String alias) {
+    return $ProjectMembersTable(attachedDatabase, alias);
   }
 }
 
-class Budget extends DataClass implements Insertable<Budget> {
+class ProjectMember extends DataClass implements Insertable<ProjectMember> {
   final int id;
-  final int periodId;
-  final int? categoryId;
-  final int limitMinor;
+  final int projectId;
+  final String name;
+  final String? role;
+  final int? agreedAmountMinor;
   final DateTime createdAt;
-  const Budget(
+  const ProjectMember(
       {required this.id,
-      required this.periodId,
-      this.categoryId,
-      required this.limitMinor,
+      required this.projectId,
+      required this.name,
+      this.role,
+      this.agreedAmountMinor,
       required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['period_id'] = Variable<int>(periodId);
-    if (!nullToAbsent || categoryId != null) {
-      map['category_id'] = Variable<int>(categoryId);
+    map['project_id'] = Variable<int>(projectId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || role != null) {
+      map['role'] = Variable<String>(role);
     }
-    map['limit_minor'] = Variable<int>(limitMinor);
+    if (!nullToAbsent || agreedAmountMinor != null) {
+      map['agreed_amount_minor'] = Variable<int>(agreedAmountMinor);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
 
-  BudgetsCompanion toCompanion(bool nullToAbsent) {
-    return BudgetsCompanion(
+  ProjectMembersCompanion toCompanion(bool nullToAbsent) {
+    return ProjectMembersCompanion(
       id: Value(id),
-      periodId: Value(periodId),
-      categoryId: categoryId == null && nullToAbsent
+      projectId: Value(projectId),
+      name: Value(name),
+      role: role == null && nullToAbsent ? const Value.absent() : Value(role),
+      agreedAmountMinor: agreedAmountMinor == null && nullToAbsent
           ? const Value.absent()
-          : Value(categoryId),
-      limitMinor: Value(limitMinor),
+          : Value(agreedAmountMinor),
       createdAt: Value(createdAt),
     );
   }
 
-  factory Budget.fromJson(Map<String, dynamic> json,
+  factory ProjectMember.fromJson(Map<String, dynamic> json,
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Budget(
+    return ProjectMember(
       id: serializer.fromJson<int>(json['id']),
-      periodId: serializer.fromJson<int>(json['periodId']),
-      categoryId: serializer.fromJson<int?>(json['categoryId']),
-      limitMinor: serializer.fromJson<int>(json['limitMinor']),
+      projectId: serializer.fromJson<int>(json['projectId']),
+      name: serializer.fromJson<String>(json['name']),
+      role: serializer.fromJson<String?>(json['role']),
+      agreedAmountMinor: serializer.fromJson<int?>(json['agreedAmountMinor']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2029,45 +2550,52 @@ class Budget extends DataClass implements Insertable<Budget> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'periodId': serializer.toJson<int>(periodId),
-      'categoryId': serializer.toJson<int?>(categoryId),
-      'limitMinor': serializer.toJson<int>(limitMinor),
+      'projectId': serializer.toJson<int>(projectId),
+      'name': serializer.toJson<String>(name),
+      'role': serializer.toJson<String?>(role),
+      'agreedAmountMinor': serializer.toJson<int?>(agreedAmountMinor),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  Budget copyWith(
+  ProjectMember copyWith(
           {int? id,
-          int? periodId,
-          Value<int?> categoryId = const Value.absent(),
-          int? limitMinor,
+          int? projectId,
+          String? name,
+          Value<String?> role = const Value.absent(),
+          Value<int?> agreedAmountMinor = const Value.absent(),
           DateTime? createdAt}) =>
-      Budget(
+      ProjectMember(
         id: id ?? this.id,
-        periodId: periodId ?? this.periodId,
-        categoryId: categoryId.present ? categoryId.value : this.categoryId,
-        limitMinor: limitMinor ?? this.limitMinor,
+        projectId: projectId ?? this.projectId,
+        name: name ?? this.name,
+        role: role.present ? role.value : this.role,
+        agreedAmountMinor: agreedAmountMinor.present
+            ? agreedAmountMinor.value
+            : this.agreedAmountMinor,
         createdAt: createdAt ?? this.createdAt,
       );
-  Budget copyWithCompanion(BudgetsCompanion data) {
-    return Budget(
+  ProjectMember copyWithCompanion(ProjectMembersCompanion data) {
+    return ProjectMember(
       id: data.id.present ? data.id.value : this.id,
-      periodId: data.periodId.present ? data.periodId.value : this.periodId,
-      categoryId:
-          data.categoryId.present ? data.categoryId.value : this.categoryId,
-      limitMinor:
-          data.limitMinor.present ? data.limitMinor.value : this.limitMinor,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      name: data.name.present ? data.name.value : this.name,
+      role: data.role.present ? data.role.value : this.role,
+      agreedAmountMinor: data.agreedAmountMinor.present
+          ? data.agreedAmountMinor.value
+          : this.agreedAmountMinor,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('Budget(')
+    return (StringBuffer('ProjectMember(')
           ..write('id: $id, ')
-          ..write('periodId: $periodId, ')
-          ..write('categoryId: $categoryId, ')
-          ..write('limitMinor: $limitMinor, ')
+          ..write('projectId: $projectId, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('agreedAmountMinor: $agreedAmountMinor, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2075,66 +2603,74 @@ class Budget extends DataClass implements Insertable<Budget> {
 
   @override
   int get hashCode =>
-      Object.hash(id, periodId, categoryId, limitMinor, createdAt);
+      Object.hash(id, projectId, name, role, agreedAmountMinor, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Budget &&
+      (other is ProjectMember &&
           other.id == this.id &&
-          other.periodId == this.periodId &&
-          other.categoryId == this.categoryId &&
-          other.limitMinor == this.limitMinor &&
+          other.projectId == this.projectId &&
+          other.name == this.name &&
+          other.role == this.role &&
+          other.agreedAmountMinor == this.agreedAmountMinor &&
           other.createdAt == this.createdAt);
 }
 
-class BudgetsCompanion extends UpdateCompanion<Budget> {
+class ProjectMembersCompanion extends UpdateCompanion<ProjectMember> {
   final Value<int> id;
-  final Value<int> periodId;
-  final Value<int?> categoryId;
-  final Value<int> limitMinor;
+  final Value<int> projectId;
+  final Value<String> name;
+  final Value<String?> role;
+  final Value<int?> agreedAmountMinor;
   final Value<DateTime> createdAt;
-  const BudgetsCompanion({
+  const ProjectMembersCompanion({
     this.id = const Value.absent(),
-    this.periodId = const Value.absent(),
-    this.categoryId = const Value.absent(),
-    this.limitMinor = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.role = const Value.absent(),
+    this.agreedAmountMinor = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
-  BudgetsCompanion.insert({
+  ProjectMembersCompanion.insert({
     this.id = const Value.absent(),
-    required int periodId,
-    this.categoryId = const Value.absent(),
-    required int limitMinor,
+    required int projectId,
+    required String name,
+    this.role = const Value.absent(),
+    this.agreedAmountMinor = const Value.absent(),
     this.createdAt = const Value.absent(),
-  })  : periodId = Value(periodId),
-        limitMinor = Value(limitMinor);
-  static Insertable<Budget> custom({
+  })  : projectId = Value(projectId),
+        name = Value(name);
+  static Insertable<ProjectMember> custom({
     Expression<int>? id,
-    Expression<int>? periodId,
-    Expression<int>? categoryId,
-    Expression<int>? limitMinor,
+    Expression<int>? projectId,
+    Expression<String>? name,
+    Expression<String>? role,
+    Expression<int>? agreedAmountMinor,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (periodId != null) 'period_id': periodId,
-      if (categoryId != null) 'category_id': categoryId,
-      if (limitMinor != null) 'limit_minor': limitMinor,
+      if (projectId != null) 'project_id': projectId,
+      if (name != null) 'name': name,
+      if (role != null) 'role': role,
+      if (agreedAmountMinor != null) 'agreed_amount_minor': agreedAmountMinor,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
 
-  BudgetsCompanion copyWith(
+  ProjectMembersCompanion copyWith(
       {Value<int>? id,
-      Value<int>? periodId,
-      Value<int?>? categoryId,
-      Value<int>? limitMinor,
+      Value<int>? projectId,
+      Value<String>? name,
+      Value<String?>? role,
+      Value<int?>? agreedAmountMinor,
       Value<DateTime>? createdAt}) {
-    return BudgetsCompanion(
+    return ProjectMembersCompanion(
       id: id ?? this.id,
-      periodId: periodId ?? this.periodId,
-      categoryId: categoryId ?? this.categoryId,
-      limitMinor: limitMinor ?? this.limitMinor,
+      projectId: projectId ?? this.projectId,
+      name: name ?? this.name,
+      role: role ?? this.role,
+      agreedAmountMinor: agreedAmountMinor ?? this.agreedAmountMinor,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -2145,14 +2681,17 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (periodId.present) {
-      map['period_id'] = Variable<int>(periodId.value);
+    if (projectId.present) {
+      map['project_id'] = Variable<int>(projectId.value);
     }
-    if (categoryId.present) {
-      map['category_id'] = Variable<int>(categoryId.value);
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
     }
-    if (limitMinor.present) {
-      map['limit_minor'] = Variable<int>(limitMinor.value);
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (agreedAmountMinor.present) {
+      map['agreed_amount_minor'] = Variable<int>(agreedAmountMinor.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -2162,11 +2701,527 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
 
   @override
   String toString() {
-    return (StringBuffer('BudgetsCompanion(')
+    return (StringBuffer('ProjectMembersCompanion(')
           ..write('id: $id, ')
-          ..write('periodId: $periodId, ')
-          ..write('categoryId: $categoryId, ')
-          ..write('limitMinor: $limitMinor, ')
+          ..write('projectId: $projectId, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('agreedAmountMinor: $agreedAmountMinor, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProjectEntriesTable extends ProjectEntries
+    with TableInfo<$ProjectEntriesTable, ProjectEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProjectEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _projectIdMeta =
+      const VerificationMeta('projectId');
+  @override
+  late final GeneratedColumn<int> projectId = GeneratedColumn<int>(
+      'project_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES projects (id) ON DELETE CASCADE'));
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+      'type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _amountMinorMeta =
+      const VerificationMeta('amountMinor');
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+      'amount_minor', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 200),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _memberIdMeta =
+      const VerificationMeta('memberId');
+  @override
+  late final GeneratedColumn<int> memberId = GeneratedColumn<int>(
+      'member_id', aliasedName, true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES project_members (id) ON DELETE SET NULL'));
+  static const VerificationMeta _linkedTransactionIdMeta =
+      const VerificationMeta('linkedTransactionId');
+  @override
+  late final GeneratedColumn<int> linkedTransactionId = GeneratedColumn<int>(
+      'linked_transaction_id', aliasedName, true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES transactions (id) ON DELETE SET NULL'));
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+      'date', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        projectId,
+        type,
+        amountMinor,
+        title,
+        memberId,
+        linkedTransactionId,
+        date,
+        notes,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'project_entries';
+  @override
+  VerificationContext validateIntegrity(Insertable<ProjectEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('project_id')) {
+      context.handle(_projectIdMeta,
+          projectId.isAcceptableOrUnknown(data['project_id']!, _projectIdMeta));
+    } else if (isInserting) {
+      context.missing(_projectIdMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+          _amountMinorMeta,
+          amountMinor.isAcceptableOrUnknown(
+              data['amount_minor']!, _amountMinorMeta));
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('member_id')) {
+      context.handle(_memberIdMeta,
+          memberId.isAcceptableOrUnknown(data['member_id']!, _memberIdMeta));
+    }
+    if (data.containsKey('linked_transaction_id')) {
+      context.handle(
+          _linkedTransactionIdMeta,
+          linkedTransactionId.isAcceptableOrUnknown(
+              data['linked_transaction_id']!, _linkedTransactionIdMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+          _dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProjectEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProjectEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      projectId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}project_id'])!,
+      type: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      amountMinor: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}amount_minor'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      memberId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}member_id']),
+      linkedTransactionId: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}linked_transaction_id']),
+      date: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $ProjectEntriesTable createAlias(String alias) {
+    return $ProjectEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class ProjectEntry extends DataClass implements Insertable<ProjectEntry> {
+  final int id;
+  final int projectId;
+  final String type;
+  final int amountMinor;
+  final String title;
+  final int? memberId;
+  final int? linkedTransactionId;
+  final DateTime date;
+  final String? notes;
+  final DateTime createdAt;
+  const ProjectEntry(
+      {required this.id,
+      required this.projectId,
+      required this.type,
+      required this.amountMinor,
+      required this.title,
+      this.memberId,
+      this.linkedTransactionId,
+      required this.date,
+      this.notes,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['project_id'] = Variable<int>(projectId);
+    map['type'] = Variable<String>(type);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || memberId != null) {
+      map['member_id'] = Variable<int>(memberId);
+    }
+    if (!nullToAbsent || linkedTransactionId != null) {
+      map['linked_transaction_id'] = Variable<int>(linkedTransactionId);
+    }
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ProjectEntriesCompanion toCompanion(bool nullToAbsent) {
+    return ProjectEntriesCompanion(
+      id: Value(id),
+      projectId: Value(projectId),
+      type: Value(type),
+      amountMinor: Value(amountMinor),
+      title: Value(title),
+      memberId: memberId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(memberId),
+      linkedTransactionId: linkedTransactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedTransactionId),
+      date: Value(date),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ProjectEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProjectEntry(
+      id: serializer.fromJson<int>(json['id']),
+      projectId: serializer.fromJson<int>(json['projectId']),
+      type: serializer.fromJson<String>(json['type']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      title: serializer.fromJson<String>(json['title']),
+      memberId: serializer.fromJson<int?>(json['memberId']),
+      linkedTransactionId:
+          serializer.fromJson<int?>(json['linkedTransactionId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'projectId': serializer.toJson<int>(projectId),
+      'type': serializer.toJson<String>(type),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'title': serializer.toJson<String>(title),
+      'memberId': serializer.toJson<int?>(memberId),
+      'linkedTransactionId': serializer.toJson<int?>(linkedTransactionId),
+      'date': serializer.toJson<DateTime>(date),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ProjectEntry copyWith(
+          {int? id,
+          int? projectId,
+          String? type,
+          int? amountMinor,
+          String? title,
+          Value<int?> memberId = const Value.absent(),
+          Value<int?> linkedTransactionId = const Value.absent(),
+          DateTime? date,
+          Value<String?> notes = const Value.absent(),
+          DateTime? createdAt}) =>
+      ProjectEntry(
+        id: id ?? this.id,
+        projectId: projectId ?? this.projectId,
+        type: type ?? this.type,
+        amountMinor: amountMinor ?? this.amountMinor,
+        title: title ?? this.title,
+        memberId: memberId.present ? memberId.value : this.memberId,
+        linkedTransactionId: linkedTransactionId.present
+            ? linkedTransactionId.value
+            : this.linkedTransactionId,
+        date: date ?? this.date,
+        notes: notes.present ? notes.value : this.notes,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  ProjectEntry copyWithCompanion(ProjectEntriesCompanion data) {
+    return ProjectEntry(
+      id: data.id.present ? data.id.value : this.id,
+      projectId: data.projectId.present ? data.projectId.value : this.projectId,
+      type: data.type.present ? data.type.value : this.type,
+      amountMinor:
+          data.amountMinor.present ? data.amountMinor.value : this.amountMinor,
+      title: data.title.present ? data.title.value : this.title,
+      memberId: data.memberId.present ? data.memberId.value : this.memberId,
+      linkedTransactionId: data.linkedTransactionId.present
+          ? data.linkedTransactionId.value
+          : this.linkedTransactionId,
+      date: data.date.present ? data.date.value : this.date,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectEntry(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('type: $type, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('title: $title, ')
+          ..write('memberId: $memberId, ')
+          ..write('linkedTransactionId: $linkedTransactionId, ')
+          ..write('date: $date, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, projectId, type, amountMinor, title,
+      memberId, linkedTransactionId, date, notes, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProjectEntry &&
+          other.id == this.id &&
+          other.projectId == this.projectId &&
+          other.type == this.type &&
+          other.amountMinor == this.amountMinor &&
+          other.title == this.title &&
+          other.memberId == this.memberId &&
+          other.linkedTransactionId == this.linkedTransactionId &&
+          other.date == this.date &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class ProjectEntriesCompanion extends UpdateCompanion<ProjectEntry> {
+  final Value<int> id;
+  final Value<int> projectId;
+  final Value<String> type;
+  final Value<int> amountMinor;
+  final Value<String> title;
+  final Value<int?> memberId;
+  final Value<int?> linkedTransactionId;
+  final Value<DateTime> date;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const ProjectEntriesCompanion({
+    this.id = const Value.absent(),
+    this.projectId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.title = const Value.absent(),
+    this.memberId = const Value.absent(),
+    this.linkedTransactionId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ProjectEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int projectId,
+    required String type,
+    required int amountMinor,
+    required String title,
+    this.memberId = const Value.absent(),
+    this.linkedTransactionId = const Value.absent(),
+    required DateTime date,
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  })  : projectId = Value(projectId),
+        type = Value(type),
+        amountMinor = Value(amountMinor),
+        title = Value(title),
+        date = Value(date);
+  static Insertable<ProjectEntry> custom({
+    Expression<int>? id,
+    Expression<int>? projectId,
+    Expression<String>? type,
+    Expression<int>? amountMinor,
+    Expression<String>? title,
+    Expression<int>? memberId,
+    Expression<int>? linkedTransactionId,
+    Expression<DateTime>? date,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (projectId != null) 'project_id': projectId,
+      if (type != null) 'type': type,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (title != null) 'title': title,
+      if (memberId != null) 'member_id': memberId,
+      if (linkedTransactionId != null)
+        'linked_transaction_id': linkedTransactionId,
+      if (date != null) 'date': date,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ProjectEntriesCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? projectId,
+      Value<String>? type,
+      Value<int>? amountMinor,
+      Value<String>? title,
+      Value<int?>? memberId,
+      Value<int?>? linkedTransactionId,
+      Value<DateTime>? date,
+      Value<String?>? notes,
+      Value<DateTime>? createdAt}) {
+    return ProjectEntriesCompanion(
+      id: id ?? this.id,
+      projectId: projectId ?? this.projectId,
+      type: type ?? this.type,
+      amountMinor: amountMinor ?? this.amountMinor,
+      title: title ?? this.title,
+      memberId: memberId ?? this.memberId,
+      linkedTransactionId: linkedTransactionId ?? this.linkedTransactionId,
+      date: date ?? this.date,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (projectId.present) {
+      map['project_id'] = Variable<int>(projectId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (memberId.present) {
+      map['member_id'] = Variable<int>(memberId.value);
+    }
+    if (linkedTransactionId.present) {
+      map['linked_transaction_id'] = Variable<int>(linkedTransactionId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProjectEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('projectId: $projectId, ')
+          ..write('type: $type, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('title: $title, ')
+          ..write('memberId: $memberId, ')
+          ..write('linkedTransactionId: $linkedTransactionId, ')
+          ..write('date: $date, ')
+          ..write('notes: $notes, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3985,7 +5040,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $PaymentMethodsTable paymentMethods = $PaymentMethodsTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
-  late final $BudgetsTable budgets = $BudgetsTable(this);
+  late final $ProjectsTable projects = $ProjectsTable(this);
+  late final $ProjectMembersTable projectMembers = $ProjectMembersTable(this);
+  late final $ProjectEntriesTable projectEntries = $ProjectEntriesTable(this);
   late final $SavingsGoalsTable savingsGoals = $SavingsGoalsTable(this);
   late final $GoalMovementsTable goalMovements = $GoalMovementsTable(this);
   late final $RecurringTransactionsTable recurringTransactions =
@@ -4002,7 +5059,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         categories,
         paymentMethods,
         transactions,
-        budgets,
+        projects,
+        projectMembers,
+        projectEntries,
         savingsGoals,
         goalMovements,
         recurringTransactions,
@@ -4027,17 +5086,31 @@ abstract class _$AppDatabase extends GeneratedDatabase {
             ],
           ),
           WritePropagation(
-            on: TableUpdateQuery.onTableName('financial_periods',
+            on: TableUpdateQuery.onTableName('projects',
                 limitUpdateKind: UpdateKind.delete),
             result: [
-              TableUpdate('budgets', kind: UpdateKind.delete),
+              TableUpdate('project_members', kind: UpdateKind.delete),
             ],
           ),
           WritePropagation(
-            on: TableUpdateQuery.onTableName('categories',
+            on: TableUpdateQuery.onTableName('projects',
                 limitUpdateKind: UpdateKind.delete),
             result: [
-              TableUpdate('budgets', kind: UpdateKind.delete),
+              TableUpdate('project_entries', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('project_members',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('project_entries', kind: UpdateKind.update),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('transactions',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('project_entries', kind: UpdateKind.update),
             ],
           ),
           WritePropagation(
@@ -4119,20 +5192,6 @@ final class $$FinancialPeriodsTableReferences extends BaseReferences<
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
-
-  static MultiTypedResultKey<$BudgetsTable, List<Budget>> _budgetsRefsTable(
-          _$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.budgets,
-          aliasName: 'financial_periods__id__budgets__period_id');
-
-  $$BudgetsTableProcessedTableManager get budgetsRefs {
-    final manager = $$BudgetsTableTableManager($_db, $_db.budgets)
-        .filter((f) => f.periodId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_budgetsRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
 }
 
 class $$FinancialPeriodsTableFilterComposer
@@ -4192,27 +5251,6 @@ class $$FinancialPeriodsTableFilterComposer
             $$TransactionsTableFilterComposer(
               $db: $db,
               $table: $db.transactions,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
-  Expression<bool> budgetsRefs(
-      Expression<bool> Function($$BudgetsTableFilterComposer f) f) {
-    final $$BudgetsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.budgets,
-        getReferencedColumn: (t) => t.periodId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$BudgetsTableFilterComposer(
-              $db: $db,
-              $table: $db.budgets,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -4329,27 +5367,6 @@ class $$FinancialPeriodsTableAnnotationComposer
             ));
     return f(composer);
   }
-
-  Expression<T> budgetsRefs<T extends Object>(
-      Expression<T> Function($$BudgetsTableAnnotationComposer a) f) {
-    final $$BudgetsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.budgets,
-        getReferencedColumn: (t) => t.periodId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$BudgetsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.budgets,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
 }
 
 class $$FinancialPeriodsTableTableManager extends RootTableManager<
@@ -4363,7 +5380,7 @@ class $$FinancialPeriodsTableTableManager extends RootTableManager<
     $$FinancialPeriodsTableUpdateCompanionBuilder,
     (FinancialPeriod, $$FinancialPeriodsTableReferences),
     FinancialPeriod,
-    PrefetchHooks Function({bool transactionsRefs, bool budgetsRefs})> {
+    PrefetchHooks Function({bool transactionsRefs})> {
   $$FinancialPeriodsTableTableManager(
       _$AppDatabase db, $FinancialPeriodsTable table)
       : super(TableManagerState(
@@ -4433,14 +5450,10 @@ class $$FinancialPeriodsTableTableManager extends RootTableManager<
                     $$FinancialPeriodsTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: (
-              {transactionsRefs = false, budgetsRefs = false}) {
+          prefetchHooksCallback: ({transactionsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [
-                if (transactionsRefs) db.transactions,
-                if (budgetsRefs) db.budgets
-              ],
+              explicitlyWatchedTables: [if (transactionsRefs) db.transactions],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -4456,18 +5469,6 @@ class $$FinancialPeriodsTableTableManager extends RootTableManager<
                         managerFromTypedResult: (p0) =>
                             $$FinancialPeriodsTableReferences(db, table, p0)
                                 .transactionsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'period_id',
-                        typedResults: items),
-                  if (budgetsRefs)
-                    await $_getPrefetchedDataByColumns<FinancialPeriod,
-                            $FinancialPeriodsTable, Budget, $BudgetsTable>(
-                        currentTable: table,
-                        referencedTable: $$FinancialPeriodsTableReferences
-                            ._budgetsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$FinancialPeriodsTableReferences(db, table, p0)
-                                .budgetsRefs,
                         currentColumn: 'id',
                         referencedColumn: 'period_id',
                         typedResults: items)
@@ -4489,7 +5490,7 @@ typedef $$FinancialPeriodsTableProcessedTableManager = ProcessedTableManager<
     $$FinancialPeriodsTableUpdateCompanionBuilder,
     (FinancialPeriod, $$FinancialPeriodsTableReferences),
     FinancialPeriod,
-    PrefetchHooks Function({bool transactionsRefs, bool budgetsRefs})>;
+    PrefetchHooks Function({bool transactionsRefs})>;
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<int> id,
   required String name,
@@ -4523,20 +5524,6 @@ final class $$CategoriesTableReferences
         .filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
-    return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
-  }
-
-  static MultiTypedResultKey<$BudgetsTable, List<Budget>> _budgetsRefsTable(
-          _$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.budgets,
-          aliasName: 'categories__id__budgets__category_id');
-
-  $$BudgetsTableProcessedTableManager get budgetsRefs {
-    final manager = $$BudgetsTableTableManager($_db, $_db.budgets)
-        .filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_budgetsRefsTable($_db));
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
@@ -4603,27 +5590,6 @@ class $$CategoriesTableFilterComposer
             $$TransactionsTableFilterComposer(
               $db: $db,
               $table: $db.transactions,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
-  Expression<bool> budgetsRefs(
-      Expression<bool> Function($$BudgetsTableFilterComposer f) f) {
-    final $$BudgetsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.budgets,
-        getReferencedColumn: (t) => t.categoryId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$BudgetsTableFilterComposer(
-              $db: $db,
-              $table: $db.budgets,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -4738,27 +5704,6 @@ class $$CategoriesTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> budgetsRefs<T extends Object>(
-      Expression<T> Function($$BudgetsTableAnnotationComposer a) f) {
-    final $$BudgetsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.budgets,
-        getReferencedColumn: (t) => t.categoryId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$BudgetsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.budgets,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return f(composer);
-  }
-
   Expression<T> recurringTransactionsRefs<T extends Object>(
       Expression<T> Function($$RecurringTransactionsTableAnnotationComposer a)
           f) {
@@ -4795,9 +5740,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
     (Category, $$CategoriesTableReferences),
     Category,
     PrefetchHooks Function(
-        {bool transactionsRefs,
-        bool budgetsRefs,
-        bool recurringTransactionsRefs})> {
+        {bool transactionsRefs, bool recurringTransactionsRefs})> {
   $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
       : super(TableManagerState(
           db: db,
@@ -4851,14 +5794,11 @@ class $$CategoriesTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {transactionsRefs = false,
-              budgetsRefs = false,
-              recurringTransactionsRefs = false}) {
+              {transactionsRefs = false, recurringTransactionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (transactionsRefs) db.transactions,
-                if (budgetsRefs) db.budgets,
                 if (recurringTransactionsRefs) db.recurringTransactions
               ],
               addJoins: null,
@@ -4873,18 +5813,6 @@ class $$CategoriesTableTableManager extends RootTableManager<
                         managerFromTypedResult: (p0) =>
                             $$CategoriesTableReferences(db, table, p0)
                                 .transactionsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'category_id',
-                        typedResults: items),
-                  if (budgetsRefs)
-                    await $_getPrefetchedDataByColumns<Category,
-                            $CategoriesTable, Budget, $BudgetsTable>(
-                        currentTable: table,
-                        referencedTable:
-                            $$CategoriesTableReferences._budgetsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$CategoriesTableReferences(db, table, p0)
-                                .budgetsRefs,
                         currentColumn: 'id',
                         referencedColumn: 'category_id',
                         typedResults: items),
@@ -4922,9 +5850,7 @@ typedef $$CategoriesTableProcessedTableManager = ProcessedTableManager<
     (Category, $$CategoriesTableReferences),
     Category,
     PrefetchHooks Function(
-        {bool transactionsRefs,
-        bool budgetsRefs,
-        bool recurringTransactionsRefs})>;
+        {bool transactionsRefs, bool recurringTransactionsRefs})>;
 typedef $$PaymentMethodsTableCreateCompanionBuilder = PaymentMethodsCompanion
     Function({
   Value<int> id,
@@ -5347,6 +6273,22 @@ final class $$TransactionsTableReferences
         manager.$state.copyWith(prefetchedData: [item]));
   }
 
+  static MultiTypedResultKey<$ProjectEntriesTable, List<ProjectEntry>>
+      _projectEntriesRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.projectEntries,
+              aliasName:
+                  'transactions__id__project_entries__linked_transaction_id');
+
+  $$ProjectEntriesTableProcessedTableManager get projectEntriesRefs {
+    final manager = $$ProjectEntriesTableTableManager($_db, $_db.projectEntries)
+        .filter((f) =>
+            f.linkedTransactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectEntriesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
   static MultiTypedResultKey<$RecurringOccurrencesTable,
       List<RecurringOccurrence>> _recurringOccurrencesRefsTable(
           _$AppDatabase db) =>
@@ -5463,6 +6405,27 @@ class $$TransactionsTableFilterComposer
                   $removeJoinBuilderFromRootComposer,
             ));
     return composer;
+  }
+
+  Expression<bool> projectEntriesRefs(
+      Expression<bool> Function($$ProjectEntriesTableFilterComposer f) f) {
+    final $$ProjectEntriesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectEntries,
+        getReferencedColumn: (t) => t.linkedTransactionId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectEntriesTableFilterComposer(
+              $db: $db,
+              $table: $db.projectEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
   }
 
   Expression<bool> recurringOccurrencesRefs(
@@ -5687,6 +6650,27 @@ class $$TransactionsTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> projectEntriesRefs<T extends Object>(
+      Expression<T> Function($$ProjectEntriesTableAnnotationComposer a) f) {
+    final $$ProjectEntriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectEntries,
+        getReferencedColumn: (t) => t.linkedTransactionId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectEntriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projectEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
   Expression<T> recurringOccurrencesRefs<T extends Object>(
       Expression<T> Function($$RecurringOccurrencesTableAnnotationComposer a)
           f) {
@@ -5726,6 +6710,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
         {bool categoryId,
         bool periodId,
         bool paymentMethodId,
+        bool projectEntriesRefs,
         bool recurringOccurrencesRefs})> {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
       : super(TableManagerState(
@@ -5807,10 +6792,12 @@ class $$TransactionsTableTableManager extends RootTableManager<
               {categoryId = false,
               periodId = false,
               paymentMethodId = false,
+              projectEntriesRefs = false,
               recurringOccurrencesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
+                if (projectEntriesRefs) db.projectEntries,
                 if (recurringOccurrencesRefs) db.recurringOccurrences
               ],
               addJoins: <
@@ -5862,6 +6849,21 @@ class $$TransactionsTableTableManager extends RootTableManager<
               },
               getPrefetchedDataCallback: (items) async {
                 return [
+                  if (projectEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                            Transaction,
+                            $TransactionsTable,
+                            ProjectEntry,
+                            $ProjectEntriesTable>(
+                        currentTable: table,
+                        referencedTable: $$TransactionsTableReferences
+                            ._projectEntriesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$TransactionsTableReferences(db, table, p0)
+                                .projectEntriesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'linked_transaction_id',
+                        typedResults: items),
                   if (recurringOccurrencesRefs)
                     await $_getPrefetchedDataByColumns<
                             Transaction,
@@ -5899,60 +6901,69 @@ typedef $$TransactionsTableProcessedTableManager = ProcessedTableManager<
         {bool categoryId,
         bool periodId,
         bool paymentMethodId,
+        bool projectEntriesRefs,
         bool recurringOccurrencesRefs})>;
-typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
+typedef $$ProjectsTableCreateCompanionBuilder = ProjectsCompanion Function({
   Value<int> id,
-  required int periodId,
-  Value<int?> categoryId,
-  required int limitMinor,
+  required String name,
+  Value<String?> clientName,
+  Value<int?> targetAmountMinor,
+  required DateTime startDate,
+  Value<DateTime?> endDate,
+  Value<String> status,
+  Value<String?> notes,
   Value<DateTime> createdAt,
+  Value<DateTime?> closedAt,
 });
-typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
+typedef $$ProjectsTableUpdateCompanionBuilder = ProjectsCompanion Function({
   Value<int> id,
-  Value<int> periodId,
-  Value<int?> categoryId,
-  Value<int> limitMinor,
+  Value<String> name,
+  Value<String?> clientName,
+  Value<int?> targetAmountMinor,
+  Value<DateTime> startDate,
+  Value<DateTime?> endDate,
+  Value<String> status,
+  Value<String?> notes,
   Value<DateTime> createdAt,
+  Value<DateTime?> closedAt,
 });
 
-final class $$BudgetsTableReferences
-    extends BaseReferences<_$AppDatabase, $BudgetsTable, Budget> {
-  $$BudgetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $$ProjectsTableReferences
+    extends BaseReferences<_$AppDatabase, $ProjectsTable, Project> {
+  $$ProjectsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FinancialPeriodsTable _periodIdTable(_$AppDatabase db) =>
-      db.financialPeriods
-          .createAlias('budgets__period_id__financial_periods__id');
+  static MultiTypedResultKey<$ProjectMembersTable, List<ProjectMember>>
+      _projectMembersRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.projectMembers,
+              aliasName: 'projects__id__project_members__project_id');
 
-  $$FinancialPeriodsTableProcessedTableManager get periodId {
-    final $_column = $_itemColumn<int>('period_id')!;
+  $$ProjectMembersTableProcessedTableManager get projectMembersRefs {
+    final manager = $$ProjectMembersTableTableManager($_db, $_db.projectMembers)
+        .filter((f) => f.projectId.id.sqlEquals($_itemColumn<int>('id')!));
 
-    final manager =
-        $$FinancialPeriodsTableTableManager($_db, $_db.financialPeriods)
-            .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_periodIdTable($_db));
-    if (item == null) return manager;
+    final cache = $_typedResult.readTableOrNull(_projectMembersRefsTable($_db));
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+        manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
-      db.categories.createAlias('budgets__category_id__categories__id');
+  static MultiTypedResultKey<$ProjectEntriesTable, List<ProjectEntry>>
+      _projectEntriesRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.projectEntries,
+              aliasName: 'projects__id__project_entries__project_id');
 
-  $$CategoriesTableProcessedTableManager? get categoryId {
-    final $_column = $_itemColumn<int>('category_id');
-    if ($_column == null) return null;
-    final manager = $$CategoriesTableTableManager($_db, $_db.categories)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
-    if (item == null) return manager;
+  $$ProjectEntriesTableProcessedTableManager get projectEntriesRefs {
+    final manager = $$ProjectEntriesTableTableManager($_db, $_db.projectEntries)
+        .filter((f) => f.projectId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectEntriesRefsTable($_db));
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+        manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$BudgetsTableFilterComposer
-    extends Composer<_$AppDatabase, $BudgetsTable> {
-  $$BudgetsTableFilterComposer({
+class $$ProjectsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectsTable> {
+  $$ProjectsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -5962,56 +6973,80 @@ class $$BudgetsTableFilterComposer
   ColumnFilters<int> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get limitMinor => $composableBuilder(
-      column: $table.limitMinor, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get clientName => $composableBuilder(
+      column: $table.clientName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get targetAmountMinor => $composableBuilder(
+      column: $table.targetAmountMinor,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+      column: $table.startDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get endDate => $composableBuilder(
+      column: $table.endDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  $$FinancialPeriodsTableFilterComposer get periodId {
-    final $$FinancialPeriodsTableFilterComposer composer = $composerBuilder(
+  ColumnFilters<DateTime> get closedAt => $composableBuilder(
+      column: $table.closedAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> projectMembersRefs(
+      Expression<bool> Function($$ProjectMembersTableFilterComposer f) f) {
+    final $$ProjectMembersTableFilterComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.periodId,
-        referencedTable: $db.financialPeriods,
-        getReferencedColumn: (t) => t.id,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectMembers,
+        getReferencedColumn: (t) => t.projectId,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
-            $$FinancialPeriodsTableFilterComposer(
+            $$ProjectMembersTableFilterComposer(
               $db: $db,
-              $table: $db.financialPeriods,
+              $table: $db.projectMembers,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
-    return composer;
+    return f(composer);
   }
 
-  $$CategoriesTableFilterComposer get categoryId {
-    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+  Expression<bool> projectEntriesRefs(
+      Expression<bool> Function($$ProjectEntriesTableFilterComposer f) f) {
+    final $$ProjectEntriesTableFilterComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.categoryId,
-        referencedTable: $db.categories,
-        getReferencedColumn: (t) => t.id,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectEntries,
+        getReferencedColumn: (t) => t.projectId,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
-            $$CategoriesTableFilterComposer(
+            $$ProjectEntriesTableFilterComposer(
               $db: $db,
-              $table: $db.categories,
+              $table: $db.projectEntries,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
                   $removeJoinBuilderFromRootComposer,
             ));
-    return composer;
+    return f(composer);
   }
 }
 
-class $$BudgetsTableOrderingComposer
-    extends Composer<_$AppDatabase, $BudgetsTable> {
-  $$BudgetsTableOrderingComposer({
+class $$ProjectsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectsTable> {
+  $$ProjectsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6021,56 +7056,38 @@ class $$BudgetsTableOrderingComposer
   ColumnOrderings<int> get id => $composableBuilder(
       column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get limitMinor => $composableBuilder(
-      column: $table.limitMinor, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get clientName => $composableBuilder(
+      column: $table.clientName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get targetAmountMinor => $composableBuilder(
+      column: $table.targetAmountMinor,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+      column: $table.startDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get endDate => $composableBuilder(
+      column: $table.endDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  $$FinancialPeriodsTableOrderingComposer get periodId {
-    final $$FinancialPeriodsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.periodId,
-        referencedTable: $db.financialPeriods,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FinancialPeriodsTableOrderingComposer(
-              $db: $db,
-              $table: $db.financialPeriods,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
-
-  $$CategoriesTableOrderingComposer get categoryId {
-    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.categoryId,
-        referencedTable: $db.categories,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$CategoriesTableOrderingComposer(
-              $db: $db,
-              $table: $db.categories,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
-    return composer;
-  }
+  ColumnOrderings<DateTime> get closedAt => $composableBuilder(
+      column: $table.closedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$BudgetsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $BudgetsTable> {
-  $$BudgetsTableAnnotationComposer({
+class $$ProjectsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectsTable> {
+  $$ProjectsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -6080,24 +7097,297 @@ class $$BudgetsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get limitMinor => $composableBuilder(
-      column: $table.limitMinor, builder: (column) => column);
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get clientName => $composableBuilder(
+      column: $table.clientName, builder: (column) => column);
+
+  GeneratedColumn<int> get targetAmountMinor => $composableBuilder(
+      column: $table.targetAmountMinor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  $$FinancialPeriodsTableAnnotationComposer get periodId {
-    final $$FinancialPeriodsTableAnnotationComposer composer = $composerBuilder(
+  GeneratedColumn<DateTime> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  Expression<T> projectMembersRefs<T extends Object>(
+      Expression<T> Function($$ProjectMembersTableAnnotationComposer a) f) {
+    final $$ProjectMembersTableAnnotationComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.periodId,
-        referencedTable: $db.financialPeriods,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectMembers,
+        getReferencedColumn: (t) => t.projectId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectMembersTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projectMembers,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> projectEntriesRefs<T extends Object>(
+      Expression<T> Function($$ProjectEntriesTableAnnotationComposer a) f) {
+    final $$ProjectEntriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectEntries,
+        getReferencedColumn: (t) => t.projectId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectEntriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projectEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ProjectsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProjectsTable,
+    Project,
+    $$ProjectsTableFilterComposer,
+    $$ProjectsTableOrderingComposer,
+    $$ProjectsTableAnnotationComposer,
+    $$ProjectsTableCreateCompanionBuilder,
+    $$ProjectsTableUpdateCompanionBuilder,
+    (Project, $$ProjectsTableReferences),
+    Project,
+    PrefetchHooks Function(
+        {bool projectMembersRefs, bool projectEntriesRefs})> {
+  $$ProjectsTableTableManager(_$AppDatabase db, $ProjectsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> clientName = const Value.absent(),
+            Value<int?> targetAmountMinor = const Value.absent(),
+            Value<DateTime> startDate = const Value.absent(),
+            Value<DateTime?> endDate = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime?> closedAt = const Value.absent(),
+          }) =>
+              ProjectsCompanion(
+            id: id,
+            name: name,
+            clientName: clientName,
+            targetAmountMinor: targetAmountMinor,
+            startDate: startDate,
+            endDate: endDate,
+            status: status,
+            notes: notes,
+            createdAt: createdAt,
+            closedAt: closedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String name,
+            Value<String?> clientName = const Value.absent(),
+            Value<int?> targetAmountMinor = const Value.absent(),
+            required DateTime startDate,
+            Value<DateTime?> endDate = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime?> closedAt = const Value.absent(),
+          }) =>
+              ProjectsCompanion.insert(
+            id: id,
+            name: name,
+            clientName: clientName,
+            targetAmountMinor: targetAmountMinor,
+            startDate: startDate,
+            endDate: endDate,
+            status: status,
+            notes: notes,
+            createdAt: createdAt,
+            closedAt: closedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$ProjectsTable, Project>(table),
+                    $$ProjectsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {projectMembersRefs = false, projectEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (projectMembersRefs) db.projectMembers,
+                if (projectEntriesRefs) db.projectEntries
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (projectMembersRefs)
+                    await $_getPrefetchedDataByColumns<Project, $ProjectsTable,
+                            ProjectMember, $ProjectMembersTable>(
+                        currentTable: table,
+                        referencedTable: $$ProjectsTableReferences
+                            ._projectMembersRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProjectsTableReferences(db, table, p0)
+                                .projectMembersRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'project_id',
+                        typedResults: items),
+                  if (projectEntriesRefs)
+                    await $_getPrefetchedDataByColumns<Project, $ProjectsTable,
+                            ProjectEntry, $ProjectEntriesTable>(
+                        currentTable: table,
+                        referencedTable: $$ProjectsTableReferences
+                            ._projectEntriesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProjectsTableReferences(db, table, p0)
+                                .projectEntriesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'project_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProjectsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProjectsTable,
+    Project,
+    $$ProjectsTableFilterComposer,
+    $$ProjectsTableOrderingComposer,
+    $$ProjectsTableAnnotationComposer,
+    $$ProjectsTableCreateCompanionBuilder,
+    $$ProjectsTableUpdateCompanionBuilder,
+    (Project, $$ProjectsTableReferences),
+    Project,
+    PrefetchHooks Function({bool projectMembersRefs, bool projectEntriesRefs})>;
+typedef $$ProjectMembersTableCreateCompanionBuilder = ProjectMembersCompanion
+    Function({
+  Value<int> id,
+  required int projectId,
+  required String name,
+  Value<String?> role,
+  Value<int?> agreedAmountMinor,
+  Value<DateTime> createdAt,
+});
+typedef $$ProjectMembersTableUpdateCompanionBuilder = ProjectMembersCompanion
+    Function({
+  Value<int> id,
+  Value<int> projectId,
+  Value<String> name,
+  Value<String?> role,
+  Value<int?> agreedAmountMinor,
+  Value<DateTime> createdAt,
+});
+
+final class $$ProjectMembersTableReferences
+    extends BaseReferences<_$AppDatabase, $ProjectMembersTable, ProjectMember> {
+  $$ProjectMembersTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProjectsTable _projectIdTable(_$AppDatabase db) =>
+      db.projects.createAlias('project_members__project_id__projects__id');
+
+  $$ProjectsTableProcessedTableManager get projectId {
+    final $_column = $_itemColumn<int>('project_id')!;
+
+    final manager = $$ProjectsTableTableManager($_db, $_db.projects)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$ProjectEntriesTable, List<ProjectEntry>>
+      _projectEntriesRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.projectEntries,
+              aliasName: 'project_members__id__project_entries__member_id');
+
+  $$ProjectEntriesTableProcessedTableManager get projectEntriesRefs {
+    final manager = $$ProjectEntriesTableTableManager($_db, $_db.projectEntries)
+        .filter((f) => f.memberId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_projectEntriesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$ProjectMembersTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectMembersTable> {
+  $$ProjectMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get agreedAmountMinor => $composableBuilder(
+      column: $table.agreedAmountMinor,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$ProjectsTableFilterComposer get projectId {
+    final $$ProjectsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.projectId,
+        referencedTable: $db.projects,
         getReferencedColumn: (t) => t.id,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
-            $$FinancialPeriodsTableAnnotationComposer(
+            $$ProjectsTableFilterComposer(
               $db: $db,
-              $table: $db.financialPeriods,
+              $table: $db.projects,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -6106,18 +7396,65 @@ class $$BudgetsTableAnnotationComposer
     return composer;
   }
 
-  $$CategoriesTableAnnotationComposer get categoryId {
-    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+  Expression<bool> projectEntriesRefs(
+      Expression<bool> Function($$ProjectEntriesTableFilterComposer f) f) {
+    final $$ProjectEntriesTableFilterComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.categoryId,
-        referencedTable: $db.categories,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectEntries,
+        getReferencedColumn: (t) => t.memberId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectEntriesTableFilterComposer(
+              $db: $db,
+              $table: $db.projectEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ProjectMembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectMembersTable> {
+  $$ProjectMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get role => $composableBuilder(
+      column: $table.role, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get agreedAmountMinor => $composableBuilder(
+      column: $table.agreedAmountMinor,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$ProjectsTableOrderingComposer get projectId {
+    final $$ProjectsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.projectId,
+        referencedTable: $db.projects,
         getReferencedColumn: (t) => t.id,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
-            $$CategoriesTableAnnotationComposer(
+            $$ProjectsTableOrderingComposer(
               $db: $db,
-              $table: $db.categories,
+              $table: $db.projects,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -6127,63 +7464,634 @@ class $$BudgetsTableAnnotationComposer
   }
 }
 
-class $$BudgetsTableTableManager extends RootTableManager<
+class $$ProjectMembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectMembersTable> {
+  $$ProjectMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<int> get agreedAmountMinor => $composableBuilder(
+      column: $table.agreedAmountMinor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ProjectsTableAnnotationComposer get projectId {
+    final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.projectId,
+        referencedTable: $db.projects,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projects,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<T> projectEntriesRefs<T extends Object>(
+      Expression<T> Function($$ProjectEntriesTableAnnotationComposer a) f) {
+    final $$ProjectEntriesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.projectEntries,
+        getReferencedColumn: (t) => t.memberId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectEntriesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projectEntries,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$ProjectMembersTableTableManager extends RootTableManager<
     _$AppDatabase,
-    $BudgetsTable,
-    Budget,
-    $$BudgetsTableFilterComposer,
-    $$BudgetsTableOrderingComposer,
-    $$BudgetsTableAnnotationComposer,
-    $$BudgetsTableCreateCompanionBuilder,
-    $$BudgetsTableUpdateCompanionBuilder,
-    (Budget, $$BudgetsTableReferences),
-    Budget,
-    PrefetchHooks Function({bool periodId, bool categoryId})> {
-  $$BudgetsTableTableManager(_$AppDatabase db, $BudgetsTable table)
+    $ProjectMembersTable,
+    ProjectMember,
+    $$ProjectMembersTableFilterComposer,
+    $$ProjectMembersTableOrderingComposer,
+    $$ProjectMembersTableAnnotationComposer,
+    $$ProjectMembersTableCreateCompanionBuilder,
+    $$ProjectMembersTableUpdateCompanionBuilder,
+    (ProjectMember, $$ProjectMembersTableReferences),
+    ProjectMember,
+    PrefetchHooks Function({bool projectId, bool projectEntriesRefs})> {
+  $$ProjectMembersTableTableManager(
+      _$AppDatabase db, $ProjectMembersTable table)
       : super(TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$BudgetsTableFilterComposer($db: db, $table: table),
+              $$ProjectMembersTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$BudgetsTableOrderingComposer($db: db, $table: table),
+              $$ProjectMembersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$BudgetsTableAnnotationComposer($db: db, $table: table),
+              $$ProjectMembersTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
-            Value<int> periodId = const Value.absent(),
-            Value<int?> categoryId = const Value.absent(),
-            Value<int> limitMinor = const Value.absent(),
+            Value<int> projectId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String?> role = const Value.absent(),
+            Value<int?> agreedAmountMinor = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
-              BudgetsCompanion(
+              ProjectMembersCompanion(
             id: id,
-            periodId: periodId,
-            categoryId: categoryId,
-            limitMinor: limitMinor,
+            projectId: projectId,
+            name: name,
+            role: role,
+            agreedAmountMinor: agreedAmountMinor,
             createdAt: createdAt,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
-            required int periodId,
-            Value<int?> categoryId = const Value.absent(),
-            required int limitMinor,
+            required int projectId,
+            required String name,
+            Value<String?> role = const Value.absent(),
+            Value<int?> agreedAmountMinor = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
-              BudgetsCompanion.insert(
+              ProjectMembersCompanion.insert(
             id: id,
-            periodId: periodId,
-            categoryId: categoryId,
-            limitMinor: limitMinor,
+            projectId: projectId,
+            name: name,
+            role: role,
+            agreedAmountMinor: agreedAmountMinor,
             createdAt: createdAt,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
-                    e.readTable<$BudgetsTable, Budget>(table),
-                    $$BudgetsTableReferences(db, table, e)
+                    e.readTable<$ProjectMembersTable, ProjectMember>(table),
+                    $$ProjectMembersTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({periodId = false, categoryId = false}) {
+          prefetchHooksCallback: (
+              {projectId = false, projectEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (projectEntriesRefs) db.projectEntries
+              ],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (projectId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.projectId,
+                    referencedTable:
+                        $$ProjectMembersTableReferences._projectIdTable(db),
+                    referencedColumn:
+                        $$ProjectMembersTableReferences._projectIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (projectEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                            ProjectMember,
+                            $ProjectMembersTable,
+                            ProjectEntry,
+                            $ProjectEntriesTable>(
+                        currentTable: table,
+                        referencedTable: $$ProjectMembersTableReferences
+                            ._projectEntriesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ProjectMembersTableReferences(db, table, p0)
+                                .projectEntriesRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'member_id',
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$ProjectMembersTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ProjectMembersTable,
+    ProjectMember,
+    $$ProjectMembersTableFilterComposer,
+    $$ProjectMembersTableOrderingComposer,
+    $$ProjectMembersTableAnnotationComposer,
+    $$ProjectMembersTableCreateCompanionBuilder,
+    $$ProjectMembersTableUpdateCompanionBuilder,
+    (ProjectMember, $$ProjectMembersTableReferences),
+    ProjectMember,
+    PrefetchHooks Function({bool projectId, bool projectEntriesRefs})>;
+typedef $$ProjectEntriesTableCreateCompanionBuilder = ProjectEntriesCompanion
+    Function({
+  Value<int> id,
+  required int projectId,
+  required String type,
+  required int amountMinor,
+  required String title,
+  Value<int?> memberId,
+  Value<int?> linkedTransactionId,
+  required DateTime date,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+});
+typedef $$ProjectEntriesTableUpdateCompanionBuilder = ProjectEntriesCompanion
+    Function({
+  Value<int> id,
+  Value<int> projectId,
+  Value<String> type,
+  Value<int> amountMinor,
+  Value<String> title,
+  Value<int?> memberId,
+  Value<int?> linkedTransactionId,
+  Value<DateTime> date,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+});
+
+final class $$ProjectEntriesTableReferences
+    extends BaseReferences<_$AppDatabase, $ProjectEntriesTable, ProjectEntry> {
+  $$ProjectEntriesTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProjectsTable _projectIdTable(_$AppDatabase db) =>
+      db.projects.createAlias('project_entries__project_id__projects__id');
+
+  $$ProjectsTableProcessedTableManager get projectId {
+    final $_column = $_itemColumn<int>('project_id')!;
+
+    final manager = $$ProjectsTableTableManager($_db, $_db.projects)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_projectIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ProjectMembersTable _memberIdTable(_$AppDatabase db) =>
+      db.projectMembers
+          .createAlias('project_entries__member_id__project_members__id');
+
+  $$ProjectMembersTableProcessedTableManager? get memberId {
+    final $_column = $_itemColumn<int>('member_id');
+    if ($_column == null) return null;
+    final manager = $$ProjectMembersTableTableManager($_db, $_db.projectMembers)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_memberIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $TransactionsTable _linkedTransactionIdTable(_$AppDatabase db) => db
+      .transactions
+      .createAlias('project_entries__linked_transaction_id__transactions__id');
+
+  $$TransactionsTableProcessedTableManager? get linkedTransactionId {
+    final $_column = $_itemColumn<int>('linked_transaction_id');
+    if ($_column == null) return null;
+    final manager = $$TransactionsTableTableManager($_db, $_db.transactions)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_linkedTransactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$ProjectEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProjectEntriesTable> {
+  $$ProjectEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+      column: $table.amountMinor, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$ProjectsTableFilterComposer get projectId {
+    final $$ProjectsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.projectId,
+        referencedTable: $db.projects,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectsTableFilterComposer(
+              $db: $db,
+              $table: $db.projects,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ProjectMembersTableFilterComposer get memberId {
+    final $$ProjectMembersTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.memberId,
+        referencedTable: $db.projectMembers,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectMembersTableFilterComposer(
+              $db: $db,
+              $table: $db.projectMembers,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$TransactionsTableFilterComposer get linkedTransactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.linkedTransactionId,
+        referencedTable: $db.transactions,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TransactionsTableFilterComposer(
+              $db: $db,
+              $table: $db.transactions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProjectEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProjectEntriesTable> {
+  $$ProjectEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get type => $composableBuilder(
+      column: $table.type, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+      column: $table.amountMinor, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$ProjectsTableOrderingComposer get projectId {
+    final $$ProjectsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.projectId,
+        referencedTable: $db.projects,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectsTableOrderingComposer(
+              $db: $db,
+              $table: $db.projects,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ProjectMembersTableOrderingComposer get memberId {
+    final $$ProjectMembersTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.memberId,
+        referencedTable: $db.projectMembers,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectMembersTableOrderingComposer(
+              $db: $db,
+              $table: $db.projectMembers,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$TransactionsTableOrderingComposer get linkedTransactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.linkedTransactionId,
+        referencedTable: $db.transactions,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TransactionsTableOrderingComposer(
+              $db: $db,
+              $table: $db.transactions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProjectEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProjectEntriesTable> {
+  $$ProjectEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+      column: $table.amountMinor, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ProjectsTableAnnotationComposer get projectId {
+    final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.projectId,
+        referencedTable: $db.projects,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projects,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$ProjectMembersTableAnnotationComposer get memberId {
+    final $$ProjectMembersTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.memberId,
+        referencedTable: $db.projectMembers,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ProjectMembersTableAnnotationComposer(
+              $db: $db,
+              $table: $db.projectMembers,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  $$TransactionsTableAnnotationComposer get linkedTransactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.linkedTransactionId,
+        referencedTable: $db.transactions,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TransactionsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.transactions,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$ProjectEntriesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProjectEntriesTable,
+    ProjectEntry,
+    $$ProjectEntriesTableFilterComposer,
+    $$ProjectEntriesTableOrderingComposer,
+    $$ProjectEntriesTableAnnotationComposer,
+    $$ProjectEntriesTableCreateCompanionBuilder,
+    $$ProjectEntriesTableUpdateCompanionBuilder,
+    (ProjectEntry, $$ProjectEntriesTableReferences),
+    ProjectEntry,
+    PrefetchHooks Function(
+        {bool projectId, bool memberId, bool linkedTransactionId})> {
+  $$ProjectEntriesTableTableManager(
+      _$AppDatabase db, $ProjectEntriesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProjectEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProjectEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProjectEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> projectId = const Value.absent(),
+            Value<String> type = const Value.absent(),
+            Value<int> amountMinor = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<int?> memberId = const Value.absent(),
+            Value<int?> linkedTransactionId = const Value.absent(),
+            Value<DateTime> date = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+          }) =>
+              ProjectEntriesCompanion(
+            id: id,
+            projectId: projectId,
+            type: type,
+            amountMinor: amountMinor,
+            title: title,
+            memberId: memberId,
+            linkedTransactionId: linkedTransactionId,
+            date: date,
+            notes: notes,
+            createdAt: createdAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int projectId,
+            required String type,
+            required int amountMinor,
+            required String title,
+            Value<int?> memberId = const Value.absent(),
+            Value<int?> linkedTransactionId = const Value.absent(),
+            required DateTime date,
+            Value<String?> notes = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+          }) =>
+              ProjectEntriesCompanion.insert(
+            id: id,
+            projectId: projectId,
+            type: type,
+            amountMinor: amountMinor,
+            title: title,
+            memberId: memberId,
+            linkedTransactionId: linkedTransactionId,
+            date: date,
+            notes: notes,
+            createdAt: createdAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$ProjectEntriesTable, ProjectEntry>(table),
+                    $$ProjectEntriesTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {projectId = false,
+              memberId = false,
+              linkedTransactionId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -6200,24 +8108,35 @@ class $$BudgetsTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic>>(state) {
-                if (periodId) {
+                if (projectId) {
                   state = state.withJoin(
                     currentTable: table,
-                    currentColumn: table.periodId,
+                    currentColumn: table.projectId,
                     referencedTable:
-                        $$BudgetsTableReferences._periodIdTable(db),
+                        $$ProjectEntriesTableReferences._projectIdTable(db),
                     referencedColumn:
-                        $$BudgetsTableReferences._periodIdTable(db).id,
+                        $$ProjectEntriesTableReferences._projectIdTable(db).id,
                   ) as T;
                 }
-                if (categoryId) {
+                if (memberId) {
                   state = state.withJoin(
                     currentTable: table,
-                    currentColumn: table.categoryId,
+                    currentColumn: table.memberId,
                     referencedTable:
-                        $$BudgetsTableReferences._categoryIdTable(db),
+                        $$ProjectEntriesTableReferences._memberIdTable(db),
                     referencedColumn:
-                        $$BudgetsTableReferences._categoryIdTable(db).id,
+                        $$ProjectEntriesTableReferences._memberIdTable(db).id,
+                  ) as T;
+                }
+                if (linkedTransactionId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.linkedTransactionId,
+                    referencedTable: $$ProjectEntriesTableReferences
+                        ._linkedTransactionIdTable(db),
+                    referencedColumn: $$ProjectEntriesTableReferences
+                        ._linkedTransactionIdTable(db)
+                        .id,
                   ) as T;
                 }
 
@@ -6231,18 +8150,19 @@ class $$BudgetsTableTableManager extends RootTableManager<
         ));
 }
 
-typedef $$BudgetsTableProcessedTableManager = ProcessedTableManager<
+typedef $$ProjectEntriesTableProcessedTableManager = ProcessedTableManager<
     _$AppDatabase,
-    $BudgetsTable,
-    Budget,
-    $$BudgetsTableFilterComposer,
-    $$BudgetsTableOrderingComposer,
-    $$BudgetsTableAnnotationComposer,
-    $$BudgetsTableCreateCompanionBuilder,
-    $$BudgetsTableUpdateCompanionBuilder,
-    (Budget, $$BudgetsTableReferences),
-    Budget,
-    PrefetchHooks Function({bool periodId, bool categoryId})>;
+    $ProjectEntriesTable,
+    ProjectEntry,
+    $$ProjectEntriesTableFilterComposer,
+    $$ProjectEntriesTableOrderingComposer,
+    $$ProjectEntriesTableAnnotationComposer,
+    $$ProjectEntriesTableCreateCompanionBuilder,
+    $$ProjectEntriesTableUpdateCompanionBuilder,
+    (ProjectEntry, $$ProjectEntriesTableReferences),
+    ProjectEntry,
+    PrefetchHooks Function(
+        {bool projectId, bool memberId, bool linkedTransactionId})>;
 typedef $$SavingsGoalsTableCreateCompanionBuilder = SavingsGoalsCompanion
     Function({
   Value<int> id,
@@ -7842,8 +9762,12 @@ class $AppDatabaseManager {
       $$PaymentMethodsTableTableManager(_db, _db.paymentMethods);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db, _db.transactions);
-  $$BudgetsTableTableManager get budgets =>
-      $$BudgetsTableTableManager(_db, _db.budgets);
+  $$ProjectsTableTableManager get projects =>
+      $$ProjectsTableTableManager(_db, _db.projects);
+  $$ProjectMembersTableTableManager get projectMembers =>
+      $$ProjectMembersTableTableManager(_db, _db.projectMembers);
+  $$ProjectEntriesTableTableManager get projectEntries =>
+      $$ProjectEntriesTableTableManager(_db, _db.projectEntries);
   $$SavingsGoalsTableTableManager get savingsGoals =>
       $$SavingsGoalsTableTableManager(_db, _db.savingsGoals);
   $$GoalMovementsTableTableManager get goalMovements =>

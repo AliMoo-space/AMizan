@@ -11,11 +11,11 @@ import 'package:personal_expense_tracker/data/repositories/payment_method_reposi
 import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/payment_method.dart';
 import 'package:personal_expense_tracker/domain/services/biometric_lock_service.dart';
-import 'package:personal_expense_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:personal_expense_tracker/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:personal_expense_tracker/features/data_management/presentation/cubit/data_management_cubit.dart';
 import 'package:personal_expense_tracker/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
+import 'package:personal_expense_tracker/features/projects/presentation/manager/projects_cubit.dart';
 import 'package:personal_expense_tracker/features/recurring/presentation/cubit/recurring_cubit.dart';
 import 'package:personal_expense_tracker/features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import 'package:personal_expense_tracker/features/settings/presentation/cubit/settings_cubit.dart';
@@ -76,8 +76,8 @@ Future<AppDatabase> pumpTestApp(
         BlocProvider<PaymentMethodsCubit>(
           create: (_) => getIt<PaymentMethodsCubit>()..load(),
         ),
-        BlocProvider<BudgetsCubit>(
-          create: (_) => getIt<BudgetsCubit>()..load(),
+        BlocProvider<ProjectsCubit>(
+          create: (_) => getIt<ProjectsCubit>()..load(),
         ),
         BlocProvider<StatisticsCubit>(
           create: (_) => getIt<StatisticsCubit>()..load(),

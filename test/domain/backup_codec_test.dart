@@ -93,13 +93,42 @@ Map<String, dynamic> sampleBackupJson() => <String, dynamic>{
       'createdAt': '2026-01-05T00:00:00.000',
     },
   ],
-  'budgets': <Map<String, dynamic>>[
+  'projects': <Map<String, dynamic>>[
     <String, dynamic>{
       'id': 1,
-      'periodId': 1,
-      'categoryId': 1,
-      'limitMinor': 500000,
+      'name': 'Client App',
+      'clientName': 'Acme',
+      'targetAmountMinor': 2500000,
+      'startDate': '2026-01-05T00:00:00.000',
+      'endDate': null,
+      'status': 'active',
+      'notes': null,
       'createdAt': '2026-01-05T00:00:00.000',
+      'closedAt': null,
+    },
+  ],
+  'projectMembers': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 1,
+      'projectId': 1,
+      'name': 'Ahmed',
+      'role': 'Designer',
+      'agreedAmountMinor': 500000,
+      'createdAt': '2026-01-05T00:00:00.000',
+    },
+  ],
+  'projectEntries': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 1,
+      'projectId': 1,
+      'type': 'income',
+      'amountMinor': 1000000,
+      'title': 'Deposit',
+      'memberId': null,
+      'linkedTransactionId': null,
+      'date': '2026-01-06T00:00:00.000',
+      'notes': null,
+      'createdAt': '2026-01-06T00:00:00.000',
     },
   ],
   'savingsGoals': <Map<String, dynamic>>[
@@ -166,7 +195,9 @@ void main() {
     expect(decoded.periods.length, 2);
     expect(decoded.transactions.length, 2);
     expect(decoded.categories.length, 2);
-    expect(decoded.budgets.length, 1);
+    expect(decoded.projects.length, 1);
+    expect(decoded.projectMembers.length, 1);
+    expect(decoded.projectEntries.length, 1);
     expect(decoded.savingsGoals.length, 1);
     expect(decoded.goalMovements.length, 1);
     expect(decoded.recurringTransactions.length, 1);

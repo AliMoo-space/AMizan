@@ -84,14 +84,22 @@ class PeriodRepositoryImpl implements PeriodRepository {
   }
 
   @override
+  Future<int> getProjectSavingsTransfersMinor() async {
+    final rows = await (_db.select(_db.projectEntries)
+          ..where((e) => e.type.equals('transfer_to_savings')))
+        .get();
+    return rows.fold<int>(0, (int sum, ProjectEntry e) => sum + e.amountMinor);
+  }
+
+  @override
   Future<int> getAccumulatedSavingsMinor() async {
-    final row = await _db
-        .customSelect(
-          "SELECT COALESCE(SUM(amount_minor), 0) AS total "
-          "FROM transactions WHERE type = 'savings'",
-        )
-        .getSingle();
-    return row.read<int>('total');
+    final summaries = await getAllSummaries();
+    final periodSavings = summaries.fold<int>(
+      0,
+      (int sum, PeriodSummary summary) => sum + summary.effectiveSavingsMinor,
+    );
+    final projectSavings = await getProjectSavingsTransfersMinor();
+    return periodSavings + projectSavings;
   }
 
   @override

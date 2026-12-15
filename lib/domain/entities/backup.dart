@@ -18,7 +18,9 @@ class BackupDocument extends Equatable {
     required this.periods,
     required this.transactions,
     required this.categories,
-    required this.budgets,
+    this.projects = const <Map<String, dynamic>>[],
+    this.projectMembers = const <Map<String, dynamic>>[],
+    this.projectEntries = const <Map<String, dynamic>>[],
     required this.savingsGoals,
     required this.goalMovements,
     required this.recurringTransactions,
@@ -37,7 +39,9 @@ class BackupDocument extends Equatable {
   final List<Map<String, dynamic>> periods;
   final List<Map<String, dynamic>> transactions;
   final List<Map<String, dynamic>> categories;
-  final List<Map<String, dynamic>> budgets;
+  final List<Map<String, dynamic>> projects;
+  final List<Map<String, dynamic>> projectMembers;
+  final List<Map<String, dynamic>> projectEntries;
   final List<Map<String, dynamic>> savingsGoals;
   final List<Map<String, dynamic>> goalMovements;
   final List<Map<String, dynamic>> recurringTransactions;
@@ -55,7 +59,9 @@ class BackupDocument extends Equatable {
     'periods': periods,
     'transactions': transactions,
     'categories': categories,
-    'budgets': budgets,
+    'projects': projects,
+    'projectMembers': projectMembers,
+    'projectEntries': projectEntries,
     'savingsGoals': savingsGoals,
     'goalMovements': goalMovements,
     'recurringTransactions': recurringTransactions,
@@ -73,7 +79,9 @@ class BackupDocument extends Equatable {
     periods,
     transactions,
     categories,
-    budgets,
+    projects,
+    projectMembers,
+    projectEntries,
     savingsGoals,
     goalMovements,
     recurringTransactions,

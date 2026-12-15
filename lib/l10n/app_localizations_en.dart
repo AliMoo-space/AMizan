@@ -9,6 +9,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get aboutDeveloperCredit => 'Developed by Ali Mohamed';
+
+  @override
+  String get aboutDeveloperRole => 'Flutter Developer';
+
+  @override
   String get accumulatedSavings => 'Accumulated savings';
 
   @override
@@ -27,69 +33,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockTitle => 'App locked';
 
   @override
-  String get appTitle => 'Expense Tracker';
+  String get appTitle => 'AMizan';
 
   @override
   String get availableBalance => 'Available balance';
-
-  @override
-  String get budgetsAddTitle => 'New budget';
-
-  @override
-  String get budgetsDeleteBody => 'This budget will be deleted.';
-
-  @override
-  String get budgetsDeleteTitle => 'Delete budget?';
-
-  @override
-  String get budgetsDeleted => 'Budget deleted';
-
-  @override
-  String get budgetsEditTitle => 'Edit budget';
-
-  @override
-  String get budgetsEmptyBody =>
-      'Budgets are tied to your financial periods. Start a financial period to create your first budget.';
-
-  @override
-  String get budgetsEmptyTitle => 'No budgets yet';
-
-  @override
-  String get budgetsHistoryTitle => 'Previous budgets';
-
-  @override
-  String get budgetsLimit => 'Limit';
-
-  @override
-  String get budgetsNearLimit => 'Near the limit';
-
-  @override
-  String get budgetsNoBudgets => 'No budgets for this period yet';
-
-  @override
-  String get budgetsNoBudgetsBody =>
-      'Add an overall budget or a budget for a category to track your spending.';
-
-  @override
-  String get budgetsOnTrack => 'On track';
-
-  @override
-  String get budgetsOverLimit => 'Over budget';
-
-  @override
-  String get budgetsOverall => 'Overall budget';
-
-  @override
-  String get budgetsRemaining => 'Remaining';
-
-  @override
-  String get budgetsSaved => 'Budget saved';
-
-  @override
-  String get budgetsSpent => 'Spent';
-
-  @override
-  String get budgetsTitle => 'Budgets';
 
   @override
   String get categoriesAddExpense => 'New expense category';
@@ -115,7 +62,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String categoriesDeleteNeedsReplacementRecurring(Object count) {
+    return 'This category is used by $count recurring rules, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.';
+  }
+
+  @override
   String get categoriesDeleteTitle => 'Delete category?';
+
+  @override
+  String categoriesDeleteWithMixedUsage(Object recurring, Object transactions) {
+    return 'This category is used by $transactions transactions and $recurring recurring rules. Choose a category to move them to.';
+  }
+
+  @override
+  String categoriesDeleteWithRecurring(Object count) {
+    return 'This category is used by $count recurring rules. Choose a category to move them to.';
+  }
 
   @override
   String categoriesDeleteWithTransactions(Object count) {
@@ -151,10 +113,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesName => 'Name';
 
   @override
+  String get categoriesPresetBadge => 'Quick preset';
+
+  @override
+  String get categoriesPresetsRestored => 'Hidden preset categories restored';
+
+  @override
+  String categoriesRestorePresets(Object count) {
+    return 'Restore hidden presets ($count)';
+  }
+
+  @override
   String get categoriesSaved => 'Category saved';
 
   @override
   String get categoriesSavings => 'Savings categories';
+
+  @override
+  String get categoriesSectionEmpty => 'No categories in this section yet.';
 
   @override
   String get categoriesTitle => 'Categories';
@@ -162,6 +138,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String categoriesUsedBy(Object count) {
     return '$count transactions';
+  }
+
+  @override
+  String categoriesUsedByRecurring(Object count) {
+    return '$count recurring';
   }
 
   @override
@@ -198,6 +179,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonShare => 'Share';
 
   @override
+  String get commonUndo => 'Undo';
+
+  @override
   String get currencyNameEGP => 'Egyptian Pound (EGP)';
 
   @override
@@ -211,14 +195,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataManagementAboutBody =>
-      'Personal Expense Tracker — an offline-first app for managing your money. Your data stays on your device only and is never sent to any server.';
+      'AMizan — an offline-first personal finance app for managing your money. Your data stays on your device only and is never sent to any server.';
 
   @override
   String get dataManagementAboutTitle => 'About the app';
 
   @override
   String get dataManagementBackupBody =>
-      'A backup is a JSON file with all your data: periods, transactions, categories, budgets, savings goals, recurring transactions, payment methods and settings. Keep it somewhere safe — anyone with the file can read your financial data.';
+      'A backup is a JSON file with all your data: periods, transactions, categories, projects, savings goals, recurring transactions, payment methods and settings. Keep it somewhere safe — anyone with the file can read your financial data.';
 
   @override
   String get dataManagementBackupSaved => 'Backup saved';
@@ -231,7 +215,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataManagementClearAllBody =>
-      'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.';
+      'This deletes everything: financial periods, transactions, categories, projects, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.';
 
   @override
   String get dataManagementClearAllConfirm => 'Delete everything';
@@ -326,12 +310,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This backup version is not compatible with this app.';
 
   @override
-  String get errorBudgetLimitInvalid => 'The budget limit is not valid';
-
-  @override
-  String get errorBudgetNotFound => 'Budget not found';
-
-  @override
   String get errorCategoryAlreadyExists =>
       'A category with this name already exists';
 
@@ -414,6 +392,63 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPeriodOverlapsExisting =>
       'The new period overlaps an existing period';
+
+  @override
+  String get errorProjectClosedImmutable =>
+      'Closed projects cannot be modified';
+
+  @override
+  String get errorProjectEndBeforeStart =>
+      'Closing date cannot be before start date';
+
+  @override
+  String get errorProjectEntryAmountInvalid =>
+      'Amount must be greater than zero';
+
+  @override
+  String get errorProjectEntryNotFound => 'Entry not found';
+
+  @override
+  String get errorProjectEntryTitleRequired => 'Title is required';
+
+  @override
+  String get errorProjectEntryTypeInvalid => 'Invalid entry type';
+
+  @override
+  String get errorProjectInsufficientBalance =>
+      'Amount exceeds the available balance in this project box';
+
+  @override
+  String get errorProjectMemberAgreedInvalid =>
+      'Agreed amount must be greater than zero';
+
+  @override
+  String get errorProjectMemberNameRequired => 'Member name is required';
+
+  @override
+  String get errorProjectMemberNameTooLong =>
+      'Member name is too long (120 characters maximum)';
+
+  @override
+  String get errorProjectMemberNotFound => 'Team member not found';
+
+  @override
+  String get errorProjectNameRequired => 'Project name is required';
+
+  @override
+  String get errorProjectNameTooLong =>
+      'Project name is too long (120 characters maximum)';
+
+  @override
+  String get errorProjectNotFound => 'Project not found';
+
+  @override
+  String get errorProjectTargetInvalid =>
+      'Agreed project value must be greater than zero';
+
+  @override
+  String get errorProjectTransferAmountInvalid =>
+      'Transfer amount must be valid';
 
   @override
   String get errorRecurringAmountInvalid => 'The amount is not valid';
@@ -537,6 +572,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeShowBalance => 'Show balance';
 
   @override
+  String get homeSpentToday => 'Spent today';
+
+  @override
   String get homeStartPeriodButton => 'Start your first financial period';
 
   @override
@@ -572,10 +610,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get navBudgets => 'Budgets';
+  String get navHome => 'Home';
 
   @override
-  String get navHome => 'Home';
+  String get navProjects => 'Projects';
 
   @override
   String get navSettings => 'Settings';
@@ -658,7 +696,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodDeleteBody =>
-      'This period and its budgets will be deleted permanently. This cannot be undone.';
+      'This period will be deleted permanently. This cannot be undone.';
 
   @override
   String get periodDeleteTitle => 'Delete period?';
@@ -754,10 +792,422 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodsTitle => 'Financial periods';
 
   @override
+  String get projectAddExpense => 'Add expense';
+
+  @override
+  String get projectAddPayment => 'Add payment';
+
+  @override
+  String get projectAvailableBox => 'Available in project box';
+
+  @override
+  String get projectClientHint => 'Client or partner name';
+
+  @override
+  String get projectClientLabel => 'Client / party (optional)';
+
+  @override
+  String projectClientOverCollected(Object extra) {
+    return 'Collected $extra above target';
+  }
+
+  @override
+  String get projectClientPaidFull => 'Fully collected';
+
+  @override
+  String get projectClientProgress => 'Client collection';
+
+  @override
+  String projectClientRemaining(Object amount) {
+    return 'Remaining from client: $amount';
+  }
+
+  @override
+  String get projectCloseAction => 'Close project';
+
+  @override
+  String get projectCloseConfirm => 'Confirm closing';
+
+  @override
+  String get projectCloseModeArchiveOnly =>
+      'Close without transferring (archive only)';
+
+  @override
+  String get projectCloseModeMonthly => 'Move all to monthly cycle';
+
+  @override
+  String get projectCloseModeSavings => 'Move all to accumulated savings';
+
+  @override
+  String get projectCloseModeSplit => 'Split between monthly & savings';
+
+  @override
+  String get projectCloseSettlementNone =>
+      'No remaining balance to settle. The project will be moved to the closed archive.';
+
+  @override
+  String get projectCloseSettlementTitle => 'Remaining box balance settlement';
+
+  @override
+  String get projectCloseSplitMismatch =>
+      'Monthly + savings cannot exceed the remaining project balance.';
+
+  @override
+  String get projectCloseSplitMonthly => 'Amount for monthly cycle';
+
+  @override
+  String get projectCloseSplitSavings => 'Amount for accumulated savings';
+
+  @override
+  String get projectCloseTitle => 'Close project';
+
+  @override
+  String get projectCloseUnpaidTeamWarning =>
+      'Heads up: some team members still have unpaid agreed amounts:';
+
+  @override
+  String get projectClosedDone => 'Project closed and archived';
+
+  @override
+  String projectClosedOn(Object date) {
+    return 'Closed $date';
+  }
+
+  @override
+  String get projectClosedReadOnlyNote =>
+      'This project is closed and kept as a read-only archive.';
+
+  @override
+  String projectCollectedOf(Object collected, Object target) {
+    return 'Collected $collected of $target';
+  }
+
+  @override
+  String projectDaysRunning(Object count) {
+    return 'Running for $count days';
+  }
+
+  @override
+  String get projectDeleteBody =>
+      'This project, its team members, and its entries will be deleted permanently. Transfers already sent to your monthly period will remain in your monthly history.';
+
+  @override
+  String get projectDeleteTitle => 'Delete project?';
+
+  @override
+  String get projectDeleted => 'Project deleted';
+
+  @override
+  String get projectEndDate => 'Closing date';
+
+  @override
+  String get projectEntryAmount => 'Amount';
+
+  @override
+  String get projectEntryDeleteBody =>
+      'This entry will be permanently deleted.';
+
+  @override
+  String get projectEntryDeleteLinkedBody =>
+      'This entry and its linked income transaction in your monthly period will both be permanently deleted.';
+
+  @override
+  String get projectEntryDeleteTitle => 'Delete entry?';
+
+  @override
+  String get projectEntryDeleted => 'Entry deleted';
+
+  @override
+  String get projectEntryExpense => 'Expense';
+
+  @override
+  String get projectEntryMember => 'Team member';
+
+  @override
+  String get projectEntryMemberPayout => 'Team payout';
+
+  @override
+  String get projectEntryPayment => 'Payment';
+
+  @override
+  String get projectEntrySaved => 'Entry saved';
+
+  @override
+  String get projectEntryTitle => 'Title / description';
+
+  @override
+  String get projectEntryTitleHintExpense =>
+      'e.g. Server, Domain, Materials, Tool...';
+
+  @override
+  String get projectEntryTitleHintPayment =>
+      'e.g. Deposit, Milestone 1, Final delivery...';
+
+  @override
+  String get projectEntryTitleHintPayout => 'e.g. First payout, Final share...';
+
+  @override
+  String get projectEntryTransferMonthly => 'To monthly cycle';
+
+  @override
+  String get projectEntryTransferSavings => 'To savings';
+
+  @override
+  String projectEntryUseRemaining(Object amount) {
+    return 'Use remaining ($amount)';
+  }
+
+  @override
+  String get projectExpenses => 'Project expenses';
+
+  @override
+  String get projectFilterAll => 'All';
+
+  @override
+  String get projectFilterExpense => 'Expenses';
+
+  @override
+  String get projectFilterIncome => 'Payments';
+
+  @override
+  String get projectFilterTeam => 'Team';
+
+  @override
+  String get projectFilterTransfers => 'Transfers';
+
+  @override
+  String get projectIncome => 'Payments received';
+
+  @override
+  String get projectLedgerEmpty => 'No movements in this project yet.';
+
+  @override
+  String get projectLedgerSection => 'Project history';
+
+  @override
+  String get projectMemberAgreed => 'Agreed amount (optional)';
+
+  @override
+  String get projectMemberAgreedHelper =>
+      'Optional — enter the agreed fixed payout to see what is paid and what remains.';
+
+  @override
+  String get projectMemberDeleteBody =>
+      'This member will be removed from the team list. Past payout entries will stay in the project history.';
+
+  @override
+  String get projectMemberDeleteTitle => 'Remove team member?';
+
+  @override
+  String get projectMemberDeleted => 'Team member removed';
+
+  @override
+  String get projectMemberFullyPaid => 'Paid in full';
+
+  @override
+  String get projectMemberName => 'Member name';
+
+  @override
+  String get projectMemberNameHint => 'e.g. Ahmed, Mohamed...';
+
+  @override
+  String projectMemberOverpaid(Object amount) {
+    return 'Overpaid by $amount';
+  }
+
+  @override
+  String get projectMemberPaid => 'Paid';
+
+  @override
+  String get projectMemberPayoutAction => 'Pay';
+
+  @override
+  String get projectMemberRemaining => 'Remaining';
+
+  @override
+  String get projectMemberRole => 'Role (optional)';
+
+  @override
+  String get projectMemberRoleHint => 'e.g. Designer, Developer, Assistant...';
+
+  @override
+  String get projectMemberSaved => 'Team member saved';
+
+  @override
+  String get projectNameHint =>
+      'e.g. Mobile app, Website redesign, Store setup...';
+
+  @override
+  String get projectNameLabel => 'Project name';
+
+  @override
+  String get projectNetProfit => 'Net profit';
+
+  @override
+  String get projectNotesLabel => 'Notes (optional)';
+
+  @override
+  String get projectSaved => 'Project saved';
+
+  @override
+  String get projectStartDate => 'Start date';
+
+  @override
+  String projectStartedOn(Object date) {
+    return 'Started $date';
+  }
+
+  @override
+  String get projectStatusActive => 'Active';
+
+  @override
+  String get projectStatusClosed => 'Closed';
+
+  @override
+  String get projectTargetHelper =>
+      'Optional — enter the total agreed price to track collected payments and remaining balance owed by the client.';
+
+  @override
+  String get projectTargetHint => 'Leave empty if not fixed';
+
+  @override
+  String get projectTargetLabel => 'Agreed project value (optional)';
+
+  @override
+  String get projectTeamAdd => 'Add member';
+
+  @override
+  String get projectTeamEdit => 'Edit member';
+
+  @override
+  String get projectTeamEmpty =>
+      'Working with partners? Add team members to track their agreed shares and payouts.';
+
+  @override
+  String get projectTeamPaid => 'Paid to team';
+
+  @override
+  String get projectTeamSection => 'Team & partners';
+
+  @override
+  String get projectTransferAll => 'Transfer all';
+
+  @override
+  String projectTransferAvailable(Object amount) {
+    return 'Available in box: $amount';
+  }
+
+  @override
+  String get projectTransferCategoryName => 'Projects';
+
+  @override
+  String projectTransferDefaultTitle(Object name) {
+    return 'Transfer from $name';
+  }
+
+  @override
+  String get projectTransferDestination => 'Destination';
+
+  @override
+  String get projectTransferDone => 'Transfer completed';
+
+  @override
+  String get projectTransferFunds => 'Transfer to self';
+
+  @override
+  String get projectTransferNoFunds =>
+      'No positive balance available in this project to transfer.';
+
+  @override
+  String get projectTransferTitle => 'Transfer from project';
+
+  @override
+  String get projectTransferToMonthly => 'Current monthly cycle';
+
+  @override
+  String get projectTransferToMonthlyHint =>
+      'Added as income to your active monthly balance.';
+
+  @override
+  String get projectTransferToSavings => 'Accumulated savings';
+
+  @override
+  String get projectTransferToSavingsHint =>
+      'Added directly to accumulated savings without affecting monthly spending.';
+
+  @override
+  String get projectTransferredOut => 'Transferred to you';
+
+  @override
+  String get projectsActiveBalanceTotal => 'Total balance in active projects';
+
+  @override
+  String projectsActiveCount(Object count) {
+    return '$count active';
+  }
+
+  @override
+  String get projectsActiveTab => 'Active';
+
+  @override
+  String get projectsAddTitle => 'New project';
+
+  @override
+  String get projectsClientRemainingTotal => 'Owed by clients';
+
+  @override
+  String get projectsClosedTab => 'Closed';
+
+  @override
+  String get projectsEditTitle => 'Edit project';
+
+  @override
+  String get projectsEmptyBody =>
+      'Create an open-ended project to track client payments, work expenses, team payouts, and transfers to your personal balance.';
+
+  @override
+  String get projectsEmptyTitle => 'No projects yet';
+
+  @override
+  String get projectsIsolatedNote =>
+      'Isolated from your Home balance until transferred';
+
+  @override
+  String get projectsNoActiveBody =>
+      'Start a new project to track its payments, expenses, and team shares separately from your monthly cycle.';
+
+  @override
+  String get projectsNoActiveTitle => 'No active projects';
+
+  @override
+  String get projectsNoClosedBody =>
+      'Finished projects will appear here as read-only archive records.';
+
+  @override
+  String get projectsNoClosedTitle => 'No closed projects yet';
+
+  @override
+  String get projectsSwitchProject => 'Switch project';
+
+  @override
+  String get projectsSwitcherTitle => 'Choose a project';
+
+  @override
+  String get projectsTeamRemainingTotal => 'Owed to team';
+
+  @override
+  String get projectsTitle => 'Projects';
+
+  @override
   String get quickEntryDescriptionHint => 'Short description (optional)';
 
   @override
   String get recurringActive => 'Active';
+
+  @override
+  String recurringActiveCount(Object count) {
+    return '$count active';
+  }
 
   @override
   String get recurringAddTitle => 'New recurring transaction';
@@ -777,6 +1227,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringDeleted => 'Recurring transaction deleted';
+
+  @override
+  String get recurringDueToday => 'Today';
+
+  @override
+  String get recurringDueTomorrow => 'Tomorrow';
 
   @override
   String get recurringEditTitle => 'Edit recurring transaction';
@@ -815,6 +1271,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recurringMonthlyEstimate => 'Estimated monthly';
+
+  @override
   String get recurringNeverGenerated => 'Not created yet';
 
   @override
@@ -824,13 +1283,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurringNoDue => 'No upcoming date';
 
   @override
+  String get recurringPausedBadge => 'Paused';
+
+  @override
   String get recurringPaymentMethod => 'Payment method';
+
+  @override
+  String get recurringQuickTemplatesTitle => 'Quick start';
+
+  @override
+  String get recurringSaveButton => 'Save recurring';
 
   @override
   String get recurringSaved => 'Recurring transaction saved';
 
   @override
+  String get recurringScheduleDetails => 'Schedule & payment';
+
+  @override
   String get recurringStartDate => 'Start date';
+
+  @override
+  String get recurringStartNextMonth => '1st of next month';
+
+  @override
+  String get recurringStartToday => 'Today';
+
+  @override
+  String get recurringStartsToday => 'Starts today';
+
+  @override
+  String get recurringTemplateGym => 'Gym';
+
+  @override
+  String get recurringTemplateInternet => 'Internet';
+
+  @override
+  String get recurringTemplateRent => 'Rent';
+
+  @override
+  String get recurringTemplateSalary => 'Salary';
+
+  @override
+  String get recurringTemplateSubscription => 'Subscription';
 
   @override
   String get recurringTitle => 'Recurring transactions';
@@ -1050,6 +1545,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCategories => 'Categories';
 
   @override
+  String settingsCategoriesSummary(Object expenseCount, Object incomeCount) {
+    return '$expenseCount expense · $incomeCount income';
+  }
+
+  @override
   String get settingsCurrency => 'Currency';
 
   @override
@@ -1082,6 +1582,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsManagement => 'Management';
 
   @override
   String get settingsMonthlyBudgetSection => 'Monthly salary & budget';
@@ -1257,7 +1760,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionCategory => 'Category';
 
   @override
+  String get transactionCategoryLongPressHint =>
+      'Long-press a category to delete';
+
+  @override
   String get transactionDate => 'Date';
+
+  @override
+  String transactionDeleteCategoryConfirm(Object name) {
+    return 'Delete category \"$name\"?';
+  }
 
   @override
   String get transactionDescription => 'Description (optional)';
@@ -1277,6 +1789,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionNotes => 'Notes (optional)';
+
+  @override
+  String get transactionOtherItemHint => 'e.g. Repair, gift, custom item...';
+
+  @override
+  String get transactionOtherItemLabel => 'Enter item name';
 
   @override
   String get transactionPaymentMethod => 'Payment method';

@@ -98,6 +98,18 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
+  /// No description provided for @aboutDeveloperCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by Ali Mohamed'**
+  String get aboutDeveloperCredit;
+
+  /// No description provided for @aboutDeveloperRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Flutter Developer'**
+  String get aboutDeveloperRole;
+
   /// No description provided for @accumulatedSavings.
   ///
   /// In en, this message translates to:
@@ -137,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Expense Tracker'**
+  /// **'AMizan'**
   String get appTitle;
 
   /// No description provided for @availableBalance.
@@ -145,120 +157,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available balance'**
   String get availableBalance;
-
-  /// No description provided for @budgetsAddTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New budget'**
-  String get budgetsAddTitle;
-
-  /// No description provided for @budgetsDeleteBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This budget will be deleted.'**
-  String get budgetsDeleteBody;
-
-  /// No description provided for @budgetsDeleteTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete budget?'**
-  String get budgetsDeleteTitle;
-
-  /// No description provided for @budgetsDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Budget deleted'**
-  String get budgetsDeleted;
-
-  /// No description provided for @budgetsEditTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit budget'**
-  String get budgetsEditTitle;
-
-  /// No description provided for @budgetsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Budgets are tied to your financial periods. Start a financial period to create your first budget.'**
-  String get budgetsEmptyBody;
-
-  /// No description provided for @budgetsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No budgets yet'**
-  String get budgetsEmptyTitle;
-
-  /// No description provided for @budgetsHistoryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous budgets'**
-  String get budgetsHistoryTitle;
-
-  /// No description provided for @budgetsLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit'**
-  String get budgetsLimit;
-
-  /// No description provided for @budgetsNearLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Near the limit'**
-  String get budgetsNearLimit;
-
-  /// No description provided for @budgetsNoBudgets.
-  ///
-  /// In en, this message translates to:
-  /// **'No budgets for this period yet'**
-  String get budgetsNoBudgets;
-
-  /// No description provided for @budgetsNoBudgetsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an overall budget or a budget for a category to track your spending.'**
-  String get budgetsNoBudgetsBody;
-
-  /// No description provided for @budgetsOnTrack.
-  ///
-  /// In en, this message translates to:
-  /// **'On track'**
-  String get budgetsOnTrack;
-
-  /// No description provided for @budgetsOverLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Over budget'**
-  String get budgetsOverLimit;
-
-  /// No description provided for @budgetsOverall.
-  ///
-  /// In en, this message translates to:
-  /// **'Overall budget'**
-  String get budgetsOverall;
-
-  /// No description provided for @budgetsRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'Remaining'**
-  String get budgetsRemaining;
-
-  /// No description provided for @budgetsSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Budget saved'**
-  String get budgetsSaved;
-
-  /// No description provided for @budgetsSpent.
-  ///
-  /// In en, this message translates to:
-  /// **'Spent'**
-  String get budgetsSpent;
-
-  /// No description provided for @budgetsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Budgets'**
-  String get budgetsTitle;
 
   /// No description provided for @categoriesAddExpense.
   ///
@@ -302,11 +200,29 @@ abstract class AppLocalizations {
   /// **'This category is used by {count} transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.'**
   String categoriesDeleteNeedsReplacement(Object count);
 
+  /// No description provided for @categoriesDeleteNeedsReplacementRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by {count} recurring rules, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.'**
+  String categoriesDeleteNeedsReplacementRecurring(Object count);
+
   /// No description provided for @categoriesDeleteTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete category?'**
   String get categoriesDeleteTitle;
+
+  /// No description provided for @categoriesDeleteWithMixedUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by {transactions} transactions and {recurring} recurring rules. Choose a category to move them to.'**
+  String categoriesDeleteWithMixedUsage(Object recurring, Object transactions);
+
+  /// No description provided for @categoriesDeleteWithRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by {count} recurring rules. Choose a category to move them to.'**
+  String categoriesDeleteWithRecurring(Object count);
 
   /// No description provided for @categoriesDeleteWithTransactions.
   ///
@@ -368,6 +284,24 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get categoriesName;
 
+  /// No description provided for @categoriesPresetBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick preset'**
+  String get categoriesPresetBadge;
+
+  /// No description provided for @categoriesPresetsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden preset categories restored'**
+  String get categoriesPresetsRestored;
+
+  /// No description provided for @categoriesRestorePresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore hidden presets ({count})'**
+  String categoriesRestorePresets(Object count);
+
   /// No description provided for @categoriesSaved.
   ///
   /// In en, this message translates to:
@@ -380,6 +314,12 @@ abstract class AppLocalizations {
   /// **'Savings categories'**
   String get categoriesSavings;
 
+  /// No description provided for @categoriesSectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories in this section yet.'**
+  String get categoriesSectionEmpty;
+
   /// No description provided for @categoriesTitle.
   ///
   /// In en, this message translates to:
@@ -391,6 +331,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} transactions'**
   String categoriesUsedBy(Object count);
+
+  /// No description provided for @categoriesUsedByRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recurring'**
+  String categoriesUsedByRecurring(Object count);
 
   /// No description provided for @commonAdd.
   ///
@@ -458,6 +404,12 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get commonShare;
 
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
   /// No description provided for @currencyNameEGP.
   ///
   /// In en, this message translates to:
@@ -485,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataManagementAboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Personal Expense Tracker — an offline-first app for managing your money. Your data stays on your device only and is never sent to any server.'**
+  /// **'AMizan — an offline-first personal finance app for managing your money. Your data stays on your device only and is never sent to any server.'**
   String get dataManagementAboutBody;
 
   /// No description provided for @dataManagementAboutTitle.
@@ -497,7 +449,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataManagementBackupBody.
   ///
   /// In en, this message translates to:
-  /// **'A backup is a JSON file with all your data: periods, transactions, categories, budgets, savings goals, recurring transactions, payment methods and settings. Keep it somewhere safe — anyone with the file can read your financial data.'**
+  /// **'A backup is a JSON file with all your data: periods, transactions, categories, projects, savings goals, recurring transactions, payment methods and settings. Keep it somewhere safe — anyone with the file can read your financial data.'**
   String get dataManagementBackupBody;
 
   /// No description provided for @dataManagementBackupSaved.
@@ -521,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataManagementClearAllBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.'**
+  /// **'This deletes everything: financial periods, transactions, categories, projects, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.'**
   String get dataManagementClearAllBody;
 
   /// No description provided for @dataManagementClearAllConfirm.
@@ -687,18 +639,6 @@ abstract class AppLocalizations {
   /// **'This backup version is not compatible with this app.'**
   String get errorBackupVersion;
 
-  /// No description provided for @errorBudgetLimitInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'The budget limit is not valid'**
-  String get errorBudgetLimitInvalid;
-
-  /// No description provided for @errorBudgetNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Budget not found'**
-  String get errorBudgetNotFound;
-
   /// No description provided for @errorCategoryAlreadyExists.
   ///
   /// In en, this message translates to:
@@ -836,6 +776,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The new period overlaps an existing period'**
   String get errorPeriodOverlapsExisting;
+
+  /// No description provided for @errorProjectClosedImmutable.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed projects cannot be modified'**
+  String get errorProjectClosedImmutable;
+
+  /// No description provided for @errorProjectEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing date cannot be before start date'**
+  String get errorProjectEndBeforeStart;
+
+  /// No description provided for @errorProjectEntryAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must be greater than zero'**
+  String get errorProjectEntryAmountInvalid;
+
+  /// No description provided for @errorProjectEntryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry not found'**
+  String get errorProjectEntryNotFound;
+
+  /// No description provided for @errorProjectEntryTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get errorProjectEntryTitleRequired;
+
+  /// No description provided for @errorProjectEntryTypeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid entry type'**
+  String get errorProjectEntryTypeInvalid;
+
+  /// No description provided for @errorProjectInsufficientBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount exceeds the available balance in this project box'**
+  String get errorProjectInsufficientBalance;
+
+  /// No description provided for @errorProjectMemberAgreedInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed amount must be greater than zero'**
+  String get errorProjectMemberAgreedInvalid;
+
+  /// No description provided for @errorProjectMemberNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Member name is required'**
+  String get errorProjectMemberNameRequired;
+
+  /// No description provided for @errorProjectMemberNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Member name is too long (120 characters maximum)'**
+  String get errorProjectMemberNameTooLong;
+
+  /// No description provided for @errorProjectMemberNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Team member not found'**
+  String get errorProjectMemberNotFound;
+
+  /// No description provided for @errorProjectNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Project name is required'**
+  String get errorProjectNameRequired;
+
+  /// No description provided for @errorProjectNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Project name is too long (120 characters maximum)'**
+  String get errorProjectNameTooLong;
+
+  /// No description provided for @errorProjectNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Project not found'**
+  String get errorProjectNotFound;
+
+  /// No description provided for @errorProjectTargetInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed project value must be greater than zero'**
+  String get errorProjectTargetInvalid;
+
+  /// No description provided for @errorProjectTransferAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer amount must be valid'**
+  String get errorProjectTransferAmountInvalid;
 
   /// No description provided for @errorRecurringAmountInvalid.
   ///
@@ -1065,6 +1101,12 @@ abstract class AppLocalizations {
   /// **'Show balance'**
   String get homeShowBalance;
 
+  /// No description provided for @homeSpentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent today'**
+  String get homeSpentToday;
+
   /// No description provided for @homeStartPeriodButton.
   ///
   /// In en, this message translates to:
@@ -1125,17 +1167,17 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// No description provided for @navBudgets.
-  ///
-  /// In en, this message translates to:
-  /// **'Budgets'**
-  String get navBudgets;
-
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:
   /// **'Home'**
   String get navHome;
+
+  /// No description provided for @navProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get navProjects;
 
   /// No description provided for @navSettings.
   ///
@@ -1290,7 +1332,7 @@ abstract class AppLocalizations {
   /// No description provided for @periodDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'This period and its budgets will be deleted permanently. This cannot be undone.'**
+  /// **'This period will be deleted permanently. This cannot be undone.'**
   String get periodDeleteBody;
 
   /// No description provided for @periodDeleteTitle.
@@ -1473,6 +1515,732 @@ abstract class AppLocalizations {
   /// **'Financial periods'**
   String get periodsTitle;
 
+  /// No description provided for @projectAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get projectAddExpense;
+
+  /// No description provided for @projectAddPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment'**
+  String get projectAddPayment;
+
+  /// No description provided for @projectAvailableBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Available in project box'**
+  String get projectAvailableBox;
+
+  /// No description provided for @projectClientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Client or partner name'**
+  String get projectClientHint;
+
+  /// No description provided for @projectClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Client / party (optional)'**
+  String get projectClientLabel;
+
+  /// No description provided for @projectClientOverCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected {extra} above target'**
+  String projectClientOverCollected(Object extra);
+
+  /// No description provided for @projectClientPaidFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully collected'**
+  String get projectClientPaidFull;
+
+  /// No description provided for @projectClientProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Client collection'**
+  String get projectClientProgress;
+
+  /// No description provided for @projectClientRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining from client: {amount}'**
+  String projectClientRemaining(Object amount);
+
+  /// No description provided for @projectCloseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close project'**
+  String get projectCloseAction;
+
+  /// No description provided for @projectCloseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm closing'**
+  String get projectCloseConfirm;
+
+  /// No description provided for @projectCloseModeArchiveOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without transferring (archive only)'**
+  String get projectCloseModeArchiveOnly;
+
+  /// No description provided for @projectCloseModeMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Move all to monthly cycle'**
+  String get projectCloseModeMonthly;
+
+  /// No description provided for @projectCloseModeSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Move all to accumulated savings'**
+  String get projectCloseModeSavings;
+
+  /// No description provided for @projectCloseModeSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split between monthly & savings'**
+  String get projectCloseModeSplit;
+
+  /// No description provided for @projectCloseSettlementNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No remaining balance to settle. The project will be moved to the closed archive.'**
+  String get projectCloseSettlementNone;
+
+  /// No description provided for @projectCloseSettlementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining box balance settlement'**
+  String get projectCloseSettlementTitle;
+
+  /// No description provided for @projectCloseSplitMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly + savings cannot exceed the remaining project balance.'**
+  String get projectCloseSplitMismatch;
+
+  /// No description provided for @projectCloseSplitMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount for monthly cycle'**
+  String get projectCloseSplitMonthly;
+
+  /// No description provided for @projectCloseSplitSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount for accumulated savings'**
+  String get projectCloseSplitSavings;
+
+  /// No description provided for @projectCloseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close project'**
+  String get projectCloseTitle;
+
+  /// No description provided for @projectCloseUnpaidTeamWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads up: some team members still have unpaid agreed amounts:'**
+  String get projectCloseUnpaidTeamWarning;
+
+  /// No description provided for @projectClosedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Project closed and archived'**
+  String get projectClosedDone;
+
+  /// No description provided for @projectClosedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed {date}'**
+  String projectClosedOn(Object date);
+
+  /// No description provided for @projectClosedReadOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This project is closed and kept as a read-only archive.'**
+  String get projectClosedReadOnlyNote;
+
+  /// No description provided for @projectCollectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected {collected} of {target}'**
+  String projectCollectedOf(Object collected, Object target);
+
+  /// No description provided for @projectDaysRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running for {count} days'**
+  String projectDaysRunning(Object count);
+
+  /// No description provided for @projectDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This project, its team members, and its entries will be deleted permanently. Transfers already sent to your monthly period will remain in your monthly history.'**
+  String get projectDeleteBody;
+
+  /// No description provided for @projectDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete project?'**
+  String get projectDeleteTitle;
+
+  /// No description provided for @projectDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Project deleted'**
+  String get projectDeleted;
+
+  /// No description provided for @projectEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing date'**
+  String get projectEndDate;
+
+  /// No description provided for @projectEntryAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get projectEntryAmount;
+
+  /// No description provided for @projectEntryDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will be permanently deleted.'**
+  String get projectEntryDeleteBody;
+
+  /// No description provided for @projectEntryDeleteLinkedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry and its linked income transaction in your monthly period will both be permanently deleted.'**
+  String get projectEntryDeleteLinkedBody;
+
+  /// No description provided for @projectEntryDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry?'**
+  String get projectEntryDeleteTitle;
+
+  /// No description provided for @projectEntryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get projectEntryDeleted;
+
+  /// No description provided for @projectEntryExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get projectEntryExpense;
+
+  /// No description provided for @projectEntryMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Team member'**
+  String get projectEntryMember;
+
+  /// No description provided for @projectEntryMemberPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Team payout'**
+  String get projectEntryMemberPayout;
+
+  /// No description provided for @projectEntryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get projectEntryPayment;
+
+  /// No description provided for @projectEntrySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry saved'**
+  String get projectEntrySaved;
+
+  /// No description provided for @projectEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title / description'**
+  String get projectEntryTitle;
+
+  /// No description provided for @projectEntryTitleHintExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Server, Domain, Materials, Tool...'**
+  String get projectEntryTitleHintExpense;
+
+  /// No description provided for @projectEntryTitleHintPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Deposit, Milestone 1, Final delivery...'**
+  String get projectEntryTitleHintPayment;
+
+  /// No description provided for @projectEntryTitleHintPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. First payout, Final share...'**
+  String get projectEntryTitleHintPayout;
+
+  /// No description provided for @projectEntryTransferMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'To monthly cycle'**
+  String get projectEntryTransferMonthly;
+
+  /// No description provided for @projectEntryTransferSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'To savings'**
+  String get projectEntryTransferSavings;
+
+  /// No description provided for @projectEntryUseRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Use remaining ({amount})'**
+  String projectEntryUseRemaining(Object amount);
+
+  /// No description provided for @projectExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Project expenses'**
+  String get projectExpenses;
+
+  /// No description provided for @projectFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get projectFilterAll;
+
+  /// No description provided for @projectFilterExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get projectFilterExpense;
+
+  /// No description provided for @projectFilterIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get projectFilterIncome;
+
+  /// No description provided for @projectFilterTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get projectFilterTeam;
+
+  /// No description provided for @projectFilterTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get projectFilterTransfers;
+
+  /// No description provided for @projectIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments received'**
+  String get projectIncome;
+
+  /// No description provided for @projectLedgerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No movements in this project yet.'**
+  String get projectLedgerEmpty;
+
+  /// No description provided for @projectLedgerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Project history'**
+  String get projectLedgerSection;
+
+  /// No description provided for @projectMemberAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed amount (optional)'**
+  String get projectMemberAgreed;
+
+  /// No description provided for @projectMemberAgreedHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — enter the agreed fixed payout to see what is paid and what remains.'**
+  String get projectMemberAgreedHelper;
+
+  /// No description provided for @projectMemberDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This member will be removed from the team list. Past payout entries will stay in the project history.'**
+  String get projectMemberDeleteBody;
+
+  /// No description provided for @projectMemberDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove team member?'**
+  String get projectMemberDeleteTitle;
+
+  /// No description provided for @projectMemberDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Team member removed'**
+  String get projectMemberDeleted;
+
+  /// No description provided for @projectMemberFullyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get projectMemberFullyPaid;
+
+  /// No description provided for @projectMemberName.
+  ///
+  /// In en, this message translates to:
+  /// **'Member name'**
+  String get projectMemberName;
+
+  /// No description provided for @projectMemberNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Ahmed, Mohamed...'**
+  String get projectMemberNameHint;
+
+  /// No description provided for @projectMemberOverpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Overpaid by {amount}'**
+  String projectMemberOverpaid(Object amount);
+
+  /// No description provided for @projectMemberPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get projectMemberPaid;
+
+  /// No description provided for @projectMemberPayoutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get projectMemberPayoutAction;
+
+  /// No description provided for @projectMemberRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get projectMemberRemaining;
+
+  /// No description provided for @projectMemberRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role (optional)'**
+  String get projectMemberRole;
+
+  /// No description provided for @projectMemberRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Designer, Developer, Assistant...'**
+  String get projectMemberRoleHint;
+
+  /// No description provided for @projectMemberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Team member saved'**
+  String get projectMemberSaved;
+
+  /// No description provided for @projectNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Mobile app, Website redesign, Store setup...'**
+  String get projectNameHint;
+
+  /// No description provided for @projectNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Project name'**
+  String get projectNameLabel;
+
+  /// No description provided for @projectNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Net profit'**
+  String get projectNetProfit;
+
+  /// No description provided for @projectNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get projectNotesLabel;
+
+  /// No description provided for @projectSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Project saved'**
+  String get projectSaved;
+
+  /// No description provided for @projectStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get projectStartDate;
+
+  /// No description provided for @projectStartedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {date}'**
+  String projectStartedOn(Object date);
+
+  /// No description provided for @projectStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get projectStatusActive;
+
+  /// No description provided for @projectStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get projectStatusClosed;
+
+  /// No description provided for @projectTargetHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — enter the total agreed price to track collected payments and remaining balance owed by the client.'**
+  String get projectTargetHelper;
+
+  /// No description provided for @projectTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty if not fixed'**
+  String get projectTargetHint;
+
+  /// No description provided for @projectTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed project value (optional)'**
+  String get projectTargetLabel;
+
+  /// No description provided for @projectTeamAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add member'**
+  String get projectTeamAdd;
+
+  /// No description provided for @projectTeamEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit member'**
+  String get projectTeamEdit;
+
+  /// No description provided for @projectTeamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Working with partners? Add team members to track their agreed shares and payouts.'**
+  String get projectTeamEmpty;
+
+  /// No description provided for @projectTeamPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to team'**
+  String get projectTeamPaid;
+
+  /// No description provided for @projectTeamSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Team & partners'**
+  String get projectTeamSection;
+
+  /// No description provided for @projectTransferAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer all'**
+  String get projectTransferAll;
+
+  /// No description provided for @projectTransferAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available in box: {amount}'**
+  String projectTransferAvailable(Object amount);
+
+  /// No description provided for @projectTransferCategoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projectTransferCategoryName;
+
+  /// No description provided for @projectTransferDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer from {name}'**
+  String projectTransferDefaultTitle(Object name);
+
+  /// No description provided for @projectTransferDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get projectTransferDestination;
+
+  /// No description provided for @projectTransferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer completed'**
+  String get projectTransferDone;
+
+  /// No description provided for @projectTransferFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to self'**
+  String get projectTransferFunds;
+
+  /// No description provided for @projectTransferNoFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'No positive balance available in this project to transfer.'**
+  String get projectTransferNoFunds;
+
+  /// No description provided for @projectTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer from project'**
+  String get projectTransferTitle;
+
+  /// No description provided for @projectTransferToMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Current monthly cycle'**
+  String get projectTransferToMonthly;
+
+  /// No description provided for @projectTransferToMonthlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added as income to your active monthly balance.'**
+  String get projectTransferToMonthlyHint;
+
+  /// No description provided for @projectTransferToSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated savings'**
+  String get projectTransferToSavings;
+
+  /// No description provided for @projectTransferToSavingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added directly to accumulated savings without affecting monthly spending.'**
+  String get projectTransferToSavingsHint;
+
+  /// No description provided for @projectTransferredOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred to you'**
+  String get projectTransferredOut;
+
+  /// No description provided for @projectsActiveBalanceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total balance in active projects'**
+  String get projectsActiveBalanceTotal;
+
+  /// No description provided for @projectsActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String projectsActiveCount(Object count);
+
+  /// No description provided for @projectsActiveTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get projectsActiveTab;
+
+  /// No description provided for @projectsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New project'**
+  String get projectsAddTitle;
+
+  /// No description provided for @projectsClientRemainingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed by clients'**
+  String get projectsClientRemainingTotal;
+
+  /// No description provided for @projectsClosedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get projectsClosedTab;
+
+  /// No description provided for @projectsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit project'**
+  String get projectsEditTitle;
+
+  /// No description provided for @projectsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an open-ended project to track client payments, work expenses, team payouts, and transfers to your personal balance.'**
+  String get projectsEmptyBody;
+
+  /// No description provided for @projectsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No projects yet'**
+  String get projectsEmptyTitle;
+
+  /// No description provided for @projectsIsolatedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolated from your Home balance until transferred'**
+  String get projectsIsolatedNote;
+
+  /// No description provided for @projectsNoActiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new project to track its payments, expenses, and team shares separately from your monthly cycle.'**
+  String get projectsNoActiveBody;
+
+  /// No description provided for @projectsNoActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active projects'**
+  String get projectsNoActiveTitle;
+
+  /// No description provided for @projectsNoClosedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished projects will appear here as read-only archive records.'**
+  String get projectsNoClosedBody;
+
+  /// No description provided for @projectsNoClosedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No closed projects yet'**
+  String get projectsNoClosedTitle;
+
+  /// No description provided for @projectsSwitchProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch project'**
+  String get projectsSwitchProject;
+
+  /// No description provided for @projectsSwitcherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a project'**
+  String get projectsSwitcherTitle;
+
+  /// No description provided for @projectsTeamRemainingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to team'**
+  String get projectsTeamRemainingTotal;
+
+  /// No description provided for @projectsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get projectsTitle;
+
   /// No description provided for @quickEntryDescriptionHint.
   ///
   /// In en, this message translates to:
@@ -1484,6 +2252,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Active'**
   String get recurringActive;
+
+  /// No description provided for @recurringActiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String recurringActiveCount(Object count);
 
   /// No description provided for @recurringAddTitle.
   ///
@@ -1520,6 +2294,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recurring transaction deleted'**
   String get recurringDeleted;
+
+  /// No description provided for @recurringDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get recurringDueToday;
+
+  /// No description provided for @recurringDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get recurringDueTomorrow;
 
   /// No description provided for @recurringEditTitle.
   ///
@@ -1587,6 +2373,12 @@ abstract class AppLocalizations {
   /// **'{count} transactions created'**
   String recurringGenerated(Object count);
 
+  /// No description provided for @recurringMonthlyEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated monthly'**
+  String get recurringMonthlyEstimate;
+
   /// No description provided for @recurringNeverGenerated.
   ///
   /// In en, this message translates to:
@@ -1605,11 +2397,29 @@ abstract class AppLocalizations {
   /// **'No upcoming date'**
   String get recurringNoDue;
 
+  /// No description provided for @recurringPausedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recurringPausedBadge;
+
   /// No description provided for @recurringPaymentMethod.
   ///
   /// In en, this message translates to:
   /// **'Payment method'**
   String get recurringPaymentMethod;
+
+  /// No description provided for @recurringQuickTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick start'**
+  String get recurringQuickTemplatesTitle;
+
+  /// No description provided for @recurringSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save recurring'**
+  String get recurringSaveButton;
 
   /// No description provided for @recurringSaved.
   ///
@@ -1617,11 +2427,65 @@ abstract class AppLocalizations {
   /// **'Recurring transaction saved'**
   String get recurringSaved;
 
+  /// No description provided for @recurringScheduleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule & payment'**
+  String get recurringScheduleDetails;
+
   /// No description provided for @recurringStartDate.
   ///
   /// In en, this message translates to:
   /// **'Start date'**
   String get recurringStartDate;
+
+  /// No description provided for @recurringStartNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1st of next month'**
+  String get recurringStartNextMonth;
+
+  /// No description provided for @recurringStartToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get recurringStartToday;
+
+  /// No description provided for @recurringStartsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today'**
+  String get recurringStartsToday;
+
+  /// No description provided for @recurringTemplateGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym'**
+  String get recurringTemplateGym;
+
+  /// No description provided for @recurringTemplateInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get recurringTemplateInternet;
+
+  /// No description provided for @recurringTemplateRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get recurringTemplateRent;
+
+  /// No description provided for @recurringTemplateSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get recurringTemplateSalary;
+
+  /// No description provided for @recurringTemplateSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get recurringTemplateSubscription;
 
   /// No description provided for @recurringTitle.
   ///
@@ -2037,6 +2901,12 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get settingsCategories;
 
+  /// No description provided for @settingsCategoriesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{expenseCount} expense · {incomeCount} income'**
+  String settingsCategoriesSummary(Object expenseCount, Object incomeCount);
+
   /// No description provided for @settingsCurrency.
   ///
   /// In en, this message translates to:
@@ -2096,6 +2966,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguage;
+
+  /// No description provided for @settingsManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get settingsManagement;
 
   /// No description provided for @settingsMonthlyBudgetSection.
   ///
@@ -2439,11 +3315,23 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get transactionCategory;
 
+  /// No description provided for @transactionCategoryLongPressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a category to delete'**
+  String get transactionCategoryLongPressHint;
+
   /// No description provided for @transactionDate.
   ///
   /// In en, this message translates to:
   /// **'Date'**
   String get transactionDate;
+
+  /// No description provided for @transactionDeleteCategoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category \"{name}\"?'**
+  String transactionDeleteCategoryConfirm(Object name);
 
   /// No description provided for @transactionDescription.
   ///
@@ -2480,6 +3368,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes (optional)'**
   String get transactionNotes;
+
+  /// No description provided for @transactionOtherItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Repair, gift, custom item...'**
+  String get transactionOtherItemHint;
+
+  /// No description provided for @transactionOtherItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter item name'**
+  String get transactionOtherItemLabel;
 
   /// No description provided for @transactionPaymentMethod.
   ///

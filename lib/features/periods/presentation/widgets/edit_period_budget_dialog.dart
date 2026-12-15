@@ -43,11 +43,9 @@ class _EditPeriodBudgetDialogState extends State<_EditPeriodBudgetDialog> {
   @override
   void initState() {
     super.initState();
-    final minor = widget.currentBudgetMinor;
-    final text = minor % Money.minorUnitsPerMajor == 0
-        ? '${minor ~/ Money.minorUnitsPerMajor}'
-        : Money.toMajor(minor).toStringAsFixed(2);
-    _budgetController = TextEditingController(text: text);
+    _budgetController = TextEditingController(
+      text: Money.formatEditable(widget.currentBudgetMinor),
+    );
   }
 
   @override

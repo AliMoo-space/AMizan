@@ -54,6 +54,18 @@ class PeriodSummary extends Equatable {
   /// while active).
   int get closingBalanceMinor => availableBalanceMinor;
 
+  /// Automatic savings earned when this period closed: any positive remaining
+  /// balance automatically transfers to accumulated savings once closed.
+  /// Always 0 while the period is still active (the money is still spendable
+  /// in [availableBalanceMinor]).
+  int get autoSavingsMinor => period.isActive
+      ? 0
+      : PeriodRules.autoSavingsOnCloseMinor(availableBalanceMinor);
+
+  /// Total savings contributed by this period: any legacy explicit savings
+  /// transactions plus [autoSavingsMinor] once closed.
+  int get effectiveSavingsMinor => totalSavingsMinor + autoSavingsMinor;
+
   @override
   List<Object?> get props => <Object?>[
     period,

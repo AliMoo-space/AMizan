@@ -355,9 +355,10 @@ void main() {
       final finalOverview = await getOverview();
       expect(finalOverview.activeSummary!.openingBalanceMinor, 1400000);
       expect(finalOverview.availableBalanceMinor, 1400000);
-      expect(finalOverview.previousPeriodsSavingsMinor, 200000);
-      expect(finalOverview.accumulatedSavingsMinor, 200000);
-      expect(finalOverview.totalFundsMinor, 1600000);
+      // Closed P1: 200k legacy savings + 500k leftover = 700k; Closed P2: 1,300k leftover -> 2,000k total.
+      expect(finalOverview.previousPeriodsSavingsMinor, 2000000);
+      expect(finalOverview.accumulatedSavingsMinor, 2000000);
+      expect(finalOverview.totalFundsMinor, 3400000);
       expect((await periods.getPeriodById(p1.id))!.openingBalanceMinor, 1000000);
       expect((await periods.getPeriodById(p2.id))!.openingBalanceMinor, 1300000);
       expect((await settingsRepo.load()).defaultOpeningBalanceMinor, 1400000);

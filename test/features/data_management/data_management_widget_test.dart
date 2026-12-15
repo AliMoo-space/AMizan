@@ -50,7 +50,10 @@ void main() {
   late FakeBackupFileService files;
   late DataManagementCubit cubit;
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Locale locale = const Locale('ar'),
+  }) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
@@ -68,7 +71,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('ar'),
+        locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: <LocalizationsDelegate<dynamic>>[
           AppLocalizations.delegate,
@@ -144,9 +147,21 @@ void main() {
     expect(find.text('استيراد نسخة احتياطية'), findsOneWidget);
     expect(find.text('تصدير المعاملات (CSV)'), findsOneWidget);
     expect(find.text('حول التطبيق'), findsOneWidget);
+    expect(find.text('AMizan'), findsOneWidget);
+    expect(find.text('تطوير علي محمد'), findsOneWidget);
+    expect(find.text('مطوّر Flutter'), findsOneWidget);
     expect(find.text('الخصوصية'), findsOneWidget);
     expect(find.text('منطقة الخطر'), findsOneWidget);
     expect(find.text('مسح كل البيانات'), findsOneWidget);
+  });
+
+  testWidgets('about section displays AMizan branding and developer credit in English',
+      (WidgetTester tester) async {
+    await pumpPage(tester, locale: const Locale('en'));
+    expect(find.text('About the app'), findsOneWidget);
+    expect(find.text('AMizan'), findsOneWidget);
+    expect(find.text('Developed by Ali Mohamed'), findsOneWidget);
+    expect(find.text('Flutter Developer'), findsOneWidget);
   });
 
   testWidgets('exporting a backup saves valid JSON', (

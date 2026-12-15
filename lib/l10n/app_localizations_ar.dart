@@ -9,6 +9,12 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get aboutDeveloperCredit => 'تطوير علي محمد';
+
+  @override
+  String get aboutDeveloperRole => 'مطوّر Flutter';
+
+  @override
   String get accumulatedSavings => 'الادخار التراكمي';
 
   @override
@@ -27,69 +33,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockTitle => 'التطبيق مقفل';
 
   @override
-  String get appTitle => 'تتبّع المصاريف';
+  String get appTitle => 'AMizan';
 
   @override
   String get availableBalance => 'الرصيد المتاح';
-
-  @override
-  String get budgetsAddTitle => 'ميزانية جديدة';
-
-  @override
-  String get budgetsDeleteBody => 'سيتم حذف هذه الميزانية.';
-
-  @override
-  String get budgetsDeleteTitle => 'حذف الميزانية؟';
-
-  @override
-  String get budgetsDeleted => 'تم حذف الميزانية';
-
-  @override
-  String get budgetsEditTitle => 'تعديل الميزانية';
-
-  @override
-  String get budgetsEmptyBody =>
-      'الميزانيات مرتبطة بدوراتك المالية. ابدأ دورة مالية لإنشاء أول ميزانية.';
-
-  @override
-  String get budgetsEmptyTitle => 'لا توجد ميزانيات بعد';
-
-  @override
-  String get budgetsHistoryTitle => 'ميزانيات سابقة';
-
-  @override
-  String get budgetsLimit => 'الحد';
-
-  @override
-  String get budgetsNearLimit => 'اقتربت من الحد';
-
-  @override
-  String get budgetsNoBudgets => 'لا توجد ميزانيات لهذه الدورة بعد';
-
-  @override
-  String get budgetsNoBudgetsBody =>
-      'أضف ميزانية إجمالية أو ميزانية لتصنيف لتتبع إنفاقك.';
-
-  @override
-  String get budgetsOnTrack => 'ضمن الميزانية';
-
-  @override
-  String get budgetsOverLimit => 'تجاوزت الميزانية';
-
-  @override
-  String get budgetsOverall => 'الميزانية الإجمالية';
-
-  @override
-  String get budgetsRemaining => 'المتبقي';
-
-  @override
-  String get budgetsSaved => 'تم حفظ الميزانية';
-
-  @override
-  String get budgetsSpent => 'المصروف';
-
-  @override
-  String get budgetsTitle => 'الميزانيات';
 
   @override
   String get categoriesAddExpense => 'تصنيف مصروف جديد';
@@ -115,7 +62,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String categoriesDeleteNeedsReplacementRecurring(Object count) {
+    return 'التصنيف ده مستخدم في $count معاملة متكررة، ومفيش تصنيف تاني من نفس النوع تنقلهم عليه. أنشئ تصنيف بديل الأول، وبعدين احذف ده.';
+  }
+
+  @override
   String get categoriesDeleteTitle => 'حذف التصنيف؟';
+
+  @override
+  String categoriesDeleteWithMixedUsage(Object recurring, Object transactions) {
+    return 'هذا التصنيف مستخدم في $transactions معاملة و$recurring معاملة متكررة. اختر تصنيفًا لنقلها إليه.';
+  }
+
+  @override
+  String categoriesDeleteWithRecurring(Object count) {
+    return 'هذا التصنيف مستخدم في $count معاملة متكررة. اختر تصنيفًا لنقلها إليه.';
+  }
 
   @override
   String categoriesDeleteWithTransactions(Object count) {
@@ -151,10 +113,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesName => 'الاسم';
 
   @override
+  String get categoriesPresetBadge => 'جاهز';
+
+  @override
+  String get categoriesPresetsRestored => 'تمت استعادة التصنيفات الجاهزة';
+
+  @override
+  String categoriesRestorePresets(Object count) {
+    return 'استعادة التصنيفات الجاهزة ($count)';
+  }
+
+  @override
   String get categoriesSaved => 'تم حفظ التصنيف';
 
   @override
   String get categoriesSavings => 'تصنيفات الادخار';
+
+  @override
+  String get categoriesSectionEmpty => 'لا توجد تصنيفات في هذا القسم بعد.';
 
   @override
   String get categoriesTitle => 'التصنيفات';
@@ -162,6 +138,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String categoriesUsedBy(Object count) {
     return '$count معاملة';
+  }
+
+  @override
+  String categoriesUsedByRecurring(Object count) {
+    return '$count متكررة';
   }
 
   @override
@@ -198,6 +179,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonShare => 'مشاركة';
 
   @override
+  String get commonUndo => 'تراجع';
+
+  @override
   String get currencyNameEGP => 'جنيه مصري (EGP)';
 
   @override
@@ -211,14 +195,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataManagementAboutBody =>
-      'تتبّع المصاريف — تطبيق لإدارة أموالك يعمل دون اتصال بالإنترنت بالكامل. بياناتك محفوظة على جهازك فقط، ولا تُرسل إلى أي خادم.';
+      'AMizan — تطبيق لإدارة أموالك ومصاريفك يعمل دون اتصال بالإنترنت بالكامل. بياناتك محفوظة على جهازك فقط، ولا تُرسل إلى أي خادم.';
 
   @override
   String get dataManagementAboutTitle => 'حول التطبيق';
 
   @override
   String get dataManagementBackupBody =>
-      'النسخة الاحتياطية ملف JSON فيه كل بياناتك: الدورات والمعاملات والتصنيفات والميزانيات والأهداف والمعاملات المتكررة وطرق الدفع والإعدادات. احتفظ بها في مكان آمن — أي شخص لديه الملف يستطيع قراءة بياناتك المالية.';
+      'النسخة الاحتياطية ملف JSON فيه كل بياناتك: الدورات والمعاملات والتصنيفات والمشاريع والأهداف والمعاملات المتكررة وطرق الدفع والإعدادات. احتفظ بها في مكان آمن — أي شخص لديه الملف يستطيع قراءة بياناتك المالية.';
 
   @override
   String get dataManagementBackupSaved => 'تم حفظ النسخة الاحتياطية';
@@ -231,7 +215,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataManagementClearAllBody =>
-      'هيمسح كل حاجة: الدورات المالية، المعاملات، التصنيفات، الميزانيات، أهداف الادخار وحركاتها، المعاملات المتكررة، وطرق الدفع. إعداداتك (العملة واللغة والمظهر) هتفضل زي ما هي. الإجراء ده مينفعش يتراجع عنه.';
+      'هيمسح كل حاجة: الدورات المالية، المعاملات، التصنيفات، المشاريع، أهداف الادخار وحركاتها، المعاملات المتكررة، وطرق الدفع. إعداداتك (العملة واللغة والمظهر) هتفضل زي ما هي. الإجراء ده مينفعش يتراجع عنه.';
 
   @override
   String get dataManagementClearAllConfirm => 'امسح كل حاجة';
@@ -326,12 +310,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'إصدار النسخة الاحتياطية غير متوافق مع هذا التطبيق.';
 
   @override
-  String get errorBudgetLimitInvalid => 'حد الميزانية غير صحيح';
-
-  @override
-  String get errorBudgetNotFound => 'الميزانية غير موجودة';
-
-  @override
   String get errorCategoryAlreadyExists => 'يوجد تصنيف بهذا الاسم بالفعل';
 
   @override
@@ -410,6 +388,60 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorPeriodOverlapsExisting =>
       'الدورة الجديدة تتداخل مع دورة موجودة';
+
+  @override
+  String get errorProjectClosedImmutable => 'لا يمكن تعديل مشروع مغلق';
+
+  @override
+  String get errorProjectEndBeforeStart =>
+      'تاريخ الإغلاق لا يمكن أن يكون قبل تاريخ البداية';
+
+  @override
+  String get errorProjectEntryAmountInvalid => 'المبلغ يجب أن يكون أكبر من صفر';
+
+  @override
+  String get errorProjectEntryNotFound => 'الحركة غير موجودة';
+
+  @override
+  String get errorProjectEntryTitleRequired => 'العنوان مطلوب';
+
+  @override
+  String get errorProjectEntryTypeInvalid => 'نوع الحركة غير صالح';
+
+  @override
+  String get errorProjectInsufficientBalance =>
+      'المبلغ أكبر من الرصيد المتاح حاليًا في صندوق المشروع';
+
+  @override
+  String get errorProjectMemberAgreedInvalid =>
+      'المبلغ المتفق عليه يجب أن يكون أكبر من صفر';
+
+  @override
+  String get errorProjectMemberNameRequired => 'اسم عضو الفريق مطلوب';
+
+  @override
+  String get errorProjectMemberNameTooLong =>
+      'اسم عضو الفريق طويل جدًا (120 حرفًا كحد أقصى)';
+
+  @override
+  String get errorProjectMemberNotFound => 'عضو الفريق غير موجود';
+
+  @override
+  String get errorProjectNameRequired => 'اسم المشروع مطلوب';
+
+  @override
+  String get errorProjectNameTooLong =>
+      'اسم المشروع طويل جدًا (120 حرفًا كحد أقصى)';
+
+  @override
+  String get errorProjectNotFound => 'المشروع غير موجود';
+
+  @override
+  String get errorProjectTargetInvalid =>
+      'قيمة المشروع يجب أن تكون أكبر من صفر';
+
+  @override
+  String get errorProjectTransferAmountInvalid => 'مبلغ التحويل غير صحيح';
 
   @override
   String get errorRecurringAmountInvalid => 'المبلغ غير صحيح';
@@ -531,6 +563,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeShowBalance => 'إظهار الرصيد';
 
   @override
+  String get homeSpentToday => 'مصروف اليوم';
+
+  @override
   String get homeStartPeriodButton => 'ابدأ دورتك المالية الأولى';
 
   @override
@@ -566,10 +601,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get navBudgets => 'الميزانيات';
+  String get navHome => 'الرئيسية';
 
   @override
-  String get navHome => 'الرئيسية';
+  String get navProjects => 'المشاريع';
 
   @override
   String get navSettings => 'الإعدادات';
@@ -652,7 +687,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get periodDeleteBody =>
-      'سيتم حذف هذه الدورة وميزانياتها نهائيًا. لا يمكن التراجع عن هذا.';
+      'سيتم حذف هذه الدورة نهائيًا. لا يمكن التراجع عن هذا.';
 
   @override
   String get periodDeleteTitle => 'حذف الدورة؟';
@@ -747,10 +782,418 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodsTitle => 'الدورات المالية';
 
   @override
+  String get projectAddExpense => 'إضافة مصروف';
+
+  @override
+  String get projectAddPayment => 'إضافة دفعة';
+
+  @override
+  String get projectAvailableBox => 'المتبقي في صندوق المشروع';
+
+  @override
+  String get projectClientHint => 'اسم العميل أو الجهة المتعاقدة';
+
+  @override
+  String get projectClientLabel => 'اسم العميل / الجهة (اختياري)';
+
+  @override
+  String projectClientOverCollected(Object extra) {
+    return 'زيادة عن القيمة المتفق عليها بـ $extra';
+  }
+
+  @override
+  String get projectClientPaidFull => 'تم التحصيل بالكامل';
+
+  @override
+  String get projectClientProgress => 'تحصيل المشروع';
+
+  @override
+  String projectClientRemaining(Object amount) {
+    return 'المتبقي عند العميل: $amount';
+  }
+
+  @override
+  String get projectCloseAction => 'إغلاق المشروع';
+
+  @override
+  String get projectCloseConfirm => 'تأكيد إغلاق المشروع';
+
+  @override
+  String get projectCloseModeArchiveOnly => 'إغلاق بدون تحويل (أرشفة فقط)';
+
+  @override
+  String get projectCloseModeMonthly => 'تحويل الكل للدورة الشهرية الحالية';
+
+  @override
+  String get projectCloseModeSavings => 'تحويل الكل للادخار التراكمي';
+
+  @override
+  String get projectCloseModeSplit => 'تقسيم بين الشهر والادخار';
+
+  @override
+  String get projectCloseSettlementNone =>
+      'لا يوجد رصيد متبقٍ للتسوية. سيتم نقل المشروع إلى أرشيف المشاريع المغلقة.';
+
+  @override
+  String get projectCloseSettlementTitle => 'تسوية الرصيد المتبقي في الصندوق';
+
+  @override
+  String get projectCloseSplitMismatch =>
+      'مجموع الشهر والادخار لا يمكن أن يتجاوز الرصيد المتبقي في المشروع.';
+
+  @override
+  String get projectCloseSplitMonthly => 'مبلغ للدورة الشهرية';
+
+  @override
+  String get projectCloseSplitSavings => 'مبلغ للادخار التراكمي';
+
+  @override
+  String get projectCloseTitle => 'إغلاق المشروع';
+
+  @override
+  String get projectCloseUnpaidTeamWarning =>
+      'تنبيه: ما زال هناك مستحقات متبقية لبعض أعضاء الفريق:';
+
+  @override
+  String get projectClosedDone => 'تم إغلاق المشروع وأرشفته بنجاح';
+
+  @override
+  String projectClosedOn(Object date) {
+    return 'أُغلق في $date';
+  }
+
+  @override
+  String get projectClosedReadOnlyNote =>
+      'هذا المشروع مغلق ومحفوظ في الأرشيف للقراءة فقط.';
+
+  @override
+  String projectCollectedOf(Object collected, Object target) {
+    return 'تم تحصيل $collected من $target';
+  }
+
+  @override
+  String projectDaysRunning(Object count) {
+    return 'شغال منذ $count يوم';
+  }
+
+  @override
+  String get projectDeleteBody =>
+      'سيتم حذف هذا المشروع وأعضاء الفريق وكل حركاته نهائيًا. أي تحويلات سابقة لدورتك الشهرية ستبقى محفوظة في معاملاتك الشهرية.';
+
+  @override
+  String get projectDeleteTitle => 'حذف المشروع؟';
+
+  @override
+  String get projectDeleted => 'تم حذف المشروع';
+
+  @override
+  String get projectEndDate => 'تاريخ الإغلاق';
+
+  @override
+  String get projectEntryAmount => 'المبلغ';
+
+  @override
+  String get projectEntryDeleteBody => 'سيتم حذف هذه الحركة نهائيًا.';
+
+  @override
+  String get projectEntryDeleteLinkedBody =>
+      'سيتم حذف هذه الحركة وحذف معاملة الدخل المرتبطة بها في دورتك الشهرية نهائيًا.';
+
+  @override
+  String get projectEntryDeleteTitle => 'حذف الحركة؟';
+
+  @override
+  String get projectEntryDeleted => 'تم حذف الحركة';
+
+  @override
+  String get projectEntryExpense => 'مصروف مشروع';
+
+  @override
+  String get projectEntryMember => 'عضو الفريق';
+
+  @override
+  String get projectEntryMemberPayout => 'تحويل لفريق العمل';
+
+  @override
+  String get projectEntryPayment => 'دفعة مستلمة';
+
+  @override
+  String get projectEntrySaved => 'تم تسجيل الحركة';
+
+  @override
+  String get projectEntryTitle => 'العنوان / الوصف';
+
+  @override
+  String get projectEntryTitleHintExpense =>
+      'مثال: سيرفر، دومين، خامات، اشتراك أداة...';
+
+  @override
+  String get projectEntryTitleHintPayment =>
+      'مثال: دفعة مقدم، دفعة ثانية، تسليم نهائي...';
+
+  @override
+  String get projectEntryTitleHintPayout => 'مثال: دفعة أولى، باقي الحساب...';
+
+  @override
+  String get projectEntryTransferMonthly => 'تحويل للدورة الشهرية';
+
+  @override
+  String get projectEntryTransferSavings => 'تحويل للادخار التراكمي';
+
+  @override
+  String projectEntryUseRemaining(Object amount) {
+    return 'استخدام المتبقي ($amount)';
+  }
+
+  @override
+  String get projectExpenses => 'مصاريف المشروع';
+
+  @override
+  String get projectFilterAll => 'الكل';
+
+  @override
+  String get projectFilterExpense => 'مصاريف';
+
+  @override
+  String get projectFilterIncome => 'دفعات';
+
+  @override
+  String get projectFilterTeam => 'الفريق';
+
+  @override
+  String get projectFilterTransfers => 'تحويلاتك';
+
+  @override
+  String get projectIncome => 'الدفعات المستلمة';
+
+  @override
+  String get projectLedgerEmpty => 'لا توجد حركات في هذا المشروع بعد.';
+
+  @override
+  String get projectLedgerSection => 'سجل حركات المشروع';
+
+  @override
+  String get projectMemberAgreed => 'المبلغ المتفق عليه (اختياري)';
+
+  @override
+  String get projectMemberAgreedHelper =>
+      'اختياري — اكتب المبلغ المتفق عليه لمتابعة المدفوع والمتبقي له.';
+
+  @override
+  String get projectMemberDeleteBody =>
+      'سيتم حذف هذا الشخص من قائمة الفريق، بينما تبقى التحويلات السابقة له محفوظة في سجل المشروع.';
+
+  @override
+  String get projectMemberDeleteTitle => 'حذف عضو الفريق؟';
+
+  @override
+  String get projectMemberDeleted => 'تم حذف عضو الفريق';
+
+  @override
+  String get projectMemberFullyPaid => 'تم السداد بالكامل';
+
+  @override
+  String get projectMemberName => 'اسم الشخص';
+
+  @override
+  String get projectMemberNameHint => 'مثال: أحمد، محمد...';
+
+  @override
+  String projectMemberOverpaid(Object amount) {
+    return 'زيادة بمبلغ $amount';
+  }
+
+  @override
+  String get projectMemberPaid => 'استلم';
+
+  @override
+  String get projectMemberPayoutAction => 'تحويل';
+
+  @override
+  String get projectMemberRemaining => 'باقي له';
+
+  @override
+  String get projectMemberRole => 'الدور / التخصص (اختياري)';
+
+  @override
+  String get projectMemberRoleHint => 'مثال: مصمم، مبرمج، مساعد...';
+
+  @override
+  String get projectMemberSaved => 'تم حفظ عضو الفريق';
+
+  @override
+  String get projectNameHint => 'مثال: تطبيق متجر، تصميم موقع، تشطيب شقة...';
+
+  @override
+  String get projectNameLabel => 'اسم المشروع';
+
+  @override
+  String get projectNetProfit => 'صافي ربحك الإجمالي';
+
+  @override
+  String get projectNotesLabel => 'ملاحظات (اختياري)';
+
+  @override
+  String get projectSaved => 'تم حفظ المشروع';
+
+  @override
+  String get projectStartDate => 'تاريخ البداية';
+
+  @override
+  String projectStartedOn(Object date) {
+    return 'بدأ في $date';
+  }
+
+  @override
+  String get projectStatusActive => 'نشط';
+
+  @override
+  String get projectStatusClosed => 'مغلق';
+
+  @override
+  String get projectTargetHelper =>
+      'اختياري — اكتب المبلغ الإجمالي المتفق عليه لمتابعة ما تم تحصيله والمتبقي عند العميل.';
+
+  @override
+  String get projectTargetHint => 'اتركه فارغًا إن لم تكن محددة';
+
+  @override
+  String get projectTargetLabel => 'إجمالي قيمة المشروع المتفق عليها (اختياري)';
+
+  @override
+  String get projectTeamAdd => 'إضافة عضو';
+
+  @override
+  String get projectTeamEdit => 'تعديل عضو';
+
+  @override
+  String get projectTeamEmpty =>
+      'شغال معاك حد في المشروع؟ أضف أعضاء الفريق لمتابعة مستحقاتهم والتحويلات ليهم.';
+
+  @override
+  String get projectTeamPaid => 'المدفوع للفريق';
+
+  @override
+  String get projectTeamSection => 'الفريق والشركاء';
+
+  @override
+  String get projectTransferAll => 'تحويل الكل';
+
+  @override
+  String projectTransferAvailable(Object amount) {
+    return 'المتبقي في الصندوق: $amount';
+  }
+
+  @override
+  String get projectTransferCategoryName => 'المشاريع';
+
+  @override
+  String projectTransferDefaultTitle(Object name) {
+    return 'تحويل من مشروع: $name';
+  }
+
+  @override
+  String get projectTransferDestination => 'وجهة التحويل';
+
+  @override
+  String get projectTransferDone => 'تم التحويل بنجاح';
+
+  @override
+  String get projectTransferFunds => 'تحويل لنفسك';
+
+  @override
+  String get projectTransferNoFunds =>
+      'لا يوجد رصيد متاح حاليًا في صندوق المشروع للتحويل.';
+
+  @override
+  String get projectTransferTitle => 'تحويل من صندوق المشروع';
+
+  @override
+  String get projectTransferToMonthly => 'الدورة الشهرية الحالية';
+
+  @override
+  String get projectTransferToMonthlyHint =>
+      'يُضاف كدخل في رصيدك المتاح للشهر الحالي.';
+
+  @override
+  String get projectTransferToSavings => 'الادخار التراكمي';
+
+  @override
+  String get projectTransferToSavingsHint =>
+      'يُضاف مباشرة للادخار التراكمي بدون التأثير على مصروف الشهر.';
+
+  @override
+  String get projectTransferredOut => 'المحول لنفسك';
+
+  @override
+  String get projectsActiveBalanceTotal => 'إجمالي الرصيد في المشاريع النشطة';
+
+  @override
+  String projectsActiveCount(Object count) {
+    return '$count نشط';
+  }
+
+  @override
+  String get projectsActiveTab => 'النشطة';
+
+  @override
+  String get projectsAddTitle => 'مشروع جديد';
+
+  @override
+  String get projectsClientRemainingTotal => 'متبقي عند العملاء';
+
+  @override
+  String get projectsClosedTab => 'المغلقة';
+
+  @override
+  String get projectsEditTitle => 'تعديل المشروع';
+
+  @override
+  String get projectsEmptyBody =>
+      'أنشئ مشروعًا مفتوح المدة لمتابعة الدفعات ومصاريف الشغل وتحويلات الفريق والتحويل لرصيدك الشخصي.';
+
+  @override
+  String get projectsEmptyTitle => 'لا توجد مشاريع بعد';
+
+  @override
+  String get projectsIsolatedNote => 'معزول عن رصيد الرئيسية حتى تقوم بالتحويل';
+
+  @override
+  String get projectsNoActiveBody =>
+      'أضف مشروعًا جديدًا لمتابعة دفعاته ومصاريفه وحصص الشركاء بشكل مستقل عن دورتك الشهرية.';
+
+  @override
+  String get projectsNoActiveTitle => 'لا توجد مشاريع نشطة';
+
+  @override
+  String get projectsNoClosedBody =>
+      'ستظهر المشاريع المنتهية هنا كأرشيف للقراءة فقط.';
+
+  @override
+  String get projectsNoClosedTitle => 'لا توجد مشاريع مغلقة بعد';
+
+  @override
+  String get projectsSwitchProject => 'تبديل المشروع';
+
+  @override
+  String get projectsSwitcherTitle => 'اختر مشروعًا';
+
+  @override
+  String get projectsTeamRemainingTotal => 'متبقي للفريق';
+
+  @override
+  String get projectsTitle => 'المشاريع';
+
+  @override
   String get quickEntryDescriptionHint => 'وصف قصير (اختياري)';
 
   @override
   String get recurringActive => 'نشط';
+
+  @override
+  String recurringActiveCount(Object count) {
+    return '$count نشطة';
+  }
 
   @override
   String get recurringAddTitle => 'معاملة متكررة جديدة';
@@ -770,6 +1213,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recurringDeleted => 'تم حذف المعاملة المتكررة';
+
+  @override
+  String get recurringDueToday => 'اليوم';
+
+  @override
+  String get recurringDueTomorrow => 'غدًا';
 
   @override
   String get recurringEditTitle => 'تعديل معاملة متكررة';
@@ -808,6 +1257,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get recurringMonthlyEstimate => 'التقدير الشهري';
+
+  @override
   String get recurringNeverGenerated => 'لم يُنشأ بعد';
 
   @override
@@ -817,13 +1269,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurringNoDue => 'لا يوجد تاريخ قادم';
 
   @override
+  String get recurringPausedBadge => 'متوقفة';
+
+  @override
   String get recurringPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String get recurringQuickTemplatesTitle => 'ابدأ بسرعة';
+
+  @override
+  String get recurringSaveButton => 'حفظ المعاملة المتكررة';
 
   @override
   String get recurringSaved => 'تم حفظ المعاملة المتكررة';
 
   @override
+  String get recurringScheduleDetails => 'الجدولة وطريقة الدفع';
+
+  @override
   String get recurringStartDate => 'تاريخ البداية';
+
+  @override
+  String get recurringStartNextMonth => 'أول الشهر القادم';
+
+  @override
+  String get recurringStartToday => 'اليوم';
+
+  @override
+  String get recurringStartsToday => 'تبدأ اليوم';
+
+  @override
+  String get recurringTemplateGym => 'الجيم';
+
+  @override
+  String get recurringTemplateInternet => 'الإنترنت';
+
+  @override
+  String get recurringTemplateRent => 'إيجار';
+
+  @override
+  String get recurringTemplateSalary => 'الراتب';
+
+  @override
+  String get recurringTemplateSubscription => 'اشتراك';
 
   @override
   String get recurringTitle => 'المعاملات المتكررة';
@@ -1043,6 +1531,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsCategories => 'التصنيفات';
 
   @override
+  String settingsCategoriesSummary(Object expenseCount, Object incomeCount) {
+    return '$expenseCount مصروف · $incomeCount دخل';
+  }
+
+  @override
   String get settingsCurrency => 'العملة';
 
   @override
@@ -1076,6 +1569,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsManagement => 'الإدارة والتنظيم';
 
   @override
   String get settingsMonthlyBudgetSection => 'المرتب والميزانية الشهرية';
@@ -1251,7 +1747,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionCategory => 'التصنيف';
 
   @override
+  String get transactionCategoryLongPressHint => 'اضغط مطولًا على تصنيف لحذفه';
+
+  @override
   String get transactionDate => 'التاريخ';
+
+  @override
+  String transactionDeleteCategoryConfirm(Object name) {
+    return 'هل تريد حذف تصنيف «$name»؟';
+  }
 
   @override
   String get transactionDescription => 'الوصف (اختياري)';
@@ -1271,6 +1775,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionNotes => 'ملاحظات (اختياري)';
+
+  @override
+  String get transactionOtherItemHint => 'مثال: صيانة، هدية، مصروف خاص...';
+
+  @override
+  String get transactionOtherItemLabel => 'اكتب اسم البند';
 
   @override
   String get transactionPaymentMethod => 'طريقة الدفع';

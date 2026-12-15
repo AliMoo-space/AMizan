@@ -2,7 +2,7 @@
     <!-- Needed by local_auth for the optional biometric app lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application
-        android:label="personal_expense_tracker"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

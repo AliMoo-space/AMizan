@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/period_summary.dart';
-import '../../../budgets/presentation/cubit/budgets_cubit.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../statistics/presentation/cubit/statistics_cubit.dart';
@@ -121,9 +122,18 @@ class _PeriodTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Container(
-        padding: const EdgeInsets.all(16),
         decoration: AppTheme.cardDecoration(context),
-        child: Column(
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onLongPress: () {
+              HapticFeedback.mediumImpact();
+              _deletePeriod(context);
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
@@ -267,14 +277,15 @@ class _PeriodTile extends StatelessWidget {
                     ),
                     color: theme.colorScheme.error,
                   ),
-                  _Row(
-                    label: l10n.periodSavings,
-                    value: Money.format(
-                      summary.totalSavingsMinor,
-                      currencyCode: currencyCode,
+                  if (!period.isActive || summary.effectiveSavingsMinor > 0)
+                    _Row(
+                      label: l10n.periodSavings,
+                      value: Money.format(
+                        summary.effectiveSavingsMinor,
+                        currencyCode: currencyCode,
+                      ),
+                      color: theme.colorScheme.primary,
                     ),
-                    color: theme.colorScheme.primary,
-                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 6),
                     child: Divider(height: 1),
@@ -310,6 +321,9 @@ class _PeriodTile extends StatelessWidget {
             ],
           ],
         ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -336,18 +350,14 @@ class _PeriodTile extends StatelessWidget {
       await statisticsCubit.refresh();
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? l10n.periodOpeningBalanceUpdated
-              : periodErrorMessage(
-                  l10n,
-                  cubit.state.errorCode ?? 'error_generic',
-                ),
-        ),
-      ),
-    );
+    if (ok) {
+      showSuccessSnackBar(context, l10n.periodOpeningBalanceUpdated);
+    } else {
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(l10n, cubit.state.errorCode ?? 'error_generic'),
+      );
+    }
   }
 
   /// Renames the period (name only — dates are never edited).
@@ -363,18 +373,14 @@ class _PeriodTile extends StatelessWidget {
       name: newName,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? l10n.periodRenamed
-              : periodErrorMessage(
-                  l10n,
-                  cubit.state.errorCode ?? 'error_generic',
-                ),
-        ),
-      ),
-    );
+    if (ok) {
+      showSuccessSnackBar(context, l10n.periodRenamed);
+    } else {
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(l10n, cubit.state.errorCode ?? 'error_generic'),
+      );
+    }
   }
 
   /// Deletes the period, in two steps. A period with transactions
@@ -440,30 +446,24 @@ class _PeriodTile extends StatelessWidget {
     final ok = await cubit.deletePeriod(period.id);
     if (!context.mounted) return;
     if (ok) {
-      // Budgets, statistics and transactions cache the period list
-      // and the selected period; reload them so no screen keeps
-      // showing the deleted period. The cubits are read before the
-      // awaits so no BuildContext is used across an async gap.
-      final budgetsCubit = context.read<BudgetsCubit>();
+      // Statistics and transactions cache the period list and the
+      // selected period; reload them so no screen keeps showing the
+      // deleted period. The cubits are read before the awaits so no
+      // BuildContext is used across an async gap.
       final statisticsCubit = context.read<StatisticsCubit>();
       final transactionsCubit = context.read<TransactionsCubit>();
-      await budgetsCubit.load();
       await statisticsCubit.load();
       await transactionsCubit.load();
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? l10n.periodDeleted
-              : periodErrorMessage(
-                  l10n,
-                  cubit.state.errorCode ?? 'error_generic',
-                ),
-        ),
-      ),
-    );
+    if (ok) {
+      showInfoSnackBar(context, l10n.periodDeleted);
+    } else {
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(l10n, cubit.state.errorCode ?? 'error_generic'),
+      );
+    }
   }
 }
 

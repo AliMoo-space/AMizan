@@ -1,5 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+
+import '../../../../core/utils/digits.dart';
 
 /// Dialog to rename a financial period. Only the name ever changes:
 /// dates, balances and status are never edited, because they are
@@ -48,6 +51,9 @@ class _RenamePeriodDialogState extends State<_RenamePeriodDialog> {
         key: _formKey,
         child: TextFormField(
           controller: _nameController,
+          inputFormatters: const <TextInputFormatter>[
+            DigitNormalizingFormatter(),
+          ],
           decoration: InputDecoration(
             labelText: l10n.periodName,
           ),

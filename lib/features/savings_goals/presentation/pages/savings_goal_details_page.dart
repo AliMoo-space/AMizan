@@ -296,9 +296,7 @@ class SavingsGoalDetailsPage extends StatelessWidget {
       existing: current,
     );
     if (saved == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.savingsGoalSaved)));
+      showSuccessSnackBar(context, l10n.savingsGoalSaved);
     }
   }
 
@@ -330,9 +328,7 @@ class SavingsGoalDetailsPage extends StatelessWidget {
     final ok = await cubit.deleteGoal(goal.id);
     if (!context.mounted) return;
     if (ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.savingsGoalDeleted)));
+      showInfoSnackBar(context, l10n.savingsGoalDeleted);
       Navigator.of(context).pop();
     } else {
       showErrorSnackBar(
@@ -389,11 +385,19 @@ class _MovementRow extends StatelessWidget {
                       ? l10n.savingsMovementDeposit
                       : l10n.savingsMovementWithdraw,
                 ),
-                if (movement.note != null) Text(movement.note!),
+                if (movement.note != null)
+                  Text(
+                    movement.note!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 Text(
                   '${AppDates.format(dateFormat, movement.createdAt)} · '
                   '${AppDates.format(timeFormat, movement.createdAt)}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

@@ -6,7 +6,7 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-/// The app's local database (Drift + SQLite, schema v2).
+/// The app's local database (Drift + SQLite, schema v3).
 ///
 /// All money is stored in minor units and all dates as [DateTime].
 /// Migrations must preserve user data; never drop tables on upgrade.
@@ -15,7 +15,9 @@ part 'app_database.g.dart';
     FinancialPeriods,
     Transactions,
     Categories,
-    Budgets,
+    Projects,
+    ProjectMembers,
+    ProjectEntries,
     SavingsGoals,
     GoalMovements,
     RecurringTransactions,
@@ -66,10 +68,47 @@ class AppDatabase extends _$AppDatabase {
         'CREATE UNIQUE INDEX payment_methods_name_unique '
         'ON payment_methods (name)',
       );
+      await customStatement(
+        'CREATE INDEX project_members_project_idx '
+        'ON project_members (project_id)',
+      );
+      await customStatement(
+        'CREATE INDEX project_entries_project_idx '
+        'ON project_entries (project_id)',
+      );
+      await customStatement(
+        'CREATE INDEX project_entries_member_idx '
+        'ON project_entries (member_id)',
+      );
+      await customStatement(
+        'CREATE INDEX project_entries_date_idx '
+        'ON project_entries (date)',
+      );
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
         await m.addColumn(financialPeriods, financialPeriods.budgetMinor);
+      }
+      if (from < 3) {
+        await m.createTable(projects);
+        await m.createTable(projectMembers);
+        await m.createTable(projectEntries);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS project_members_project_idx '
+          'ON project_members (project_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS project_entries_project_idx '
+          'ON project_entries (project_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS project_entries_member_idx '
+          'ON project_entries (member_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS project_entries_date_idx '
+          'ON project_entries (date)',
+        );
       }
     },
     beforeOpen: (OpeningDetails details) async {

@@ -31,13 +31,16 @@ abstract class CategoryRepository {
     required int color,
   });
 
-  /// Deletes a category. When transactions still use it, they must be
-  /// moved first: pass [moveTransactionsToId] (a category of the same
-  /// type) and the move and the delete happen in one database
-  /// transaction. Fails with [ValidationFailure] when transactions
-  /// exist and no replacement is given.
+  /// Deletes a category. When transactions or recurring rules still use
+  /// it, they must be moved first: pass [moveTransactionsToId] (a
+  /// category of the same type) and the move and the delete happen in
+  /// one database transaction. Fails with [ValidationFailure] when
+  /// usages exist and no replacement is given.
   Future<void> deleteCategory(int id, {int? moveTransactionsToId});
 
   /// How many transactions currently use this category.
   Future<int> countTransactionsForCategory(int categoryId);
+
+  /// How many recurring transaction rules currently use this category.
+  Future<int> countRecurringForCategory(int categoryId);
 }
