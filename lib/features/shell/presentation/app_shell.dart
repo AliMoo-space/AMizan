@@ -5,6 +5,7 @@ import 'package:amizan/l10n/app_localizations.dart';
 import '../../../core/di/injection.dart';
 import '../../../domain/repositories/recurring_repository.dart';
 import '../../../domain/usecases/periods/process_overdue_periods.dart';
+import '../../common/widgets/app_brand_splash.dart';
 import '../../common/widgets/app_snack_bar.dart';
 import '../../categories/presentation/cubit/categories_cubit.dart';
 import '../../categories/presentation/cubit/categories_state.dart';
@@ -45,6 +46,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  late final bool _showBrandSplash;
 
   /// The last wipe the shell already reacted to, so a later restore
   /// (which also reloads the cubits) does not send the user home
@@ -55,6 +57,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Skip the splash when biometric lock already gated cold launch so
+    // returning from fingerprint/Face ID lands directly on the dashboard.
+    bool biometricEnabled = false;
+    try {
+      biometricEnabled =
+          context.read<SettingsCubit>().state.settings.biometricLockEnabled;
+    } catch (_) {
+      biometricEnabled = false;
+    }
+    _showBrandSplash = !biometricEnabled;
   }
 
   @override
@@ -97,12 +109,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocListener<DataManagementCubit, DataManagementState>(
-      listenWhen:
-          (DataManagementState previous, DataManagementState current) =>
-              (previous.restoredAt != current.restoredAt &&
-                  current.restoredAt != null) ||
-              (previous.clearedAt != current.clearedAt &&
-                  current.clearedAt != null),
+      listenWhen: (DataManagementState previous, DataManagementState current) =>
+          (previous.restoredAt != current.restoredAt &&
+              current.restoredAt != null) ||
+          (previous.clearedAt != current.clearedAt &&
+              current.clearedAt != null),
       listener: (BuildContext context, DataManagementState state) {
         // A restore or a wipe replaces the whole database, so every
         // cubit reloads from scratch; otherwise the screens would
@@ -132,8 +143,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         listener: (BuildContext context, CategoriesState state) {
           context.read<StatisticsCubit>().refresh();
           context.read<TransactionsCubit>().pruneDeletedCategoryFilter(
-            state.categories.map((c) => c.id).toSet(),
-          );
+                state.categories.map((c) => c.id).toSet(),
+              );
           try {
             context.read<RecurringCubit>().refresh();
           } catch (_) {
@@ -141,95 +152,99 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           }
         },
         child: BlocListener<TransactionsCubit, TransactionsState>(
-      listenWhen:
-          (TransactionsState previous, TransactionsState current) =>
+          listenWhen: (TransactionsState previous, TransactionsState current) =>
               previous.transactions != current.transactions,
-      listener: (BuildContext context, TransactionsState state) {
-        context.read<PeriodsCubit>().refresh();
-        context.read<StatisticsCubit>().refresh();
-      },
-      child: Scaffold(
-        body: IndexedStack(
-          index: _currentIndex,
-          children: <Widget>[
-            HomePage(
-              onViewAllTransactions: () =>
-                  setState(() => _currentIndex = 1),
-            ),
-            const TransactionsPage(),
-            const StatisticsPage(),
-            const ProjectsView(),
-            const SettingsPage(),
-          ],
-        ),
-        floatingActionButton: _currentIndex == 0
-            ? FloatingActionButton.extended(
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                elevation: Theme.of(context).brightness == Brightness.dark
-                    ? 0
-                    : 3,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+          listener: (BuildContext context, TransactionsState state) {
+            context.read<PeriodsCubit>().refresh();
+            context.read<StatisticsCubit>().refresh();
+          },
+          child: AppBrandSplash(
+            enabled: _showBrandSplash,
+            child: Scaffold(
+              body: IndexedStack(
+                index: _currentIndex,
+                children: <Widget>[
+                  HomePage(
+                    onViewAllTransactions: () =>
+                        setState(() => _currentIndex = 1),
+                  ),
+                  const TransactionsPage(),
+                  const StatisticsPage(),
+                  const ProjectsView(),
+                  const SettingsPage(),
+                ],
+              ),
+              floatingActionButton: _currentIndex == 0
+                  ? FloatingActionButton.extended(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                      elevation: Theme.of(context).brightness == Brightness.dark
+                          ? 0
+                          : 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      onPressed: () async {
+                        final saved =
+                            await showAddEditTransactionSheet(context);
+                        if (saved == true && context.mounted) {
+                          showSuccessSnackBar(context, l10n.transactionsSaved);
+                        }
+                      },
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(
+                        l10n.transactionAddTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    )
+                  : null,
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.centerFloat,
+              bottomNavigationBar: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                        color: Theme.of(context).dividerColor, width: 1.2),
+                  ),
                 ),
-                onPressed: () async {
-                  final saved = await showAddEditTransactionSheet(context);
-                  if (saved == true && context.mounted) {
-                    showSuccessSnackBar(context, l10n.transactionsSaved);
-                  }
-                },
-                icon: const Icon(Icons.add_rounded),
-                label: Text(
-                  l10n.transactionAddTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                child: NavigationBar(
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected: (int index) {
+                    setState(() => _currentIndex = index);
+                  },
+                  destinations: <NavigationDestination>[
+                    NavigationDestination(
+                      icon: const Icon(Icons.home_outlined),
+                      selectedIcon: const Icon(Icons.home_rounded),
+                      label: l10n.navHome,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      selectedIcon: const Icon(Icons.receipt_long_rounded),
+                      label: l10n.navTransactions,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.bar_chart_outlined),
+                      selectedIcon: const Icon(Icons.bar_chart_rounded),
+                      label: l10n.navStatistics,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.work_outline_rounded),
+                      selectedIcon: const Icon(Icons.work_rounded),
+                      label: l10n.navProjects,
+                    ),
+                    NavigationDestination(
+                      icon: const Icon(Icons.settings_outlined),
+                      selectedIcon: const Icon(Icons.settings_rounded),
+                      label: l10n.navSettings,
+                    ),
+                  ],
                 ),
-              )
-            : null,
-        floatingActionButtonLocation:
-            FloatingActionButtonLocation.centerFloat,
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: Theme.of(context).dividerColor, width: 1),
+              ),
             ),
-          ),
-          child: NavigationBar(
-            selectedIndex: _currentIndex,
-            onDestinationSelected: (int index) {
-              setState(() => _currentIndex = index);
-            },
-            destinations: <NavigationDestination>[
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
-                label: l10n.navHome,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.receipt_long_outlined),
-                selectedIcon: const Icon(Icons.receipt_long_rounded),
-                label: l10n.navTransactions,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.bar_chart_outlined),
-                selectedIcon: const Icon(Icons.bar_chart_rounded),
-                label: l10n.navStatistics,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.work_outline_rounded),
-                selectedIcon: const Icon(Icons.work_rounded),
-                label: l10n.navProjects,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
-                selectedIcon: const Icon(Icons.settings_rounded),
-                label: l10n.navSettings,
-              ),
-            ],
           ),
         ),
       ),
-    ),
-    ),
     );
   }
 }

@@ -1,10 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:amizan/core/constants/app_constants.dart';
+import 'package:amizan/core/theme/app_theme.dart';
 import 'package:amizan/data/database/app_database.dart';
 import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/savings_repository_impl.dart';
 import 'package:amizan/data/repositories/transaction_repository_impl.dart';
 import 'package:amizan/domain/entities/category.dart';
 import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/features/statistics/presentation/widgets/statistics_palette.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_helpers.dart';
 
@@ -152,6 +157,102 @@ void main() {
       await tester.drag(list, const Offset(0, -400));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets(
+      'tapping a category row highlights it inside the donut center and '
+      'tapping again resets to total expenses', (WidgetTester tester) async {
+    db = await pumpTestApp(tester, seed: seedTwoPeriods);
+    addTearDown(() => tearDownTestApp(db));
+
+    await tester.tap(find.text('الإحصائيات'));
+    await tester.pumpAndSettle();
+
+    // Before tapping, Food appears once (in the category breakdown row).
+    expect(find.text('Food'), findsOneWidget);
+
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+    // Selected category name is now also shown in the donut center readout.
+    expect(find.text('Food'), findsNWidgets(2));
+
+    await tester.tap(find.text('Food').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Food'), findsOneWidget);
+  });
+
+  testWidgets('dark theme with savings goals scrolls cleanly on 360x640 phone',
+      (WidgetTester tester) async {
+    Future<void> seedWithSavings(AppDatabase database) async {
+      await seedTwoPeriods(database);
+      final savings = SavingsRepositoryImpl(database);
+      final goal = await savings.createGoal(
+        name: 'Emergency',
+        targetMinor: 1000000,
+      );
+      await savings.deposit(goalId: goal.id, amountMinor: 250000);
+    }
+
+    db = await pumpTestApp(tester, seed: seedWithSavings);
+    addTearDown(() => tearDownTestApp(db));
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.prefsThemeKey, 'dark');
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('داكن'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الإحصائيات'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final list = find.byType(ListView).first;
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(list, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets(
+      'StatisticsPalette assigns distinct vivid colors even when stored '
+      'category colors collide', (WidgetTester tester) async {
+    for (final theme in <ThemeData>[AppTheme.light, AppTheme.dark]) {
+      late BuildContext captured;
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey<Brightness>(theme.brightness),
+          theme: theme,
+          home: Builder(
+            builder: (BuildContext context) {
+              captured = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final colors = StatisticsPalette.vividCategoryColors(
+        captured,
+        const <int>[0xFF315F7D, 0xFF315F7D, 0xFF315F7D, 0xFF808080],
+      );
+      expect(colors.toSet().length, 4);
+
+      for (final color in colors) {
+        final fg = StatisticsPalette.foregroundOn(color);
+        final l1 = color.computeLuminance();
+        final l2 = fg.computeLuminance();
+        final contrast =
+            ((l1 > l2 ? l1 : l2) + 0.05) / ((l1 > l2 ? l2 : l1) + 0.05);
+        expect(contrast, greaterThanOrEqualTo(3.5));
+      }
     }
   });
 }

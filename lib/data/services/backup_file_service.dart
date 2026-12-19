@@ -81,7 +81,10 @@ class BackupFileServiceImpl implements BackupFileService {
       final file = File('${dir.path}/$fileName');
       await file.writeAsString(content, encoding: utf8);
       await SharePlus.instance.share(
-        ShareParams(files: <XFile>[XFile(file.path)]),
+        ShareParams(
+          files: <XFile>[XFile(file.path)],
+          subject: 'AMizan Backup',
+        ),
       );
     } on Exception {
       throw const FileFailure('backup_file_error');

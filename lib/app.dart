@@ -29,15 +29,15 @@ class ExpenseTrackerApp extends StatelessWidget {
           ],
           localeResolutionCallback:
               (Locale? locale, Iterable<Locale> supported) {
-                if (locale != null &&
-                    supported.any(
-                      (Locale l) => l.languageCode == locale.languageCode,
-                    )) {
-                  return locale;
-                }
-                // Default to Arabic when the device locale is unsupported.
-                return const Locale('ar');
-              },
+            if (locale != null &&
+                supported.any(
+                  (Locale l) => l.languageCode == locale.languageCode,
+                )) {
+              return locale;
+            }
+            // Default to Arabic when the device locale is unsupported.
+            return const Locale('ar');
+          },
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: state.themeMode,
@@ -45,10 +45,12 @@ class ExpenseTrackerApp extends StatelessWidget {
             return GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: child ?? const SizedBox.shrink(),
+              // Fix: Wrap root Navigator in AppLockGate so pushed routes and
+              // dialogs are also covered when the app locks on resume.
+              child: AppLockGate(child: child ?? const SizedBox.shrink()),
             );
           },
-          home: const AppLockGate(child: AppShell()),
+          home: const AppShell(),
         );
       },
     );

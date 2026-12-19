@@ -102,9 +102,7 @@ void main() {
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 1000000,
     );
-    final foodId = await db
-        .into(db.categories)
-        .insert(
+    final foodId = await db.into(db.categories).insert(
           CategoriesCompanion.insert(
             name: 'Food',
             type: 'expense',
@@ -112,9 +110,7 @@ void main() {
             color: 0xFF0F766E,
           ),
         );
-    final salaryId = await db
-        .into(db.categories)
-        .insert(
+    final salaryId = await db.into(db.categories).insert(
           CategoriesCompanion.insert(
             name: 'Salary',
             type: 'income',
@@ -148,20 +144,27 @@ void main() {
     expect(find.text('تصدير المعاملات (CSV)'), findsOneWidget);
     expect(find.text('حول التطبيق'), findsOneWidget);
     expect(find.text('AMizan'), findsOneWidget);
-    expect(find.text('تطوير علي محمد'), findsOneWidget);
+    expect(find.text('تطوير Ali Mohamed'), findsOneWidget);
     expect(find.text('مطوّر Flutter'), findsOneWidget);
+    expect(find.text('ali-mohamed-portfolio-pi.vercel.app'), findsOneWidget);
+    expect(find.text('linkedin.com/in/ali-flutter-dev'), findsOneWidget);
+    expect(find.text('github.com/AliMoo-space'), findsOneWidget);
     expect(find.text('الخصوصية'), findsOneWidget);
     expect(find.text('منطقة الخطر'), findsOneWidget);
     expect(find.text('مسح كل البيانات'), findsOneWidget);
   });
 
-  testWidgets('about section displays AMizan branding and developer credit in English',
+  testWidgets(
+      'about section displays AMizan branding and developer credit in English',
       (WidgetTester tester) async {
     await pumpPage(tester, locale: const Locale('en'));
     expect(find.text('About the app'), findsOneWidget);
     expect(find.text('AMizan'), findsOneWidget);
     expect(find.text('Developed by Ali Mohamed'), findsOneWidget);
     expect(find.text('Flutter Developer'), findsOneWidget);
+    expect(find.text('ali-mohamed-portfolio-pi.vercel.app'), findsOneWidget);
+    expect(find.text('linkedin.com/in/ali-flutter-dev'), findsOneWidget);
+    expect(find.text('github.com/AliMoo-space'), findsOneWidget);
   });
 
   testWidgets('exporting a backup saves valid JSON', (

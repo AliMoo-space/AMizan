@@ -33,7 +33,16 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.settingsTitle),
+        actions: <Widget>[
+          IconButton(
+            tooltip: l10n.aboutSheetTooltip,
+            icon: const Icon(Icons.info_outline_rounded),
+            onPressed: () => showAppAboutSheet(context),
+          ),
+        ],
+      ),
       body: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (BuildContext context, SettingsState state) {
           final cubit = context.read<SettingsCubit>();
@@ -73,11 +82,9 @@ class SettingsPage extends StatelessWidget {
                   },
                   child: Column(
                     children: <Widget>[
-                      for (
-                        var i = 0;
-                        i < AppConstants.supportedCurrencyCodes.length;
-                        i++
-                      ) ...<Widget>[
+                      for (var i = 0;
+                          i < AppConstants.supportedCurrencyCodes.length;
+                          i++) ...<Widget>[
                         RadioListTile<String>(
                           title: Text(
                             _currencyLabel(
@@ -152,8 +159,8 @@ class SettingsPage extends StatelessWidget {
                   title: Text(
                     l10n.settingsDefaultOpeningBalance,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                          fontWeight: FontWeight.w500,
+                        ),
                   ),
                   subtitle: Text(
                     '${Money.format(state.defaultOpeningBalanceMinor, currencyCode: state.currencyCode)}\n'
@@ -223,8 +230,7 @@ class SettingsPage extends StatelessWidget {
                     _NavTile(
                       icon: Icons.event_repeat_outlined,
                       title: l10n.settingsRecurring,
-                      subtitle:
-                          activeRecurringCount != null &&
+                      subtitle: activeRecurringCount != null &&
                               activeRecurringCount > 0
                           ? l10n.recurringActiveCount(activeRecurringCount)
                           : null,
@@ -314,12 +320,12 @@ class SettingsPage extends StatelessWidget {
   }
 
   String _currencyLabel(AppLocalizations l10n, String code) => switch (code) {
-    'EGP' => l10n.currencyNameEGP,
-    'USD' => l10n.currencyNameUSD,
-    'EUR' => l10n.currencyNameEUR,
-    'GBP' => l10n.currencyNameGBP,
-    _ => code,
-  };
+        'EGP' => l10n.currencyNameEGP,
+        'USD' => l10n.currencyNameUSD,
+        'EUR' => l10n.currencyNameEUR,
+        'GBP' => l10n.currencyNameGBP,
+        _ => code,
+      };
 }
 
 class _SettingsCard extends StatelessWidget {

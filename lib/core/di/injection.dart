@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/external_link_service.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/backup_repository_impl.dart';
 import '../../data/repositories/category_repository_impl.dart';
@@ -63,9 +64,13 @@ Future<void> setupLocator({
   SharedPreferences? sharedPreferences,
   AppDatabase? appDatabase,
   BiometricLockService? biometricLockService,
+  ExternalLinkService? externalLinkService,
 }) async {
   final prefs = sharedPreferences ?? await SharedPreferences.getInstance();
   getIt.registerSingleton<SharedPreferences>(prefs);
+  getIt.registerLazySingleton<ExternalLinkService>(
+    () => externalLinkService ?? PlatformExternalLinkService(),
+  );
   getIt.registerLazySingleton<AppDatabase>(
     () => appDatabase ?? AppDatabase(),
   );

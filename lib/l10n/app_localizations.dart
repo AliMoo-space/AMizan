@@ -98,6 +98,24 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
+  /// No description provided for @aboutDeveloperBuiltByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BUILT BY'**
+  String get aboutDeveloperBuiltByLabel;
+
+  /// No description provided for @aboutDeveloperByline.
+  ///
+  /// In en, this message translates to:
+  /// **'by Ali Mohamed'**
+  String get aboutDeveloperByline;
+
+  /// No description provided for @aboutDeveloperConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect & Links'**
+  String get aboutDeveloperConnectTitle;
+
   /// No description provided for @aboutDeveloperCredit.
   ///
   /// In en, this message translates to:
@@ -109,6 +127,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flutter Developer'**
   String get aboutDeveloperRole;
+
+  /// No description provided for @aboutLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} link copied'**
+  String aboutLinkCopied(Object label);
+
+  /// No description provided for @aboutLinkGitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get aboutLinkGitHub;
+
+  /// No description provided for @aboutLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open · Hold to copy'**
+  String get aboutLinkHint;
+
+  /// No description provided for @aboutLinkLinkedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'LinkedIn'**
+  String get aboutLinkLinkedIn;
+
+  /// No description provided for @aboutLinkPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get aboutLinkPortfolio;
+
+  /// No description provided for @aboutShareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share AMizan'**
+  String get aboutShareApp;
+
+  /// No description provided for @aboutShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try AMizan — an offline-first personal finance & projects tracker by Ali Mohamed.\nPortfolio: https://ali-mohamed-portfolio-pi.vercel.app'**
+  String get aboutShareMessage;
+
+  /// No description provided for @aboutSheetTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'About AMizan & developer'**
+  String get aboutSheetTooltip;
+
+  /// No description provided for @aboutSplashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Private offline-first finance tracker'**
+  String get aboutSplashTagline;
 
   /// No description provided for @accumulatedSavings.
   ///

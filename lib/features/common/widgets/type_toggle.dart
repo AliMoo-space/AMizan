@@ -90,6 +90,7 @@ class _TypeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final foreground =
         selected ? activeColor : theme.colorScheme.onSurfaceVariant;
     return Material(
@@ -100,9 +101,9 @@ class _TypeOption extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
           color: selected
-              ? activeColor.withValues(alpha: 0.45)
-              : Colors.transparent,
-          width: 1.2,
+              ? activeColor.withValues(alpha: isDark ? 0.72 : 0.60)
+              : theme.colorScheme.outlineVariant,
+          width: selected ? 1.4 : 1.2,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -124,7 +125,8 @@ class _TypeOption extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: foreground,
-                      fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight:
+                          selected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
                 ),

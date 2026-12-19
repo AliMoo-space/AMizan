@@ -9,10 +9,49 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get aboutDeveloperBuiltByLabel => 'BUILT BY';
+
+  @override
+  String get aboutDeveloperByline => 'by Ali Mohamed';
+
+  @override
+  String get aboutDeveloperConnectTitle => 'Connect & Links';
+
+  @override
   String get aboutDeveloperCredit => 'Developed by Ali Mohamed';
 
   @override
   String get aboutDeveloperRole => 'Flutter Developer';
+
+  @override
+  String aboutLinkCopied(Object label) {
+    return '$label link copied';
+  }
+
+  @override
+  String get aboutLinkGitHub => 'GitHub';
+
+  @override
+  String get aboutLinkHint => 'Tap to open · Hold to copy';
+
+  @override
+  String get aboutLinkLinkedIn => 'LinkedIn';
+
+  @override
+  String get aboutLinkPortfolio => 'Portfolio';
+
+  @override
+  String get aboutShareApp => 'Share AMizan';
+
+  @override
+  String get aboutShareMessage =>
+      'Try AMizan — an offline-first personal finance & projects tracker by Ali Mohamed.\nPortfolio: https://ali-mohamed-portfolio-pi.vercel.app';
+
+  @override
+  String get aboutSheetTooltip => 'About AMizan & developer';
+
+  @override
+  String get aboutSplashTagline => 'Private offline-first finance tracker';
 
   @override
   String get accumulatedSavings => 'Accumulated savings';

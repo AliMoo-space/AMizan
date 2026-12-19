@@ -1,5 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:amizan/app.dart';
+import 'package:amizan/core/theme/app_theme.dart';
 import 'package:amizan/core/utils/money.dart';
 import 'package:amizan/data/database/app_database.dart';
 import 'package:amizan/data/repositories/category_repository_impl.dart';
@@ -7,7 +10,9 @@ import 'package:amizan/data/repositories/period_repository_impl.dart';
 import 'package:amizan/data/repositories/transaction_repository_impl.dart';
 import 'package:amizan/domain/entities/category.dart';
 import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:amizan/features/transactions/presentation/widgets/add_edit_transaction_sheet.dart';
+import 'package:amizan/features/transactions/presentation/widgets/transaction_tile.dart';
 
 import '../../test_helpers.dart';
 
@@ -140,10 +145,12 @@ void main() {
       expect(find.byType(AddEditTransactionSheet), findsOneWidget);
 
       // Enter amount using Arabic digits (normalized to Western 250) and pick Food.
-      final amountField = find.descendant(
-        of: find.byType(AddEditTransactionSheet),
-        matching: find.byType(EditableText),
-      ).first;
+      final amountField = find
+          .descendant(
+            of: find.byType(AddEditTransactionSheet),
+            matching: find.byType(EditableText),
+          )
+          .first;
       await tester.enterText(amountField, '٢٥٠');
       await tester.pumpAndSettle();
       expect(find.text('250'), findsOneWidget);
@@ -218,10 +225,12 @@ void main() {
       findsNothing,
     );
 
-    final amountField = find.descendant(
-      of: find.byType(AddEditTransactionSheet),
-      matching: find.byType(EditableText),
-    ).first;
+    final amountField = find
+        .descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.byType(EditableText),
+        )
+        .first;
     await tester.enterText(amountField, '5000');
     await tester.tap(
       find.descendant(
@@ -362,10 +371,12 @@ void main() {
       );
 
       // Selecting a pinned income category ("الراتب") and saving persists it.
-      final incomeAmount = find.descendant(
-        of: find.byType(AddEditTransactionSheet),
-        matching: find.byType(EditableText),
-      ).first;
+      final incomeAmount = find
+          .descendant(
+            of: find.byType(AddEditTransactionSheet),
+            matching: find.byType(EditableText),
+          )
+          .first;
       await tester.enterText(incomeAmount, '5000');
       await tester.tap(find.text('الراتب'));
       await tester.pumpAndSettle();
@@ -373,7 +384,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final allTx = await TransactionRepositoryImpl(db).getAllTransactions();
-      expect(allTx.any((t) => t.title == 'الراتب' && t.amountMinor == 500000), isTrue);
+      expect(allTx.any((t) => t.title == 'الراتب' && t.amountMinor == 500000),
+          isTrue);
     },
   );
 
@@ -447,7 +459,8 @@ void main() {
     expect(find.text('Coffee shop'), findsOneWidget);
   });
 
-  testWidgets('categories page shows unified preset sections with '
+  testWidgets(
+      'categories page shows unified preset sections with '
       'create actions', (WidgetTester tester) async {
     db = await pumpTestApp(tester);
     await tester.pumpAndSettle();
@@ -506,7 +519,8 @@ void main() {
     expect(find.text('Test lunch'), findsOneWidget);
   });
 
-  testWidgets('add flow creates a payment method inline under additional details',
+  testWidgets(
+      'add flow creates a payment method inline under additional details',
       (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodOnly);
     await tester.pumpAndSettle();
@@ -544,7 +558,8 @@ void main() {
     expect(find.text('Test lunch'), findsOneWidget);
   });
 
-  testWidgets('modal bottom sheet does not overflow on a 360x640 phone screen '
+  testWidgets(
+      'modal bottom sheet does not overflow on a 360x640 phone screen '
       'in Arabic RTL', (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodOnly);
     await tester.pumpAndSettle();
@@ -566,7 +581,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('modal bottom sheet does not overflow on a 360x640 phone screen '
+  testWidgets(
+      'modal bottom sheet does not overflow on a 360x640 phone screen '
       'in English LTR', (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodOnly, localeCode: 'en');
     await tester.pumpAndSettle();
@@ -623,7 +639,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Before closing: Available = 2,000, Accumulated = 0, Total Funds = 2,000.
-      expect(find.text(Money.format(200000, currencyCode: 'EGP')), findsWidgets);
+      expect(
+          find.text(Money.format(200000, currencyCode: 'EGP')), findsWidgets);
 
       // Open Add Transaction modal: only Expense and Income options are offered.
       await tester.tap(find.text('Add transaction'));
@@ -730,9 +747,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Summary bar shows Income 500, Expenses 8,000 (NOT 10,000), Savings 2,000.
-      expect(find.text(Money.format(50000, currencyCode: 'EGP')), findsOneWidget);
-      expect(find.text(Money.format(800000, currencyCode: 'EGP')), findsOneWidget);
-      expect(find.text(Money.format(200000, currencyCode: 'EGP')), findsOneWidget);
+      expect(
+          find.text(Money.format(50000, currencyCode: 'EGP')), findsOneWidget);
+      expect(
+          find.text(Money.format(800000, currencyCode: 'EGP')), findsOneWidget);
+      expect(
+          find.text(Money.format(200000, currencyCode: 'EGP')), findsOneWidget);
       expect(find.text('Design gig'), findsOneWidget);
       expect(find.text('Rent & food'), findsOneWidget);
       expect(find.text('Jan transfer'), findsOneWidget);
@@ -758,6 +778,54 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'transactions day cards update immediately when switching from light to '
+    'dark mode and back while kept alive in AppShell',
+    (WidgetTester tester) async {
+      db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
+      await tester.pumpAndSettle();
+
+      // Open Transactions tab in light mode first so ListView.builder mounts.
+      await tester.tap(find.text('المعاملات'));
+      await tester.pumpAndSettle();
+
+      Color dayCardColor() {
+        final tileFinder = find.widgetWithText(TransactionTile, 'Lunch').last;
+        final cardContainer = tester.widget<Container>(
+          find.ancestor(of: tileFinder, matching: find.byType(Container)).first,
+        );
+        return (cardContainer.decoration! as BoxDecoration).color!;
+      }
+
+      expect(dayCardColor(), AppTheme.surface);
+
+      // Switch to dark mode while TransactionsPage is offstage in IndexedStack.
+      await tester.tap(find.text('الإعدادات'));
+      await tester.pumpAndSettle();
+      final ctx = tester.element(find.byType(ExpenseTrackerApp));
+      await tester.runAsync(
+        () => ctx.read<SettingsCubit>().setThemeMode(ThemeMode.dark),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('المعاملات'));
+      await tester.pumpAndSettle();
+      expect(dayCardColor(), AppTheme.surfaceDark);
+
+      // Switch back to light mode and verify cards return to light surface.
+      await tester.tap(find.text('الإعدادات'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => ctx.read<SettingsCubit>().setThemeMode(ThemeMode.light),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('المعاملات'));
+      await tester.pumpAndSettle();
+      expect(dayCardColor(), AppTheme.surface);
     },
   );
 }

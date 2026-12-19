@@ -49,27 +49,27 @@ class TransactionsPage extends StatelessWidget {
                     context.read<TransactionsCubit>().setSort(sort),
                 itemBuilder: (BuildContext context) =>
                     <PopupMenuEntry<TransactionSort>>[
-                      _sortItem(
-                        l10n.transactionsSortDateDesc,
-                        TransactionSort.dateDesc,
-                        state.filter.sort,
-                      ),
-                      _sortItem(
-                        l10n.transactionsSortDateAsc,
-                        TransactionSort.dateAsc,
-                        state.filter.sort,
-                      ),
-                      _sortItem(
-                        l10n.transactionsSortAmountDesc,
-                        TransactionSort.amountDesc,
-                        state.filter.sort,
-                      ),
-                      _sortItem(
-                        l10n.transactionsSortAmountAsc,
-                        TransactionSort.amountAsc,
-                        state.filter.sort,
-                      ),
-                    ],
+                  _sortItem(
+                    l10n.transactionsSortDateDesc,
+                    TransactionSort.dateDesc,
+                    state.filter.sort,
+                  ),
+                  _sortItem(
+                    l10n.transactionsSortDateAsc,
+                    TransactionSort.dateAsc,
+                    state.filter.sort,
+                  ),
+                  _sortItem(
+                    l10n.transactionsSortAmountDesc,
+                    TransactionSort.amountDesc,
+                    state.filter.sort,
+                  ),
+                  _sortItem(
+                    l10n.transactionsSortAmountAsc,
+                    TransactionSort.amountAsc,
+                    state.filter.sort,
+                  ),
+                ],
               );
             },
           ),
@@ -141,84 +141,33 @@ class TransactionsPage extends StatelessWidget {
                                 incomeMinor: totalIncomeMinor,
                                 expenseMinor: totalExpenseMinor,
                                 savingsMinor: totalSavingsMinor,
-                                showSavings:
-                                    totalSavingsMinor > 0 ||
-                                    state.filter.type == TransactionType.savings,
+                                showSavings: totalSavingsMinor > 0 ||
+                                    state.filter.type ==
+                                        TransactionType.savings,
                                 currencyCode: currencyCode,
                               ),
                             );
                           }
                           final group = groups[index - 1];
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              DayHeader(
-                                day: group.day,
-                                netMinor: group.netMinor,
-                                currencyCode: currencyCode,
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                child: Container(
-                                  decoration: AppTheme.cardDecoration(context),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: Material(
-                                    type: MaterialType.transparency,
-                                    child: Column(
-                                      children: <Widget>[
-                                        for (
-                                          var i = 0;
-                                          i < group.transactions.length;
-                                          i++
-                                        )
-                                          TransactionTile(
-                                            transaction: group.transactions[i],
-                                            category: categories
-                                                .where(
-                                                  (c) =>
-                                                      c.id ==
-                                                      group
-                                                          .transactions[i]
-                                                          .categoryId,
-                                                )
-                                                .firstOrNull,
-                                            paymentMethod: methods
-                                                .where(
-                                                  (m) =>
-                                                      m.id ==
-                                                      group
-                                                          .transactions[i]
-                                                          .paymentMethodId,
-                                                )
-                                                .firstOrNull,
-                                            currencyCode: currencyCode,
-                                            showDivider:
-                                                i <
-                                                group.transactions.length - 1,
-                                            onTap: () =>
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute<void>(
-                                                    builder: (_) =>
-                                                        TransactionDetailsPage(
-                                                          transaction: group
-                                                              .transactions[i],
-                                                        ),
-                                                  ),
-                                                ),
-                                            onLongPress: () =>
-                                                _confirmDeleteTransaction(
-                                                  context,
-                                                  group.transactions[i],
-                                                ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
+                          // Fix: Render each day group in a dedicated widget so
+                          // AppTheme.cardDecoration subscribes to Theme.of(context)
+                          // and updates immediately on Light <-> Dark switches
+                          // instead of staying cached inside ListView.builder.
+                          return _DayTransactionsSection(
+                            group: group,
+                            categories: categories,
+                            methods: methods,
+                            currencyCode: currencyCode,
+                            onTapTransaction: (Transaction transaction) =>
+                                Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TransactionDetailsPage(
+                                  transaction: transaction,
                                 ),
                               ),
-                            ],
+                            ),
+                            onLongPressTransaction: (Transaction transaction) =>
+                                _confirmDeleteTransaction(context, transaction),
                           );
                         },
                       ),
@@ -279,16 +228,82 @@ class TransactionsPage extends StatelessWidget {
     String label,
     TransactionSort value,
     TransactionSort current,
-  ) => PopupMenuItem<TransactionSort>(
-    value: value,
-    child: Row(
+  ) =>
+      PopupMenuItem<TransactionSort>(
+        value: value,
+        child: Row(
+          children: <Widget>[
+            if (value == current) const Icon(Icons.check, size: 18),
+            if (value == current) const SizedBox(width: 8),
+            Text(label),
+          ],
+        ),
+      );
+}
+
+class _DayTransactionsSection extends StatelessWidget {
+  const _DayTransactionsSection({
+    required this.group,
+    required this.categories,
+    required this.methods,
+    required this.currencyCode,
+    required this.onTapTransaction,
+    required this.onLongPressTransaction,
+  });
+
+  final DayGroup group;
+  final List<Category> categories;
+  final List<PaymentMethod> methods;
+  final String currencyCode;
+  final ValueChanged<Transaction> onTapTransaction;
+  final ValueChanged<Transaction> onLongPressTransaction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (value == current) const Icon(Icons.check, size: 18),
-        if (value == current) const SizedBox(width: 8),
-        Text(label),
+        DayHeader(
+          day: group.day,
+          netMinor: group.netMinor,
+          currencyCode: currencyCode,
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            decoration: AppTheme.cardDecoration(context),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                children: <Widget>[
+                  for (var i = 0; i < group.transactions.length; i++)
+                    TransactionTile(
+                      transaction: group.transactions[i],
+                      category: categories
+                          .where(
+                              (c) => c.id == group.transactions[i].categoryId)
+                          .firstOrNull,
+                      paymentMethod: methods
+                          .where(
+                            (m) =>
+                                m.id == group.transactions[i].paymentMethodId,
+                          )
+                          .firstOrNull,
+                      currencyCode: currencyCode,
+                      showDivider: i < group.transactions.length - 1,
+                      onTap: () => onTapTransaction(group.transactions[i]),
+                      onLongPress: () =>
+                          onLongPressTransaction(group.transactions[i]),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 class _FilteredSummaryBar extends StatelessWidget {
@@ -489,8 +504,15 @@ class _FilterBar extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
+                    // Fix: Use recessed dark surface + subtle border in dark
+                    // mode so selected type pills stand out cleanly.
+                    color: theme.brightness == Brightness.dark
+                        ? theme.colorScheme.surface
+                        : theme.colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(14),
+                    border: theme.brightness == Brightness.dark
+                        ? Border.all(color: theme.colorScheme.outlineVariant)
+                        : null,
                   ),
                   child: Row(
                     children: <Widget>[
@@ -579,8 +601,7 @@ class _FilterBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     (() {
-                      final validCategoryId =
-                          filter.categoryId != null &&
+                      final validCategoryId = filter.categoryId != null &&
                               categories.any((c) => c.id == filter.categoryId)
                           ? filter.categoryId
                           : null;
@@ -610,8 +631,7 @@ class _FilterBar extends StatelessWidget {
                     })(),
                     const SizedBox(width: 8),
                     (() {
-                      final validMethodId =
-                          filter.paymentMethodId != null &&
+                      final validMethodId = filter.paymentMethodId != null &&
                               methods.any((m) => m.id == filter.paymentMethodId)
                           ? filter.paymentMethodId
                           : null;
@@ -645,7 +665,7 @@ class _FilterBar extends StatelessWidget {
                       label: filter.from == null
                           ? l10n.transactionsFilterDateFrom
                           : '${AppDates.format(dateFormat, filter.from!)}'
-                                ' — ${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
+                              ' — ${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
                       onTap: () async {
                         final range = await showDateRangePicker(
                           context: context,
@@ -704,9 +724,18 @@ class _TypePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Material(
       color: selected ? activeBg : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: selected && isDark
+              ? activeColor.withValues(alpha: 0.55)
+              : Colors.transparent,
+          width: 1.1,
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -717,9 +746,8 @@ class _TypePill extends StatelessWidget {
           child: Text(
             label,
             style: theme.textTheme.labelMedium?.copyWith(
-              color: selected
-                  ? activeColor
-                  : theme.colorScheme.onSurfaceVariant,
+              color:
+                  selected ? activeColor : theme.colorScheme.onSurfaceVariant,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
             maxLines: 1,
@@ -778,7 +806,8 @@ class _FilterDropdownPill<T> extends StatelessWidget {
             child: DropdownButton<T>(
               value: value,
               isDense: true,
-              icon: Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
+              icon:
+                  Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
@@ -803,7 +832,11 @@ class _FilterDropdownPill<T> extends StatelessWidget {
                 hint,
                 style: theme.textTheme.labelMedium?.copyWith(color: fg),
               ),
-              dropdownColor: theme.colorScheme.surface,
+              // Fix: Elevate dropdown menu color in dark mode so it separates
+              // cleanly from the dark cards directly underneath.
+              dropdownColor: theme.brightness == Brightness.dark
+                  ? theme.colorScheme.surfaceContainerHighest
+                  : theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(14),
               items: items,
               onChanged: onChanged,

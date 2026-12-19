@@ -10,14 +10,17 @@ import '../../domain/services/biometric_lock_service.dart';
 /// "no plugin on this platform") is reported as `false`.
 class LocalAuthBiometricLockService implements BiometricLockService {
   LocalAuthBiometricLockService([LocalAuthentication? auth])
-    : _auth = auth ?? LocalAuthentication();
+      : _auth = auth ?? LocalAuthentication();
 
   final LocalAuthentication _auth;
+  bool _authenticating = false;
 
   @override
   Future<bool> isAvailable() async {
     try {
-      return await _auth.canCheckBiometrics;
+      // Fix: Check isDeviceSupported() so availability matches biometric +
+      // device credential fallback (biometricOnly: false) on Android and iOS.
+      return await _auth.isDeviceSupported();
     } on Exception {
       return false;
     }
@@ -25,6 +28,8 @@ class LocalAuthBiometricLockService implements BiometricLockService {
 
   @override
   Future<bool> authenticate({required String reason}) async {
+    if (_authenticating) return false;
+    _authenticating = true;
     try {
       return await _auth.authenticate(
         localizedReason: reason,
@@ -32,6 +37,8 @@ class LocalAuthBiometricLockService implements BiometricLockService {
       );
     } on Exception {
       return false;
+    } finally {
+      _authenticating = false;
     }
   }
 }

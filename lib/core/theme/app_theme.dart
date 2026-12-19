@@ -44,8 +44,11 @@ abstract final class AppTheme {
   /// Cool muted slate secondary text on light.
   static const Color secondaryText = Color(0xFF5A677A);
 
-  /// Crisp hairline borders on light.
-  static const Color border = Color(0xFFE2E8F0);
+  /// Crisp structural border on light (cards, containers, dividers).
+  static const Color border = Color(0xFFC2CEDD);
+
+  /// Stronger interactive border on light (inputs, outlined buttons, chips).
+  static const Color borderStrong = Color(0xFF8697B0);
 
   /// Income / positive / on-track on light (WCAG AA on white & incomeSoft).
   static const Color income = Color(0xFF0A7E58);
@@ -96,8 +99,11 @@ abstract final class AppTheme {
   /// Silver-slate secondary text on dark.
   static const Color secondaryTextDark = Color(0xFF94A3B8);
 
-  /// Subtle crisp surface border on dark.
-  static const Color borderDark = Color(0xFF243044);
+  /// Crisp luminous slate border on dark (cards, containers, dividers).
+  static const Color borderDark = Color(0xFF384A66);
+
+  /// Stronger interactive border on dark (inputs, buttons, chips, dialogs).
+  static const Color borderStrongDark = Color(0xFF546A8C);
 
   /// Income / positive / on-track on dark.
   static const Color incomeDark = Color(0xFF34D399);
@@ -166,10 +172,7 @@ abstract final class AppTheme {
       final saturation = hsl.saturation > 0.12
           ? hsl.saturation.clamp(0.36, 0.72)
           : hsl.saturation;
-      return hsl
-          .withLightness(lightness)
-          .withSaturation(saturation)
-          .toColor();
+      return hsl.withLightness(lightness).withSaturation(saturation).toColor();
     }
     if (hsl.lightness > 0.45) {
       return hsl.withLightness(0.42).toColor();
@@ -209,10 +212,13 @@ abstract final class AppTheme {
       borderRadius: BorderRadius.circular(radius),
       border: isDark
           ? Border.all(
-              color: primaryDark.withValues(alpha: 0.28),
-              width: 1,
+              color: primaryDark.withValues(alpha: 0.42),
+              width: 1.25,
             )
-          : null,
+          : Border.all(
+              color: primaryDeep.withValues(alpha: 0.25),
+              width: 1,
+            ),
       boxShadow: isDark
           ? null
           : <BoxShadow>[
@@ -225,13 +231,14 @@ abstract final class AppTheme {
     );
   }
 
-  /// Unified elevated card decoration: crisp pure surface + subtle hairline
-  /// border in both themes, plus a whisper-soft ambient shadow in light mode.
+  /// Unified elevated card decoration: crisp pure surface + clear hairline
+  /// border in both themes, plus a soft ambient shadow in light mode.
   static BoxDecoration cardDecoration(
     BuildContext context, {
     double radius = 20,
     Color? color,
     Color? borderColor,
+    double borderWidth = 1.2,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -240,13 +247,13 @@ abstract final class AppTheme {
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
         color: borderColor ?? theme.colorScheme.outlineVariant,
-        width: 1,
+        width: borderWidth,
       ),
       boxShadow: isDark
           ? null
           : <BoxShadow>[
               BoxShadow(
-                color: primaryText.withValues(alpha: 0.04),
+                color: primaryText.withValues(alpha: 0.05),
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),
@@ -283,12 +290,12 @@ abstract final class AppTheme {
       labelStyle: TextStyle(color: hintColor),
       prefixIconColor: hintColor,
       suffixIconColor: hintColor,
-      border: borderFor(borderColor),
-      enabledBorder: borderFor(borderColor),
-      focusedBorder: borderFor(focusedColor, width: 1.5),
-      errorBorder: borderFor(errorColor),
-      focusedErrorBorder: borderFor(errorColor, width: 1.5),
-      disabledBorder: borderFor(borderColor.withValues(alpha: 0.6)),
+      border: borderFor(borderColor, width: 1.2),
+      enabledBorder: borderFor(borderColor, width: 1.2),
+      focusedBorder: borderFor(focusedColor, width: 1.8),
+      errorBorder: borderFor(errorColor, width: 1.3),
+      focusedErrorBorder: borderFor(errorColor, width: 1.8),
+      disabledBorder: borderFor(borderColor.withValues(alpha: 0.5), width: 1.1),
     );
   }
 
@@ -298,21 +305,24 @@ abstract final class AppTheme {
     required Color inactiveTrack,
     required Color inactiveThumb,
     required Color inactiveOutline,
-  }) => SwitchThemeData(
-    thumbColor: WidgetStateProperty.resolveWith<Color>(
-      (Set<WidgetState> states) =>
-          states.contains(WidgetState.selected) ? activeThumb : inactiveThumb,
-    ),
-    trackColor: WidgetStateProperty.resolveWith<Color>(
-      (Set<WidgetState> states) =>
-          states.contains(WidgetState.selected) ? activeTrack : inactiveTrack,
-    ),
-    trackOutlineColor: WidgetStateProperty.resolveWith<Color>(
-      (Set<WidgetState> states) => states.contains(WidgetState.selected)
-          ? Colors.transparent
-          : inactiveOutline,
-    ),
-  );
+  }) =>
+      SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? activeThumb
+              : inactiveThumb,
+        ),
+        trackColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? activeTrack
+              : inactiveTrack,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith<Color>(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : inactiveOutline,
+        ),
+      );
 
   static final ThemeData light = ThemeData(
     useMaterial3: true,
@@ -342,7 +352,7 @@ abstract final class AppTheme {
       surfaceContainer: background,
       surfaceContainerHigh: secondarySurface,
       surfaceContainerHighest: secondarySurface,
-      outline: border,
+      outline: borderStrong,
       outlineVariant: border,
       inverseSurface: primaryText,
       onInverseSurface: surface,
@@ -378,12 +388,12 @@ abstract final class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(20)),
-        side: BorderSide(color: border),
+        side: BorderSide(color: border, width: 1.2),
       ),
     ),
     inputDecorationTheme: _inputDecorationTheme(
       fillColor: surfaceSubtle,
-      borderColor: border,
+      borderColor: borderStrong,
       focusedColor: primary,
       errorColor: expense,
       hintColor: secondaryText,
@@ -391,6 +401,7 @@ abstract final class AppTheme {
     dialogTheme: const DialogThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+        side: BorderSide(color: border, width: 1.2),
       ),
       backgroundColor: surface,
       surfaceTintColor: Colors.transparent,
@@ -408,7 +419,7 @@ abstract final class AppTheme {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),
-        side: BorderSide(color: border),
+        side: BorderSide(color: border, width: 1.2),
       ),
     ),
     datePickerTheme: const DatePickerThemeData(
@@ -417,6 +428,7 @@ abstract final class AppTheme {
       rangeSelectionBackgroundColor: primarySoft,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+        side: BorderSide(color: border, width: 1.2),
       ),
     ),
     timePickerTheme: const TimePickerThemeData(
@@ -425,6 +437,7 @@ abstract final class AppTheme {
       hourMinuteColor: secondarySurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+        side: BorderSide(color: border, width: 1.2),
       ),
     ),
     switchTheme: _switchTheme(
@@ -432,7 +445,7 @@ abstract final class AppTheme {
       activeThumb: surface,
       inactiveTrack: secondarySurface,
       inactiveThumb: secondaryText,
-      inactiveOutline: Color(0xFFCBD5E1),
+      inactiveOutline: borderStrong,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: primary,
@@ -452,9 +465,8 @@ abstract final class AppTheme {
       iconTheme: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => IconThemeData(
           size: 22,
-          color: states.contains(WidgetState.selected)
-              ? primary
-              : secondaryText,
+          color:
+              states.contains(WidgetState.selected) ? primary : secondaryText,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -464,25 +476,24 @@ abstract final class AppTheme {
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
-          color: states.contains(WidgetState.selected)
-              ? primary
-              : secondaryText,
+          color:
+              states.contains(WidgetState.selected) ? primary : secondaryText,
         ),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(WidgetState.selected)
-              ? primary
-              : surface,
+          (Set<WidgetState> states) =>
+              states.contains(WidgetState.selected) ? primary : surface,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(WidgetState.selected)
-              ? surface
-              : secondaryText,
+          (Set<WidgetState> states) =>
+              states.contains(WidgetState.selected) ? surface : secondaryText,
         ),
-        side: const WidgetStatePropertyAll(BorderSide(color: border)),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: borderStrong, width: 1.2),
+        ),
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_inputRadius),
@@ -505,7 +516,7 @@ abstract final class AppTheme {
         fontWeight: FontWeight.w700,
       ),
       iconTheme: IconThemeData(color: secondaryText, size: 18),
-      side: BorderSide(color: border),
+      side: BorderSide(color: borderStrong, width: 1.15),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
@@ -531,7 +542,9 @@ abstract final class AppTheme {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: ButtonStyle(
-        side: const WidgetStatePropertyAll(BorderSide(color: border)),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: borderStrong, width: 1.25),
+        ),
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
@@ -560,7 +573,7 @@ abstract final class AppTheme {
       actionTextColor: primary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: border),
+        side: const BorderSide(color: border, width: 1.2),
       ),
     ),
   );
@@ -593,7 +606,7 @@ abstract final class AppTheme {
       surfaceContainer: surfaceDark,
       surfaceContainerHigh: surfaceHighDark,
       surfaceContainerHighest: secondarySurfaceDark,
-      outline: borderDark,
+      outline: borderStrongDark,
       outlineVariant: borderDark,
       inverseSurface: primaryTextDark,
       onInverseSurface: backgroundDark,
@@ -629,12 +642,12 @@ abstract final class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(20)),
-        side: BorderSide(color: borderDark),
+        side: BorderSide(color: borderDark, width: 1.2),
       ),
     ),
     inputDecorationTheme: _inputDecorationTheme(
       fillColor: secondarySurfaceDark,
-      borderColor: borderDark,
+      borderColor: borderStrongDark,
       focusedColor: primaryDark,
       errorColor: expenseDark,
       hintColor: secondaryTextDark,
@@ -642,7 +655,7 @@ abstract final class AppTheme {
     dialogTheme: const DialogThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
-        side: BorderSide(color: borderDark),
+        side: BorderSide(color: borderStrongDark, width: 1.25),
       ),
       backgroundColor: surfaceDark,
       surfaceTintColor: Colors.transparent,
@@ -660,7 +673,7 @@ abstract final class AppTheme {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(14)),
-        side: BorderSide(color: borderDark),
+        side: BorderSide(color: borderStrongDark, width: 1.2),
       ),
     ),
     datePickerTheme: const DatePickerThemeData(
@@ -669,7 +682,7 @@ abstract final class AppTheme {
       rangeSelectionBackgroundColor: primarySoftDark,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
-        side: BorderSide(color: borderDark),
+        side: BorderSide(color: borderStrongDark, width: 1.25),
       ),
     ),
     timePickerTheme: const TimePickerThemeData(
@@ -678,7 +691,7 @@ abstract final class AppTheme {
       hourMinuteColor: secondarySurfaceDark,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
-        side: BorderSide(color: borderDark),
+        side: BorderSide(color: borderStrongDark, width: 1.25),
       ),
     ),
     switchTheme: _switchTheme(
@@ -686,7 +699,7 @@ abstract final class AppTheme {
       activeThumb: backgroundDark,
       inactiveTrack: secondarySurfaceDark,
       inactiveThumb: secondaryTextDark,
-      inactiveOutline: Color(0xFF3A4A63),
+      inactiveOutline: borderStrongDark,
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: primaryDark,
@@ -727,16 +740,17 @@ abstract final class AppTheme {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(WidgetState.selected)
-              ? primaryDark
-              : surfaceDark,
+          (Set<WidgetState> states) =>
+              states.contains(WidgetState.selected) ? primaryDark : surfaceDark,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (Set<WidgetState> states) => states.contains(WidgetState.selected)
               ? backgroundDark
               : secondaryTextDark,
         ),
-        side: const WidgetStatePropertyAll(BorderSide(color: borderDark)),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: borderStrongDark, width: 1.2),
+        ),
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_inputRadius),
@@ -759,7 +773,7 @@ abstract final class AppTheme {
         fontWeight: FontWeight.w700,
       ),
       iconTheme: IconThemeData(color: secondaryTextDark, size: 18),
-      side: BorderSide(color: borderDark),
+      side: BorderSide(color: borderStrongDark, width: 1.15),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
@@ -785,7 +799,9 @@ abstract final class AppTheme {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: ButtonStyle(
-        side: const WidgetStatePropertyAll(BorderSide(color: borderDark)),
+        side: const WidgetStatePropertyAll(
+          BorderSide(color: borderStrongDark, width: 1.25),
+        ),
         padding: const WidgetStatePropertyAll(
           EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
@@ -814,7 +830,7 @@ abstract final class AppTheme {
       actionTextColor: primaryDark,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: borderDark),
+        side: const BorderSide(color: borderStrongDark, width: 1.2),
       ),
     ),
   );

@@ -11,6 +11,7 @@ import '../../../../domain/entities/financial_period.dart';
 import '../../../../domain/entities/transaction.dart';
 import '../../../../domain/services/period_rules.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
+import '../../../common/widgets/app_about_card.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 import '../../../common/widgets/confirm_delete_dialog.dart';
 import '../../../common/widgets/ledger_section.dart';
@@ -225,201 +226,199 @@ class _HomePageState extends State<HomePage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemOverlayStyleOf(context),
       child: Scaffold(
-      body: BlocBuilder<PeriodsCubit, PeriodsState>(
-        builder: (BuildContext context, PeriodsState state) {
-          final txCubit = context.watch<TransactionsCubit>();
-          if (state.isLoading || txCubit.state.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final overview = state.overview;
-          final active = overview.activePeriod;
-          final summary = overview.activeSummary;
+        body: BlocBuilder<PeriodsCubit, PeriodsState>(
+          builder: (BuildContext context, PeriodsState state) {
+            final txCubit = context.watch<TransactionsCubit>();
+            if (state.isLoading || txCubit.state.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final overview = state.overview;
+            final active = overview.activePeriod;
+            final summary = overview.activeSummary;
 
-          final categories = context
-              .watch<CategoriesCubit>()
-              .state
-              .categories;
-          final paymentMethods = context
-              .watch<PaymentMethodsCubit>()
-              .state
-              .methods;
-          final recent = active == null
-              ? const <Transaction>[]
-              : txCubit
+            final categories =
+                context.watch<CategoriesCubit>().state.categories;
+            final paymentMethods =
+                context.watch<PaymentMethodsCubit>().state.methods;
+            final recent = active == null
+                ? const <Transaction>[]
+                : txCubit
                     .recentForPeriod(active.id, limit: 5)
                     .where((Transaction t) => !_dismissingIds.contains(t.id))
                     .toList();
-          final todayExpenseMinor = txCubit.expenseForDay(
-            excludeIds: _dismissingIds,
-          );
-          final locale = Localizations.localeOf(context).languageCode;
-          final shortDateFormat = DateFormat.MMMd(locale);
-          final periodRangeText = active == null
-              ? null
-              : _formatPeriodRange(active, shortDateFormat, l10n);
-          final periodStatusText = active == null
-              ? null
-              : _formatPeriodStatus(active, shortDateFormat, l10n);
+            final todayExpenseMinor = txCubit.expenseForDay(
+              excludeIds: _dismissingIds,
+            );
+            final locale = Localizations.localeOf(context).languageCode;
+            final shortDateFormat = DateFormat.MMMd(locale);
+            final periodRangeText = active == null
+                ? null
+                : _formatPeriodRange(active, shortDateFormat, l10n);
+            final periodStatusText = active == null
+                ? null
+                : _formatPeriodStatus(active, shortDateFormat, l10n);
 
-          return SafeArea(
-            bottom: false,
-            child: RefreshIndicator(
-              onRefresh: _handleRefresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
-                children: <Widget>[
-                  _HomeHeader(
-                    l10n: l10n,
-                    hasActivePeriod: active != null,
-                    activePeriodName: active?.name ?? l10n.periodsTitle,
-                    periodSubtitle: periodRangeText,
-                    periodStatusBadge: periodStatusText,
-                    onTapPeriod: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const PeriodsPage(),
+            return SafeArea(
+              bottom: false,
+              child: RefreshIndicator(
+                onRefresh: _handleRefresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
+                  children: <Widget>[
+                    _HomeHeader(
+                      l10n: l10n,
+                      hasActivePeriod: active != null,
+                      activePeriodName: active?.name ?? l10n.periodsTitle,
+                      periodSubtitle: periodRangeText,
+                      periodStatusBadge: periodStatusText,
+                      onTapBrand: () => showAppAboutSheet(context),
+                      onTapPeriod: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PeriodsPage(),
+                        ),
                       ),
+                      onEndPeriod: active == null
+                          ? null
+                          : () => openResetPeriodFlow(context, active),
                     ),
-                    onEndPeriod: active == null
-                        ? null
-                        : () => openResetPeriodFlow(context, active),
-                  ),
-                  const SizedBox(height: 18),
+                    const SizedBox(height: 18),
 
-                  // 1. Prominent tappable Available Balance card with today's spending.
-                  _BalanceHeroCard(
-                    label: l10n.availableBalance,
-                    editHint: l10n.homeEditOpeningBalanceHint,
-                    amountText: Money.format(
-                      overview.availableBalanceMinor,
-                      currencyCode: currencyCode,
-                    ),
-                    todayExpenseLabel: l10n.homeSpentToday,
-                    todayExpenseText: Money.format(
-                      todayExpenseMinor,
-                      currencyCode: currencyCode,
-                    ),
-                    hidden: hideBalance,
-                    toggleTooltip: hideBalance
-                        ? l10n.homeShowBalance
-                        : l10n.homeHideBalance,
-                    onTap: () => _editOpeningBalance(
-                      context,
-                      periodId: active?.id,
-                      currentOpeningBalanceMinor:
-                          summary?.openingBalanceMinor ??
-                          settingsState.defaultOpeningBalanceMinor,
-                      currencyCode: currencyCode,
-                    ),
-                    onToggleHidden: () =>
-                        context.read<SettingsCubit>().toggleHideBalance(),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 2. Compact summary of active-period Income and Expenses.
-                  _CompactPeriodSummary(
-                    incomeLabel: l10n.periodIncome,
-                    incomeMinor: summary?.totalIncomeMinor ?? 0,
-                    expenseLabel: l10n.periodExpense,
-                    expenseMinor: summary?.totalExpenseMinor ?? 0,
-                    currencyCode: currencyCode,
-                    hidden: hideBalance,
-                  ),
-                  const SizedBox(height: 18),
-
-                  // 3. Short Recent Transactions list (or clean zero state).
-                  if (recent.isEmpty)
-                    _ZeroTransactionsCard(
-                      activePeriodName: active?.name,
-                      periodRangeText: periodRangeText,
-                      openingBalanceMinor: summary?.openingBalanceMinor ?? 0,
-                      currencyCode: currencyCode,
+                    // 1. Prominent tappable Available Balance card with today's spending.
+                    _BalanceHeroCard(
+                      label: l10n.availableBalance,
+                      editHint: l10n.homeEditOpeningBalanceHint,
+                      amountText: Money.format(
+                        overview.availableBalanceMinor,
+                        currencyCode: currencyCode,
+                      ),
+                      todayExpenseLabel: l10n.homeSpentToday,
+                      todayExpenseText: Money.format(
+                        todayExpenseMinor,
+                        currencyCode: currencyCode,
+                      ),
                       hidden: hideBalance,
-                      onAddTransaction: () => _openAddTransaction(context),
-                      onEditOpeningBalance: () => _editOpeningBalance(
+                      toggleTooltip: hideBalance
+                          ? l10n.homeShowBalance
+                          : l10n.homeHideBalance,
+                      onTap: () => _editOpeningBalance(
                         context,
                         periodId: active?.id,
                         currentOpeningBalanceMinor:
                             summary?.openingBalanceMinor ??
-                            settingsState.defaultOpeningBalanceMinor,
+                                settingsState.defaultOpeningBalanceMinor,
                         currencyCode: currencyCode,
                       ),
-                    )
-                  else
-                    LedgerSection(
-                      title: l10n.homeRecentTransactions,
-                      padding: EdgeInsets.zero,
-                      trailing: TextButton(
-                        onPressed: widget.onViewAllTransactions,
-                        style: TextButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
+                      onToggleHidden: () =>
+                          context.read<SettingsCubit>().toggleHideBalance(),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 2. Compact summary of active-period Income and Expenses.
+                    _CompactPeriodSummary(
+                      incomeLabel: l10n.periodIncome,
+                      incomeMinor: summary?.totalIncomeMinor ?? 0,
+                      expenseLabel: l10n.periodExpense,
+                      expenseMinor: summary?.totalExpenseMinor ?? 0,
+                      currencyCode: currencyCode,
+                      hidden: hideBalance,
+                    ),
+                    const SizedBox(height: 18),
+
+                    // 3. Short Recent Transactions list (or clean zero state).
+                    if (recent.isEmpty)
+                      _ZeroTransactionsCard(
+                        activePeriodName: active?.name,
+                        periodRangeText: periodRangeText,
+                        openingBalanceMinor: summary?.openingBalanceMinor ?? 0,
+                        currencyCode: currencyCode,
+                        hidden: hideBalance,
+                        onAddTransaction: () => _openAddTransaction(context),
+                        onEditOpeningBalance: () => _editOpeningBalance(
+                          context,
+                          periodId: active?.id,
+                          currentOpeningBalanceMinor:
+                              summary?.openingBalanceMinor ??
+                                  settingsState.defaultOpeningBalanceMinor,
+                          currencyCode: currencyCode,
                         ),
-                        child: Text(l10n.homeViewAll),
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          for (var i = 0; i < recent.length; i++)
-                            Dismissible(
-                              key: ValueKey<int>(recent[i].id),
-                              direction: DismissDirection.endToStart,
-                              background: _SwipeDeleteBackground(
-                                alignment: AlignmentDirectional.centerEnd,
-                                label: l10n.commonDelete,
-                              ),
-                              onDismissed: (_) =>
-                                  _deleteRecentTransaction(context, recent[i]),
-                              child: Material(
-                                color: Theme.of(context).colorScheme.surface,
-                                child: TransactionTile(
-                                  transaction: recent[i],
-                                  category: categories
-                                      .where(
-                                        (c) => c.id == recent[i].categoryId,
-                                      )
-                                      .firstOrNull,
-                                  paymentMethod:
-                                      recent[i].paymentMethodId == null
-                                      ? null
-                                      : paymentMethods
-                                            .where(
-                                              (m) =>
-                                                  m.id ==
-                                                  recent[i].paymentMethodId,
-                                            )
-                                            .firstOrNull,
-                                  currencyCode: currencyCode,
-                                  showDivider: i < recent.length - 1,
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => TransactionDetailsPage(
-                                        transaction: recent[i],
+                      )
+                    else
+                      LedgerSection(
+                        title: l10n.homeRecentTransactions,
+                        padding: EdgeInsets.zero,
+                        trailing: TextButton(
+                          onPressed: widget.onViewAllTransactions,
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                          ),
+                          child: Text(l10n.homeViewAll),
+                        ),
+                        child: Column(
+                          children: <Widget>[
+                            for (var i = 0; i < recent.length; i++)
+                              Dismissible(
+                                key: ValueKey<int>(recent[i].id),
+                                direction: DismissDirection.endToStart,
+                                background: _SwipeDeleteBackground(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  label: l10n.commonDelete,
+                                ),
+                                onDismissed: (_) => _deleteRecentTransaction(
+                                    context, recent[i]),
+                                child: Material(
+                                  color: Theme.of(context).colorScheme.surface,
+                                  child: TransactionTile(
+                                    transaction: recent[i],
+                                    category: categories
+                                        .where(
+                                          (c) => c.id == recent[i].categoryId,
+                                        )
+                                        .firstOrNull,
+                                    paymentMethod:
+                                        recent[i].paymentMethodId == null
+                                            ? null
+                                            : paymentMethods
+                                                .where(
+                                                  (m) =>
+                                                      m.id ==
+                                                      recent[i].paymentMethodId,
+                                                )
+                                                .firstOrNull,
+                                    currencyCode: currencyCode,
+                                    showDivider: i < recent.length - 1,
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => TransactionDetailsPage(
+                                          transaction: recent[i],
+                                        ),
                                       ),
                                     ),
+                                    onLongPress: () =>
+                                        _confirmLongPressDeleteTransaction(
+                                      context,
+                                      recent[i],
+                                    ),
                                   ),
-                                  onLongPress: () =>
-                                      _confirmLongPressDeleteTransaction(
-                                        context,
-                                        recent[i],
-                                      ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        },
-      ),
+            );
+          },
+        ),
       ),
     );
   }
+
   String _formatPeriodRange(
     FinancialPeriod period,
     DateFormat dateFormat,
@@ -442,9 +441,8 @@ class _HomePageState extends State<HomePage> {
     if (today.isBefore(start)) {
       return l10n.homePeriodStartsOn(AppDates.format(dateFormat, start));
     }
-    final end = period.endDate == null
-        ? null
-        : AppDates.startOfDay(period.endDate!);
+    final end =
+        period.endDate == null ? null : AppDates.startOfDay(period.endDate!);
     if (end == null) return null;
     final remaining = end.difference(today).inDays;
     if (remaining == 0) return l10n.homePeriodEndsToday;
@@ -461,6 +459,7 @@ class _HomeHeader extends StatelessWidget {
     this.activePeriodName,
     this.periodSubtitle,
     this.periodStatusBadge,
+    this.onTapBrand,
     this.onTapPeriod,
     this.onEndPeriod,
   });
@@ -470,6 +469,7 @@ class _HomeHeader extends StatelessWidget {
   final String? activePeriodName;
   final String? periodSubtitle;
   final String? periodStatusBadge;
+  final VoidCallback? onTapBrand;
   final VoidCallback? onTapPeriod;
   final VoidCallback? onEndPeriod;
 
@@ -485,28 +485,80 @@ class _HomeHeader extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.account_balance_wallet_rounded,
-                size: 15,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                l10n.appTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w700,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Tooltip(
+                  message: l10n.aboutSheetTooltip,
+                  child: InkWell(
+                    onTap: onTapBrand,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(2, 2, 6, 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: theme.colorScheme.outlineVariant
+                                    .withValues(alpha: 0.7),
+                                width: 0.8,
+                              ),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Image.asset(
+                              'assets/icons/app_icon.png',
+                              fit: BoxFit.cover,
+                              errorBuilder: (
+                                BuildContext context,
+                                Object error,
+                                StackTrace? stackTrace,
+                              ) =>
+                                  Icon(
+                                Icons.account_balance_wallet_rounded,
+                                size: 15,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  l10n.appTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.1,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.aboutDeveloperByline,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                    fontSize: 10.5,
+                                    height: 1.15,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -588,8 +640,8 @@ class _HomeHeader extends StatelessWidget {
                 periodSubtitle == null
                     ? l10n.homeSummaryTitle
                     : periodStatusBadge == null
-                    ? periodSubtitle!
-                    : '$periodSubtitle • $periodStatusBadge',
+                        ? periodSubtitle!
+                        : '$periodSubtitle • $periodStatusBadge',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -764,13 +816,13 @@ class _BalanceHeroCard extends StatelessWidget {
                                       editHint,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.92,
-                                            ),
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.92,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ],

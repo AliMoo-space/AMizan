@@ -34,4 +34,17 @@ abstract final class AppConstants {
 
   /// Display version shown in About & App Information sections.
   static const String appVersion = '1.0.0+1';
+
+  // Developer identity & social profiles (name is intentionally English-only).
+  static const String developerName = 'Ali Mohamed';
+  static const String developerLinkedInUrl =
+      'https://www.linkedin.com/in/ali-flutter-dev';
+  static const String developerLinkedInDisplay =
+      'linkedin.com/in/ali-flutter-dev';
+  static const String developerGitHubUrl = 'https://github.com/AliMoo-space';
+  static const String developerGitHubDisplay = 'github.com/AliMoo-space';
+  static const String developerPortfolioUrl =
+      'https://ali-mohamed-portfolio-pi.vercel.app';
+  static const String developerPortfolioDisplay =
+      'ali-mohamed-portfolio-pi.vercel.app';
 }

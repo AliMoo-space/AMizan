@@ -9,10 +9,49 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get aboutDeveloperCredit => 'تطوير علي محمد';
+  String get aboutDeveloperBuiltByLabel => 'تطوير';
+
+  @override
+  String get aboutDeveloperByline => 'تطوير Ali Mohamed';
+
+  @override
+  String get aboutDeveloperConnectTitle => 'التواصل والروابط';
+
+  @override
+  String get aboutDeveloperCredit => 'تطوير Ali Mohamed';
 
   @override
   String get aboutDeveloperRole => 'مطوّر Flutter';
+
+  @override
+  String aboutLinkCopied(Object label) {
+    return 'تم نسخ رابط $label';
+  }
+
+  @override
+  String get aboutLinkGitHub => 'GitHub';
+
+  @override
+  String get aboutLinkHint => 'اضغط للفتح · اضغط مطولًا للنسخ';
+
+  @override
+  String get aboutLinkLinkedIn => 'LinkedIn';
+
+  @override
+  String get aboutLinkPortfolio => 'معرض الأعمال';
+
+  @override
+  String get aboutShareApp => 'مشاركة تطبيق AMizan';
+
+  @override
+  String get aboutShareMessage =>
+      'جرّب AMizan — تطبيق لإدارة المصاريف والدورات المالية والمشاريع بدون إنترنت، تطوير Ali Mohamed.\nPortfolio: https://ali-mohamed-portfolio-pi.vercel.app';
+
+  @override
+  String get aboutSheetTooltip => 'عن التطبيق والمطوّر';
+
+  @override
+  String get aboutSplashTagline => 'إدارة ذكية لمصاريفك بدون إنترنت';
 
   @override
   String get accumulatedSavings => 'الادخار التراكمي';
