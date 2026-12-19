@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/errors/failures.dart';
-import 'package:personal_expense_tracker/domain/services/backup_codec.dart';
+import 'package:amizan/core/errors/failures.dart';
+import 'package:amizan/domain/services/backup_codec.dart';
 
 /// A minimal but complete valid backup document, as plain JSON maps.
 Map<String, dynamic> sampleBackupJson() => <String, dynamic>{

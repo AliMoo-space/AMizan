@@ -1,13 +1,13 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/errors/failures.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/get_periods_overview.dart';
-import 'package:personal_expense_tracker/features/projects/data/datasource/projects_local_datasource.dart';
-import 'package:personal_expense_tracker/features/projects/data/repo/projects_repository_impl.dart';
-import 'package:personal_expense_tracker/features/projects/domain/entities/project_entry.dart';
+import 'package:amizan/core/errors/failures.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/usecases/periods/get_periods_overview.dart';
+import 'package:amizan/features/projects/data/datasource/projects_local_datasource.dart';
+import 'package:amizan/features/projects/data/repo/projects_repository_impl.dart';
+import 'package:amizan/features/projects/domain/entities/project_entry.dart';
 
 void main() {
   late AppDatabase db;

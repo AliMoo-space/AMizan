@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/domain/entities/category.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction_filter.dart';
-import 'package:personal_expense_tracker/domain/services/transaction_stats.dart';
+import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/domain/entities/transaction_filter.dart';
+import 'package:amizan/domain/services/transaction_stats.dart';
 
 Transaction _tx({
   int id = 1,

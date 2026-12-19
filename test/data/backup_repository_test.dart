@@ -1,15 +1,15 @@
 import 'package:drift/drift.dart' hide isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/backup_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/savings_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/settings_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/backup.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/services/backup_codec.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/backup_repository_impl.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/savings_repository_impl.dart';
+import 'package:amizan/data/repositories/settings_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/entities/backup.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/domain/services/backup_codec.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

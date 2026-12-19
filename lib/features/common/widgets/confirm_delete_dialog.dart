@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import 'package:amizan/l10n/app_localizations.dart';
 
 /// Standard destructive confirmation dialog triggered by long-press or delete
 /// actions across the app, paired with medium haptic feedback.

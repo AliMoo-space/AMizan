@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/domain/services/biometric_lock_service.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/domain/services/biometric_lock_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_helpers.dart';

@@ -1,9 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/errors/failures.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/payment_method_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/payment_method.dart';
+import 'package:amizan/core/errors/failures.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/payment_method_repository_impl.dart';
+import 'package:amizan/domain/entities/payment_method.dart';
 
 void main() {
   late AppDatabase db;

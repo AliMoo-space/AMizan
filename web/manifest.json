@@ -1,11 +1,11 @@
 {
-    "name": "personal_expense_tracker",
-    "short_name": "personal_expense_tracker",
+    "name": "AMizan",
+    "short_name": "AMizan",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Personal expense tracker with manual financial periods (offline-first).",
+    "background_color": "#0E3A78",
+    "theme_color": "#1A56A8",
+    "description": "AMizan — Personal finance & expense tracker with manual financial periods (offline-first).",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

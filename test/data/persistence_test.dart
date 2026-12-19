@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/category.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/category_repository_impl.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/transaction.dart';
 
 /// Phase 7 gap: nothing before this file proved that data survives an
 /// app restart. A file-backed database is closed and reopened on the

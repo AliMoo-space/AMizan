@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/savings_repository_impl.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/savings_repository_impl.dart';
 
 import '../../test_helpers.dart';
 

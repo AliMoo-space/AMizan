@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/core/constants/app_constants.dart';
-import 'package:personal_expense_tracker/core/di/injection.dart';
-import 'package:personal_expense_tracker/core/utils/money.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/category.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/repositories/period_repository.dart';
+import 'package:amizan/core/constants/app_constants.dart';
+import 'package:amizan/core/di/injection.dart';
+import 'package:amizan/core/utils/money.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/domain/repositories/period_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test_helpers.dart';

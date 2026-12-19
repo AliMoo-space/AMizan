@@ -2,17 +2,17 @@ import 'package:drift/native.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/backup_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/settings_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/data/services/backup_file_service.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/services/backup_codec.dart';
-import 'package:personal_expense_tracker/features/data_management/presentation/cubit/data_management_cubit.dart';
-import 'package:personal_expense_tracker/features/data_management/presentation/pages/data_management_page.dart';
-import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/backup_repository_impl.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/settings_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/data/services/backup_file_service.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/domain/services/backup_codec.dart';
+import 'package:amizan/features/data_management/presentation/cubit/data_management_cubit.dart';
+import 'package:amizan/features/data_management/presentation/pages/data_management_page.dart';
+import 'package:amizan/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeBackupFileService implements BackupFileService {

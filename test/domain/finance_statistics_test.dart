@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:personal_expense_tracker/domain/entities/financial_period.dart';
-import 'package:personal_expense_tracker/domain/entities/period_summary.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/services/finance_statistics.dart';
+import 'package:amizan/domain/entities/financial_period.dart';
+import 'package:amizan/domain/entities/period_summary.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/domain/services/finance_statistics.dart';
 
 Transaction _tx({
   int id = 1,

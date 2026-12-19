@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import 'package:amizan/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_constants.dart';

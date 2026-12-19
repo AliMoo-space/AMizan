@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/domain/entities/recurring_transaction.dart';
-import 'package:personal_expense_tracker/domain/services/recurrence_rules.dart';
+import 'package:amizan/domain/entities/recurring_transaction.dart';
+import 'package:amizan/domain/services/recurrence_rules.dart';
 
 void main() {
   group('RecurrenceRules.nextDueDate', () {

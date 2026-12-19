@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/core/utils/money.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/category.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/features/transactions/presentation/widgets/add_edit_transaction_sheet.dart';
+import 'package:amizan/core/utils/money.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/category_repository_impl.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/features/transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 
 import '../../test_helpers.dart';
 

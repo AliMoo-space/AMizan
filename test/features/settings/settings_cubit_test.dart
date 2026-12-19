@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/errors/failures.dart';
-import 'package:personal_expense_tracker/data/repositories/settings_repository_impl.dart';
-import 'package:personal_expense_tracker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:amizan/core/errors/failures.dart';
+import 'package:amizan/data/repositories/settings_repository_impl.dart';
+import 'package:amizan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

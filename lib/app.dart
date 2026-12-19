@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import 'package:amizan/l10n/app_localizations.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';

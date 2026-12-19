@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
-import 'package:personal_expense_tracker/core/utils/app_dates.dart';
-import 'package:personal_expense_tracker/core/utils/digits.dart';
-import 'package:personal_expense_tracker/core/utils/money.dart';
+import 'package:amizan/core/utils/app_dates.dart';
+import 'package:amizan/core/utils/digits.dart';
+import 'package:amizan/core/utils/money.dart';
 
 /// Eastern Arabic (٠-٩) and Persian (۰-۹) digits must never reach the
 /// user: every displayed number shows Western digits (0-9), in both

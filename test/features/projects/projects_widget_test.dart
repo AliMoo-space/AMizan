@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/features/projects/data/datasource/projects_local_datasource.dart';
-import 'package:personal_expense_tracker/features/projects/data/repo/projects_repository_impl.dart';
-import 'package:personal_expense_tracker/features/projects/domain/entities/project_entry.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/features/projects/data/datasource/projects_local_datasource.dart';
+import 'package:amizan/features/projects/data/repo/projects_repository_impl.dart';
+import 'package:amizan/features/projects/domain/entities/project_entry.dart';
 
 import '../../test_helpers.dart';
 

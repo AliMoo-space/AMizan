@@ -1,17 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/core/theme/app_theme.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/recurring_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/savings_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/category.dart';
-import 'package:personal_expense_tracker/domain/entities/recurring_transaction.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/features/common/widgets/app_snack_bar.dart';
-import 'package:personal_expense_tracker/features/projects/data/datasource/projects_local_datasource.dart';
-import 'package:personal_expense_tracker/features/projects/data/repo/projects_repository_impl.dart';
+import 'package:amizan/core/theme/app_theme.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/recurring_repository_impl.dart';
+import 'package:amizan/data/repositories/savings_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/recurring_transaction.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/features/common/widgets/app_snack_bar.dart';
+import 'package:amizan/features/projects/data/datasource/projects_local_datasource.dart';
+import 'package:amizan/features/projects/data/repo/projects_repository_impl.dart';
 
 import '../../test_helpers.dart';
 

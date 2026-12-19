@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.ali.expensetracker" "\0"
-            VALUE "FileDescription", "personal_expense_tracker" "\0"
+            VALUE "FileDescription", "AMizan" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "personal_expense_tracker" "\0"
+            VALUE "InternalName", "amizan" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.ali.expensetracker. All rights reserved." "\0"
             VALUE "OriginalFilename", "personal_expense_tracker.exe" "\0"
-            VALUE "ProductName", "personal_expense_tracker" "\0"
+            VALUE "ProductName", "AMizan" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -4,17 +4,17 @@ import 'package:drift/native.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/app.dart';
-import 'package:personal_expense_tracker/core/di/injection.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/features/categories/presentation/cubit/categories_cubit.dart';
-import 'package:personal_expense_tracker/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
-import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
-import 'package:personal_expense_tracker/features/projects/presentation/manager/projects_cubit.dart';
-import 'package:personal_expense_tracker/features/data_management/presentation/cubit/data_management_cubit.dart';
-import 'package:personal_expense_tracker/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:personal_expense_tracker/features/statistics/presentation/cubit/statistics_cubit.dart';
-import 'package:personal_expense_tracker/features/transactions/presentation/cubit/transactions_cubit.dart';
+import 'package:amizan/app.dart';
+import 'package:amizan/core/di/injection.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:amizan/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
+import 'package:amizan/features/periods/presentation/cubit/periods_cubit.dart';
+import 'package:amizan/features/projects/presentation/manager/projects_cubit.dart';
+import 'package:amizan/features/data_management/presentation/cubit/data_management_cubit.dart';
+import 'package:amizan/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:amizan/features/statistics/presentation/cubit/statistics_cubit.dart';
+import 'package:amizan/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:amizan/data/database/app_database.dart';
 
 void main() {
   late AppDatabase db;

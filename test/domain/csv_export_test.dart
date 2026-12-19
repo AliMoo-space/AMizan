@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/domain/services/csv_export.dart';
+import 'package:amizan/domain/services/csv_export.dart';
 
 void main() {
   test('headers and plain rows are written as-is', () {

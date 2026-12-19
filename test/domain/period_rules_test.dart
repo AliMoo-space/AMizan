@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/errors/failures.dart';
-import 'package:personal_expense_tracker/domain/entities/financial_period.dart';
-import 'package:personal_expense_tracker/domain/entities/period_summary.dart';
-import 'package:personal_expense_tracker/domain/entities/periods_overview.dart';
-import 'package:personal_expense_tracker/domain/services/period_rules.dart';
+import 'package:amizan/core/errors/failures.dart';
+import 'package:amizan/domain/entities/financial_period.dart';
+import 'package:amizan/domain/entities/period_summary.dart';
+import 'package:amizan/domain/entities/periods_overview.dart';
+import 'package:amizan/domain/services/period_rules.dart';
 
 FinancialPeriod period({
   int id = 1,

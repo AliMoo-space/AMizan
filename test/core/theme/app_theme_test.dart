@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/core/theme/app_theme.dart';
-import 'package:personal_expense_tracker/core/utils/category_icons.dart';
+import 'package:amizan/core/theme/app_theme.dart';
+import 'package:amizan/core/utils/category_icons.dart';
 
 double _contrastRatio(Color a, Color b) {
   final l1 = a.computeLuminance();

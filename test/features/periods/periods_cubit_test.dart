@@ -1,19 +1,19 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/errors/failures.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/settings_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/transaction.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/delete_financial_period.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/get_periods_overview.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/rename_financial_period.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/reset_financial_period.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/start_first_period.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/update_active_period_budget.dart';
-import 'package:personal_expense_tracker/domain/usecases/periods/update_active_period_opening_balance.dart';
-import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
+import 'package:amizan/core/errors/failures.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/settings_repository_impl.dart';
+import 'package:amizan/data/repositories/transaction_repository_impl.dart';
+import 'package:amizan/domain/entities/transaction.dart';
+import 'package:amizan/domain/usecases/periods/delete_financial_period.dart';
+import 'package:amizan/domain/usecases/periods/get_periods_overview.dart';
+import 'package:amizan/domain/usecases/periods/rename_financial_period.dart';
+import 'package:amizan/domain/usecases/periods/reset_financial_period.dart';
+import 'package:amizan/domain/usecases/periods/start_first_period.dart';
+import 'package:amizan/domain/usecases/periods/update_active_period_budget.dart';
+import 'package:amizan/domain/usecases/periods/update_active_period_opening_balance.dart';
+import 'package:amizan/features/periods/presentation/cubit/periods_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

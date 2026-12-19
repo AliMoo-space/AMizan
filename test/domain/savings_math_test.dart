@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/domain/services/savings_math.dart';
+import 'package:amizan/domain/services/savings_math.dart';
 
 void main() {
   group('SavingsMath.progressRatio', () {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:personal_expense_tracker/core/utils/money.dart';
+import 'package:amizan/core/utils/money.dart';
 
 void main() {
   group('Money', () {

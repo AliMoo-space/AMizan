@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
-import 'package:personal_expense_tracker/data/repositories/recurring_repository_impl.dart';
-import 'package:personal_expense_tracker/domain/entities/category.dart';
-import 'package:personal_expense_tracker/domain/entities/recurring_transaction.dart';
+import 'package:amizan/data/database/app_database.dart';
+import 'package:amizan/data/repositories/period_repository_impl.dart';
+import 'package:amizan/data/repositories/recurring_repository_impl.dart';
+import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/recurring_transaction.dart';
 
 import '../../test_helpers.dart';
 

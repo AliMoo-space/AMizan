@@ -1,4 +1,4 @@
-import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import 'package:amizan/l10n/app_localizations.dart';
 
 /// Maps a domain failure code to the localized message shown to the
 /// user. Unknown codes fall back to the generic error message.
