@@ -658,10 +658,13 @@ class _HomeHeader extends StatelessWidget {
             if (onEndPeriod != null) ...<Widget>[
               const SizedBox(width: 8),
               Material(
-                color: theme.colorScheme.primaryContainer.withValues(
-                  alpha: 0.65,
+                color: theme.colorScheme.primaryContainer,
+                shape: StadiumBorder(
+                  side: BorderSide(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.22),
+                    width: 1,
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(999),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onEndPeriod,
@@ -1082,7 +1085,7 @@ class _SummaryMetric extends StatelessWidget {
   }
 }
 
-/// Compact zero-transactions state when the active period has no entries yet.
+/// Designed zero-transactions state when the active period has no entries yet.
 class _ZeroTransactionsCard extends StatelessWidget {
   const _ZeroTransactionsCard({
     this.activePeriodName,
@@ -1106,97 +1109,217 @@ class _ZeroTransactionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final incomeColor = AppTheme.incomeOf(context);
     final formattedOpening = hidden
         ? '••••'
         : Money.format(openingBalanceMinor, currencyCode: currencyCode);
+    final cardDecoration = AppTheme.cardDecoration(context, radius: 22);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-      decoration: AppTheme.cardDecoration(context),
-      child: Column(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: cardDecoration.color,
+        borderRadius: cardDecoration.borderRadius,
+        boxShadow: cardDecoration.boxShadow,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: cardDecoration.borderRadius,
+        border: cardDecoration.border,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: <Widget>[
-          if (activePeriodName != null) ...<Widget>[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          PositionedDirectional(
+            top: -42,
+            end: -32,
+            child: Container(
+              width: 132,
+              height: 132,
               decoration: BoxDecoration(
-                color: AppTheme.incomeSoftOf(context),
-                borderRadius: BorderRadius.circular(999),
+                shape: BoxShape.circle,
+                color: theme.colorScheme.primary.withValues(
+                  alpha: isDark ? 0.08 : 0.05,
+                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    Icons.flag_outlined,
-                    size: 14,
-                    color: incomeColor,
-                  ),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      periodRangeText == null
-                          ? l10n.homeNewPeriodReadyBadge
-                          : '${l10n.homeNewPeriodReadyBadge} • $periodRangeText',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: incomeColor,
-                        fontWeight: FontWeight.w700,
+            ),
+          ),
+          PositionedDirectional(
+            bottom: -46,
+            start: -30,
+            child: Container(
+              width: 112,
+              height: 112,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: incomeColor.withValues(
+                  alpha: isDark ? 0.06 : 0.045,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+            child: Column(
+              children: <Widget>[
+                if (activePeriodName != null) ...<Widget>[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.incomeSoftOf(context),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: incomeColor.withValues(
+                          alpha: isDark ? 0.30 : 0.24,
+                        ),
                       ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 14,
+                          color: incomeColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            periodRangeText == null
+                                ? l10n.homeNewPeriodReadyBadge
+                                : '${l10n.homeNewPeriodReadyBadge} • $periodRangeText',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: incomeColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                SizedBox(
+                  width: 68,
+                  height: 68,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer.withValues(
+                            alpha: isDark ? 0.45 : 0.65,
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: isDark ? 0.28 : 0.18,
+                            ),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.receipt_long_rounded,
+                          size: 30,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      PositionedDirectional(
+                        bottom: 0,
+                        end: 0,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: theme.colorScheme.surface,
+                              width: 2,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.add_rounded,
+                            size: 14,
+                            color: theme.colorScheme.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.homeZeroTransactionsTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: Text(
+                    l10n.homeZeroTransactionsBody(formattedOpening),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onAddTransaction,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      foregroundColor: isDark
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onPrimaryContainer,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
+                      side: BorderSide(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: isDark ? 0.34 : 0.24,
+                        ),
+                        width: 1.1,
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 19),
+                    label: Text(
+                      l10n.homeAddFirstTransaction,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+                if (onEditOpeningBalance != null) ...<Widget>[
+                  const SizedBox(height: 6),
+                  TextButton.icon(
+                    onPressed: onEditOpeningBalance,
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.primary,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text(
+                      l10n.periodEditOpeningBalanceTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(height: 12),
-          ] else ...<Widget>[
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(
-                Icons.receipt_long_outlined,
-                size: 26,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            l10n.homeZeroTransactionsTitle,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.homeZeroTransactionsBody(formattedOpening),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 10,
-            runSpacing: 8,
-            children: <Widget>[
-              OutlinedButton.icon(
-                onPressed: onAddTransaction,
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(l10n.homeAddFirstTransaction),
-              ),
-              if (onEditOpeningBalance != null)
-                TextButton.icon(
-                  onPressed: onEditOpeningBalance,
-                  icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: Text(l10n.periodEditOpeningBalanceTitle),
-                ),
-            ],
           ),
         ],
       ),

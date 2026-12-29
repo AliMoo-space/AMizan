@@ -74,6 +74,7 @@ flutter:
 
   assets:
     - assets/icons/app_icon.png
+    - shorebird.yaml
 
   fonts:
     - family: IBMPlexSansArabic

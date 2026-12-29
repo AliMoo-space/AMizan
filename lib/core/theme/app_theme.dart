@@ -24,49 +24,49 @@ abstract final class AppTheme {
   static const Color primaryDeep = Color(0xFF0E3A78);
 
   /// Crisp soft sapphire tint on light (containers, selected states).
-  static const Color primarySoft = Color(0xFFE8F0FC);
+  static const Color primarySoft = Color(0xFFDCE9FC);
 
-  /// Cool alabaster canvas on light so pure white cards stand out cleanly.
-  static const Color background = Color(0xFFF5F7FA);
+  /// Cool alabaster-slate canvas on light so pure white cards stand out cleanly.
+  static const Color background = Color(0xFFEDF1F7);
 
   /// Pure white card & sheet surfaces on light.
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Subtle cool mist fill for recessed inputs on pure white sheets/dialogs.
-  static const Color surfaceSubtle = Color(0xFFF8FAFC);
+  static const Color surfaceSubtle = Color(0xFFF1F5FA);
 
-  /// Subtle cool slate fill for inputs, tracks, and quiet badges on light.
-  static const Color secondarySurface = Color(0xFFEEF2F6);
+  /// Cool slate fill for inputs, tracks, and quiet badges on light.
+  static const Color secondarySurface = Color(0xFFE2E8F0);
 
   /// Ink slate primary text on light.
   static const Color primaryText = Color(0xFF0F172A);
 
-  /// Cool muted slate secondary text on light.
-  static const Color secondaryText = Color(0xFF5A677A);
+  /// Crisp slate secondary text on light (high legibility on white & canvas).
+  static const Color secondaryText = Color(0xFF475569);
 
   /// Crisp structural border on light (cards, containers, dividers).
-  static const Color border = Color(0xFFC2CEDD);
+  static const Color border = Color(0xFFB3C1D4);
 
   /// Stronger interactive border on light (inputs, outlined buttons, chips).
-  static const Color borderStrong = Color(0xFF8697B0);
+  static const Color borderStrong = Color(0xFF7487A3);
 
   /// Income / positive / on-track on light (WCAG AA on white & incomeSoft).
-  static const Color income = Color(0xFF0A7E58);
+  static const Color income = Color(0xFF087450);
 
   /// Soft income pill tint on light.
-  static const Color incomeSoft = Color(0xFFE6F7F1);
+  static const Color incomeSoft = Color(0xFFDDF4EB);
 
   /// Expense / negative / over-budget on light (WCAG AA on white & expenseSoft).
-  static const Color expense = Color(0xFFCC293B);
+  static const Color expense = Color(0xFFC82336);
 
   /// Soft expense pill tint on light.
-  static const Color expenseSoft = Color(0xFFFDECEF);
+  static const Color expenseSoft = Color(0xFFFCE6EA);
 
   /// Near-limit warning on light (WCAG AA on white & warningSoft).
-  static const Color warning = Color(0xFFB45309);
+  static const Color warning = Color(0xFFA84B06);
 
   /// Soft warning pill tint on light.
-  static const Color warningSoft = Color(0xFFFEF3DC);
+  static const Color warningSoft = Color(0xFFFEF0D5);
 
   // ── Dark tokens ───────────────────────────────────────────────────────────
   /// Luminous sapphire on dark.
@@ -253,9 +253,14 @@ abstract final class AppTheme {
           ? null
           : <BoxShadow>[
               BoxShadow(
-                color: primaryText.withValues(alpha: 0.05),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
+                color: primaryText.withValues(alpha: 0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+              BoxShadow(
+                color: primaryText.withValues(alpha: 0.03),
+                blurRadius: 3,
+                offset: const Offset(0, 1),
               ),
             ],
     );
@@ -489,7 +494,7 @@ abstract final class AppTheme {
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (Set<WidgetState> states) =>
-              states.contains(WidgetState.selected) ? surface : secondaryText,
+              states.contains(WidgetState.selected) ? surface : primaryText,
         ),
         side: const WidgetStatePropertyAll(
           BorderSide(color: borderStrong, width: 1.2),
