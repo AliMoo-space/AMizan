@@ -2073,6 +2073,54 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get projectStatusClosed;
 
+  /// No description provided for @projectTargetBelowCollectedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads up: this is {extra} less than the {collected} already collected.'**
+  String projectTargetBelowCollectedWarning(Object collected, Object extra);
+
+  /// No description provided for @projectTargetClearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove value'**
+  String get projectTargetClearAction;
+
+  /// No description provided for @projectTargetCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed project value removed'**
+  String get projectTargetCleared;
+
+  /// No description provided for @projectTargetCollectedSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected so far'**
+  String get projectTargetCollectedSoFar;
+
+  /// No description provided for @projectTargetCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current total'**
+  String get projectTargetCurrent;
+
+  /// No description provided for @projectTargetDecreaseAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount / reduction'**
+  String get projectTargetDecreaseAmountLabel;
+
+  /// No description provided for @projectTargetDecreaseExceedsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduction must be less than the current total.'**
+  String get projectTargetDecreaseExceedsCurrent;
+
+  /// No description provided for @projectTargetEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit agreed project value'**
+  String get projectTargetEditTitle;
+
   /// No description provided for @projectTargetHelper.
   ///
   /// In en, this message translates to:
@@ -2085,11 +2133,77 @@ abstract class AppLocalizations {
   /// **'Leave empty if not fixed'**
   String get projectTargetHint;
 
+  /// No description provided for @projectTargetIncreaseAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase amount'**
+  String get projectTargetIncreaseAmountLabel;
+
   /// No description provided for @projectTargetLabel.
   ///
   /// In en, this message translates to:
   /// **'Agreed project value (optional)'**
   String get projectTargetLabel;
+
+  /// No description provided for @projectTargetModeDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get projectTargetModeDecrease;
+
+  /// No description provided for @projectTargetModeDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get projectTargetModeDirect;
+
+  /// No description provided for @projectTargetModeIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get projectTargetModeIncrease;
+
+  /// No description provided for @projectTargetNewAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed project value'**
+  String get projectTargetNewAmountLabel;
+
+  /// No description provided for @projectTargetPreviewNewRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'New remaining from client'**
+  String get projectTargetPreviewNewRemaining;
+
+  /// No description provided for @projectTargetPreviewNewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'New agreed total'**
+  String get projectTargetPreviewNewTotal;
+
+  /// No description provided for @projectTargetSetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set value'**
+  String get projectTargetSetAction;
+
+  /// No description provided for @projectTargetSetPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Track client collection progress and remaining balance'**
+  String get projectTargetSetPrompt;
+
+  /// No description provided for @projectTargetSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set agreed project value'**
+  String get projectTargetSetTitle;
+
+  /// No description provided for @projectTargetUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreed project value updated'**
+  String get projectTargetUpdated;
 
   /// No description provided for @projectTeamAdd.
   ///

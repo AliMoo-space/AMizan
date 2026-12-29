@@ -24,6 +24,7 @@ class LedgerSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cardDecoration = wrapInCard ? AppTheme.cardDecoration(context) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -48,10 +49,21 @@ class LedgerSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        if (wrapInCard)
+        if (cardDecoration != null)
+          // Fix: Paint the card border in foregroundDecoration so edge-to-edge
+          // opaque children (such as Dismissible Material rows on Home) cannot
+          // paint over and clip the rounded border corners.
           Container(
             width: double.infinity,
-            decoration: AppTheme.cardDecoration(context),
+            decoration: BoxDecoration(
+              color: cardDecoration.color,
+              borderRadius: cardDecoration.borderRadius,
+              boxShadow: cardDecoration.boxShadow,
+            ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: cardDecoration.borderRadius,
+              border: cardDecoration.border,
+            ),
             clipBehavior: Clip.antiAlias,
             child: Material(
               type: MaterialType.transparency,

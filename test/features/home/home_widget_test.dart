@@ -13,6 +13,7 @@ import 'package:amizan/domain/entities/category.dart';
 import 'package:amizan/domain/entities/payment_method.dart';
 import 'package:amizan/domain/entities/transaction.dart';
 import 'package:amizan/domain/repositories/period_repository.dart';
+import 'package:amizan/features/common/widgets/ledger_section.dart';
 import 'package:amizan/features/transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1084,6 +1085,46 @@ void main() {
         find.text(Money.format(30000, currencyCode: 'EGP')),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'recent transactions card and brand icon paint borders in foregroundDecoration so rounded corners are never clipped',
+    (WidgetTester tester) async {
+      db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
+      await tester.pumpAndSettle();
+
+      // Recent transactions LedgerSection card container.
+      final ledgerContainer = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(LedgerSection),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final ledgerBg = ledgerContainer.decoration! as BoxDecoration;
+      final ledgerFg = ledgerContainer.foregroundDecoration! as BoxDecoration;
+      expect(ledgerContainer.clipBehavior, Clip.antiAlias);
+      expect(ledgerBg.border, isNull);
+      expect(ledgerFg.border, isNotNull);
+      expect(ledgerFg.borderRadius, ledgerBg.borderRadius);
+
+      // Header brand icon container wrapping assets/icons/app_icon.png.
+      final iconContainer = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.byType(Image),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final iconBg = iconContainer.decoration! as BoxDecoration;
+      final iconFg = iconContainer.foregroundDecoration! as BoxDecoration;
+      expect(iconContainer.clipBehavior, Clip.antiAlias);
+      expect(iconBg.border, isNull);
+      expect(iconFg.border, isNotNull);
+      expect(iconFg.borderRadius, iconBg.borderRadius);
     },
   );
 }

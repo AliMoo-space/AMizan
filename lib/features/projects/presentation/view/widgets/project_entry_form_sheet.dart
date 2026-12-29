@@ -22,6 +22,7 @@ Future<bool?> showProjectEntryFormSheet(
   required ProjectEntryType initialType,
   required List<ProjectMemberSummary> members,
   int? initialMemberId,
+  int clientRemainingMinor = 0,
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -32,6 +33,7 @@ Future<bool?> showProjectEntryFormSheet(
       initialType: initialType,
       members: members,
       initialMemberId: initialMemberId,
+      clientRemainingMinor: clientRemainingMinor,
     ),
   );
 }
@@ -42,12 +44,14 @@ class _ProjectEntryFormSheet extends StatefulWidget {
     required this.initialType,
     required this.members,
     this.initialMemberId,
+    this.clientRemainingMinor = 0,
   });
 
   final int projectId;
   final ProjectEntryType initialType;
   final List<ProjectMemberSummary> members;
   final int? initialMemberId;
+  final int clientRemainingMinor;
 
   @override
   State<_ProjectEntryFormSheet> createState() => _ProjectEntryFormSheetState();
@@ -277,6 +281,47 @@ class _ProjectEntryFormSheetState extends State<_ProjectEntryFormSheet> {
                     ),
                   ),
                 ],
+              ],
+              if (_type == ProjectEntryType.income &&
+                  widget.clientRemainingMinor > 0) ...<Widget>[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ActionChip(
+                    avatar: Icon(
+                      Icons.flash_on_rounded,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    side: BorderSide(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.35),
+                    ),
+                    label: Text(
+                      l10n.projectEntryUseRemaining(
+                        Money.format(
+                          widget.clientRemainingMinor,
+                          currencyCode: currencyCode,
+                        ),
+                      ),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: () {
+                      final formatted = Money.formatEditable(
+                        widget.clientRemainingMinor,
+                      );
+                      _amountController.value = TextEditingValue(
+                        text: formatted,
+                        selection: TextSelection.collapsed(
+                          offset: formatted.length,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ],
               const SizedBox(height: 14),
               TextFormField(

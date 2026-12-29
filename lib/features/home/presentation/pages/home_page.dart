@@ -498,11 +498,16 @@ class _HomeHeader extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
+                          // Fix: Paint the icon border in foregroundDecoration so
+                          // the opaque app icon image does not clip its corners.
                           Container(
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
                               color: theme.colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            foregroundDecoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: theme.colorScheme.outlineVariant

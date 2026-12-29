@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:amizan/l10n/app_localizations.dart';
 
@@ -19,6 +19,7 @@ import '../../domain/entities/project_summary.dart';
 import '../manager/projects_cubit.dart';
 import '../manager/projects_state.dart';
 import 'widgets/close_project_sheet.dart';
+import 'widgets/edit_project_target_sheet.dart';
 import 'widgets/project_entry_form_sheet.dart';
 import 'widgets/project_form_sheet.dart';
 import 'widgets/project_member_form_dialog.dart';
@@ -71,6 +72,24 @@ class _ProjectDetailsViewState extends State<ProjectDetailsView> {
     if (updated != null && context.mounted) {
       showSuccessSnackBar(context, l10n.projectSaved);
     }
+  }
+
+  Future<void> _editProjectTarget(
+    BuildContext context,
+    ProjectDetails details,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final result = await showEditProjectTargetSheet(
+      context,
+      summary: details.summary,
+    );
+    if (result == null || !context.mounted) return;
+    showSuccessSnackBar(
+      context,
+      result == ProjectTargetEditResult.cleared
+          ? l10n.projectTargetCleared
+          : l10n.projectTargetUpdated,
+    );
   }
 
   Future<void> _deleteProject(
@@ -204,6 +223,7 @@ class _ProjectDetailsViewState extends State<ProjectDetailsView> {
       initialType: type,
       members: details.members,
       initialMemberId: memberId,
+      clientRemainingMinor: details.summary.unpaidClientMinor,
     );
     if (saved == true && context.mounted) {
       showSuccessSnackBar(context, l10n.projectEntrySaved);
@@ -495,6 +515,14 @@ class _ProjectDetailsViewState extends State<ProjectDetailsView> {
                   _ClientTargetCard(
                     summary: summary,
                     currencyCode: currencyCode,
+                    onEdit: project.isActive
+                        ? () => _editProjectTarget(context, details)
+                        : null,
+                  ),
+                ] else if (project.isActive) ...<Widget>[
+                  const SizedBox(height: 14),
+                  _SetTargetPromptCard(
+                    onTap: () => _editProjectTarget(context, details),
                   ),
                 ],
                 if (project.isActive) ...<Widget>[
@@ -671,39 +699,49 @@ class _HeroBalanceCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  project.isActive
-                      ? l10n.projectDaysRunning(daysRunning)
-                      : l10n.projectStatusClosed,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    project.isActive
+                        ? l10n.projectDaysRunning(daysRunning)
+                        : l10n.projectStatusClosed,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            Money.format(
-              summary.availableBalanceMinor,
-              currencyCode: currencyCode,
-            ),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 30,
-              fontWeight: FontWeight.w700,
-              fontFeatures: AppTheme.tabularFigures,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              Money.format(
+                summary.availableBalanceMinor,
+                currencyCode: currencyCode,
+              ),
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -721,51 +759,65 @@ class _HeroBalanceCard extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         l10n.projectNetProfit,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: mutedOnHero,
                           fontSize: 11,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        Money.format(
-                          summary.netProfitMinor,
-                          currencyCode: currencyCode,
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: AppTheme.tabularFigures,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          Money.format(
+                            summary.netProfitMinor,
+                            currencyCode: currencyCode,
+                          ),
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Text(
-                      l10n.projectStartedOn(
-                        AppDates.format(dateFmt, project.startDate),
-                      ),
-                      style: TextStyle(
-                        color: mutedOnHero,
-                        fontSize: 11,
-                      ),
-                    ),
-                    if (project.clientName != null) ...<Widget>[
-                      const SizedBox(height: 2),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
                       Text(
-                        project.clientName!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                        l10n.projectStartedOn(
+                          AppDates.format(dateFmt, project.startDate),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: mutedOnHero,
+                          fontSize: 11,
                         ),
                       ),
+                      if (project.clientName != null) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          project.clientName!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -924,10 +976,15 @@ class _StatTile extends StatelessWidget {
 }
 
 class _ClientTargetCard extends StatelessWidget {
-  const _ClientTargetCard({required this.summary, required this.currencyCode});
+  const _ClientTargetCard({
+    required this.summary,
+    required this.currencyCode,
+    this.onEdit,
+  });
 
   final ProjectSummary summary;
   final String currencyCode;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -940,6 +997,7 @@ class _ClientTargetCard extends StatelessWidget {
     final color = isComplete
         ? AppTheme.incomeOf(context)
         : theme.colorScheme.primary;
+    final cardDecoration = AppTheme.cardDecoration(context, radius: 18);
 
     final statusText = remaining > 0
         ? l10n.projectClientRemaining(
@@ -951,9 +1009,8 @@ class _ClientTargetCard extends StatelessWidget {
                   Money.format(-remaining, currencyCode: currencyCode),
                 ));
 
-    return Container(
+    final content = Padding(
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.cardDecoration(context, radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -977,6 +1034,39 @@ class _ClientTargetCard extends StatelessWidget {
                   fontFeatures: AppTheme.tabularFigures,
                 ),
               ),
+              if (onEdit != null) ...<Widget>[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer.withValues(
+                      alpha: 0.7,
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 13,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        l10n.commonEdit,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
@@ -1013,6 +1103,106 @@ class _ClientTargetCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardDecoration.color,
+        borderRadius: cardDecoration.borderRadius,
+        boxShadow: cardDecoration.boxShadow,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: cardDecoration.borderRadius,
+        border: cardDecoration.border,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: onEdit == null
+            ? content
+            : InkWell(onTap: onEdit, child: content),
+      ),
+    );
+  }
+}
+
+class _SetTargetPromptCard extends StatelessWidget {
+  const _SetTargetPromptCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final cardDecoration = AppTheme.cardDecoration(context, radius: 18);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardDecoration.color,
+        borderRadius: cardDecoration.borderRadius,
+        boxShadow: cardDecoration.boxShadow,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: cardDecoration.borderRadius,
+        border: cardDecoration.border,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    Icons.flag_outlined,
+                    size: 19,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.projectTargetSetTitle,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.projectTargetSetPrompt,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.projectTargetSetAction,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

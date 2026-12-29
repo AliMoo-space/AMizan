@@ -1090,6 +1090,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectStatusClosed => 'مغلق';
 
   @override
+  String projectTargetBelowCollectedWarning(Object collected, Object extra) {
+    return 'تنبيه: القيمة الجديدة أقل من المُحصَّل فعلًا ($collected) بمقدار $extra.';
+  }
+
+  @override
+  String get projectTargetClearAction => 'إزالة القيمة';
+
+  @override
+  String get projectTargetCleared => 'تمت إزالة إجمالي قيمة المشروع';
+
+  @override
+  String get projectTargetCollectedSoFar => 'المُحصَّل حتى الآن';
+
+  @override
+  String get projectTargetCurrent => 'الإجمالي الحالي';
+
+  @override
+  String get projectTargetDecreaseAmountLabel => 'مبلغ الخصم';
+
+  @override
+  String get projectTargetDecreaseExceedsCurrent =>
+      'مبلغ الخصم يجب أن يكون أقل من الإجمالي الحالي.';
+
+  @override
+  String get projectTargetEditTitle => 'تعديل إجمالي قيمة المشروع';
+
+  @override
   String get projectTargetHelper =>
       'اختياري — اكتب المبلغ الإجمالي المتفق عليه لمتابعة ما تم تحصيله والمتبقي عند العميل.';
 
@@ -1097,7 +1124,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectTargetHint => 'اتركه فارغًا إن لم تكن محددة';
 
   @override
+  String get projectTargetIncreaseAmountLabel => 'مبلغ الزيادة';
+
+  @override
   String get projectTargetLabel => 'إجمالي قيمة المشروع المتفق عليها (اختياري)';
+
+  @override
+  String get projectTargetModeDecrease => 'خصم';
+
+  @override
+  String get projectTargetModeDirect => 'مباشر';
+
+  @override
+  String get projectTargetModeIncrease => 'زيادة';
+
+  @override
+  String get projectTargetNewAmountLabel => 'إجمالي قيمة المشروع';
+
+  @override
+  String get projectTargetPreviewNewRemaining => 'المتبقي الجديد عند العميل';
+
+  @override
+  String get projectTargetPreviewNewTotal => 'الإجمالي الجديد';
+
+  @override
+  String get projectTargetSetAction => 'تحديد القيمة';
+
+  @override
+  String get projectTargetSetPrompt => 'تابع نسبة التحصيل والمتبقي عند العميل';
+
+  @override
+  String get projectTargetSetTitle => 'تحديد إجمالي قيمة المشروع';
+
+  @override
+  String get projectTargetUpdated => 'تم تحديث إجمالي قيمة المشروع';
 
   @override
   String get projectTeamAdd => 'إضافة عضو';

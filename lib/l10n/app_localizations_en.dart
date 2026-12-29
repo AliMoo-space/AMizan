@@ -1103,6 +1103,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectStatusClosed => 'Closed';
 
   @override
+  String projectTargetBelowCollectedWarning(Object collected, Object extra) {
+    return 'Heads up: this is $extra less than the $collected already collected.';
+  }
+
+  @override
+  String get projectTargetClearAction => 'Remove value';
+
+  @override
+  String get projectTargetCleared => 'Agreed project value removed';
+
+  @override
+  String get projectTargetCollectedSoFar => 'Collected so far';
+
+  @override
+  String get projectTargetCurrent => 'Current total';
+
+  @override
+  String get projectTargetDecreaseAmountLabel => 'Discount / reduction';
+
+  @override
+  String get projectTargetDecreaseExceedsCurrent =>
+      'Reduction must be less than the current total.';
+
+  @override
+  String get projectTargetEditTitle => 'Edit agreed project value';
+
+  @override
   String get projectTargetHelper =>
       'Optional — enter the total agreed price to track collected payments and remaining balance owed by the client.';
 
@@ -1110,7 +1137,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectTargetHint => 'Leave empty if not fixed';
 
   @override
+  String get projectTargetIncreaseAmountLabel => 'Increase amount';
+
+  @override
   String get projectTargetLabel => 'Agreed project value (optional)';
+
+  @override
+  String get projectTargetModeDecrease => 'Decrease';
+
+  @override
+  String get projectTargetModeDirect => 'Set';
+
+  @override
+  String get projectTargetModeIncrease => 'Increase';
+
+  @override
+  String get projectTargetNewAmountLabel => 'Agreed project value';
+
+  @override
+  String get projectTargetPreviewNewRemaining => 'New remaining from client';
+
+  @override
+  String get projectTargetPreviewNewTotal => 'New agreed total';
+
+  @override
+  String get projectTargetSetAction => 'Set value';
+
+  @override
+  String get projectTargetSetPrompt =>
+      'Track client collection progress and remaining balance';
+
+  @override
+  String get projectTargetSetTitle => 'Set agreed project value';
+
+  @override
+  String get projectTargetUpdated => 'Agreed project value updated';
 
   @override
   String get projectTeamAdd => 'Add member';
