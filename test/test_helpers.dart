@@ -20,6 +20,7 @@ import 'package:amizan/features/recurring/presentation/cubit/recurring_cubit.dar
 import 'package:amizan/features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import 'package:amizan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:amizan/features/statistics/presentation/cubit/statistics_cubit.dart';
+import 'package:amizan/features/suggestions/presentation/manager/suggestions_cubit.dart';
 import 'package:amizan/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -81,6 +82,9 @@ Future<AppDatabase> pumpTestApp(
         ),
         BlocProvider<StatisticsCubit>(
           create: (_) => getIt<StatisticsCubit>()..load(),
+        ),
+        BlocProvider<SuggestionsCubit>(
+          create: (_) => getIt<SuggestionsCubit>()..load(),
         ),
         BlocProvider<SavingsGoalsCubit>(
           create: (_) => getIt<SavingsGoalsCubit>()..load(),

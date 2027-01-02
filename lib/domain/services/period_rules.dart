@@ -121,6 +121,93 @@ abstract final class PeriodRules {
     );
   }
 
+  /// Whether [activePeriod] has reached or passed its scheduled end date
+  /// on [today] (`today >= scheduledEndDate`), so the user should be
+  /// prompted to either extend it or close it and start a new cycle.
+  /// Open-ended periods (`endDate == null`) never trigger the alert.
+  static bool isAtOrPastScheduledEnd({
+    required FinancialPeriod activePeriod,
+    required DateTime today,
+  }) {
+    if (!activePeriod.isActive) return false;
+    final scheduledEnd = activePeriod.endDate;
+    if (scheduledEnd == null) return false;
+    return !AppDates.startOfDay(today).isBefore(
+      AppDates.startOfDay(scheduledEnd),
+    );
+  }
+
+  /// Whole calendar days elapsed since [activePeriod]'s scheduled end date:
+  /// - `> 0`: overdue by that many days
+  /// - `0`: ends today (or period is open-ended / inactive)
+  /// - `< 0`: still that many days before the scheduled end date
+  static int daysPastScheduledEnd({
+    required FinancialPeriod activePeriod,
+    required DateTime today,
+  }) {
+    if (!activePeriod.isActive || activePeriod.endDate == null) return 0;
+    return AppDates.daysBetween(
+      AppDates.startOfDay(activePeriod.endDate!),
+      AppDates.startOfDay(today),
+    );
+  }
+
+  /// Computes a sensible quick-extension target date anchored to whichever
+  /// is later between [today] and [activePeriod.endDate], so extending an
+  /// overdue period always yields a date strictly in the future.
+  static DateTime suggestedExtendedEndDate({
+    required FinancialPeriod activePeriod,
+    required DateTime today,
+    int addDays = 0,
+    int addMonths = 0,
+  }) {
+    final todayDay = AppDates.startOfDay(today);
+    final currentEnd = activePeriod.endDate == null
+        ? todayDay
+        : AppDates.startOfDay(activePeriod.endDate!);
+    final base = currentEnd.isAfter(todayDay) ? currentEnd : todayDay;
+    if (addMonths > 0) {
+      return AppDates.addMonthsClamped(base, addMonths);
+    }
+    return AppDates.addDays(base, addDays);
+  }
+
+  /// Validates extending [activePeriod]'s end date to [newEndDate] (or
+  /// `null` to convert it to an open-ended period).
+  ///
+  /// Enforces:
+  /// - [activePeriod] must be active (archived periods are immutable).
+  /// - If [newEndDate] is non-null, it cannot be before [activePeriod.startDate],
+  ///   and when [activePeriod.endDate] is already set, [newEndDate] must be
+  ///   strictly later than the current scheduled end date.
+  /// - The extended range must not overlap any other existing period.
+  static void validateExtendEndDate({
+    required FinancialPeriod activePeriod,
+    required DateTime? newEndDate,
+    required List<FinancialPeriod> existingPeriods,
+  }) {
+    if (!activePeriod.isActive) {
+      throw const ValidationFailure('period_closed_immutable');
+    }
+    final activeStart = AppDates.startOfDay(activePeriod.startDate);
+    final nextEnd = newEndDate == null ? null : AppDates.startOfDay(newEndDate);
+    if (nextEnd != null) {
+      if (nextEnd.isBefore(activeStart)) {
+        throw const ValidationFailure('period_end_before_start');
+      }
+      if (activePeriod.endDate != null &&
+          !nextEnd.isAfter(AppDates.startOfDay(activePeriod.endDate!))) {
+        throw const ValidationFailure('period_extend_not_later');
+      }
+    }
+    for (final other in existingPeriods) {
+      if (other.id == activePeriod.id) continue;
+      if (rangesOverlap(activeStart, nextEnd, other.startDate, other.endDate)) {
+        throw const ValidationFailure('period_overlaps_existing');
+      }
+    }
+  }
+
   /// Default proposed closing end date when opening the manual reset flow:
   /// preselects actual current local date [today], clamped to
   /// [activePeriod.startDate] if [today] is earlier than the period start.

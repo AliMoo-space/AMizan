@@ -31,6 +31,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
           _prefs.getInt(AppConstants.prefsDefaultMonthlyBudgetKey) ?? 0,
       defaultOpeningBalanceMinor:
           _prefs.getInt(AppConstants.prefsDefaultOpeningBalanceKey) ?? 0,
+      defaultCashSeeded:
+          _prefs.getBool(AppConstants.prefsDefaultPaymentMethodSeededKey) ??
+          false,
     );
   }
 
@@ -67,6 +70,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setInt(
       AppConstants.prefsDefaultOpeningBalanceKey,
       settings.defaultOpeningBalanceMinor,
+    );
+    await _prefs.setBool(
+      AppConstants.prefsDefaultPaymentMethodSeededKey,
+      settings.defaultCashSeeded,
     );
   }
 

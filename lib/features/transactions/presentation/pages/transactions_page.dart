@@ -1,11 +1,12 @@
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:amizan/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
+import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/category.dart';
@@ -27,19 +28,78 @@ import '../cubit/transactions_state.dart';
 import '../widgets/transaction_tile.dart';
 import 'transaction_details_page.dart';
 
-/// All transactions, grouped into elevated day cards with a tidy
-/// search + filter bar, filtered summary strip, and sort menu.
-class TransactionsPage extends StatelessWidget {
+/// All transactions, opened from Home's "View all" button.
+///
+/// Features simplified, effortless expense-tracking filters:
+/// 1. Search bar + Filter Sheet button (with active-filter count badge) + Sort.
+/// 2. 1-tap Type pills (All / Expense / Income).
+/// 3. 1-tap Quick Time Scope chips (This cycle / Today / Last 7 days / All).
+/// 4. Removable Active Filter chips for Category, Payment Method, Archived
+///    Period, or Custom Date Range.
+/// 5. Clear filtered summary card with transaction count, income & expenses.
+class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
+
+  @override
+  State<TransactionsPage> createState() => _TransactionsPageState();
+}
+
+class _TransactionsPageState extends State<TransactionsPage> {
+  final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.text = context.read<TransactionsCubit>().state.filter.query;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
+    final periodsOverview = context.watch<PeriodsCubit>().state.overview;
+    final periods =
+        periodsOverview.allSummaries.map((s) => s.period).toList();
+    final activePeriodId = periodsOverview.activePeriod?.id;
+    final categories = context.watch<CategoriesCubit>().state.categories;
+    final methods = context.watch<PaymentMethodsCubit>().state.methods;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transactionsTitle),
         actions: <Widget>[
+          BlocBuilder<TransactionsCubit, TransactionsState>(
+            builder: (BuildContext context, TransactionsState state) {
+              final extraCount = _countExtraFilters(
+                state.filter,
+                activePeriodId: activePeriodId,
+              );
+              return IconButton(
+                tooltip: l10n.transactionsFilterButton,
+                onPressed: periods.isEmpty
+                    ? null
+                    : () => _openFilterSheet(
+                        context,
+                        current: state.filter,
+                        periods: periods,
+                        activePeriodId: activePeriodId,
+                        categories: categories,
+                        methods: methods,
+                      ),
+                icon: Badge(
+                  isLabelVisible: extraCount > 0,
+                  label: Text('$extraCount'),
+                  child: const Icon(Icons.tune_rounded),
+                ),
+              );
+            },
+          ),
           BlocBuilder<TransactionsCubit, TransactionsState>(
             builder: (BuildContext context, TransactionsState state) {
               return PopupMenuButton<TransactionSort>(
@@ -80,13 +140,6 @@ class TransactionsPage extends StatelessWidget {
           if (state.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          final periods = context
-              .watch<PeriodsCubit>()
-              .state
-              .overview
-              .allSummaries
-              .map((s) => s.period)
-              .toList();
           if (periods.isEmpty) {
             return EmptyState(
               icon: Icons.receipt_long_outlined,
@@ -94,9 +147,6 @@ class TransactionsPage extends StatelessWidget {
               body: l10n.transactionsNoPeriod,
             );
           }
-          final categories = context.watch<CategoriesCubit>().state.categories;
-          final methods =
-              context.watch<PaymentMethodsCubit>().state.activeMethods;
           final filtered = state.filteredTransactions;
           final groups = TransactionStats.groupByDay(filtered);
 
@@ -116,10 +166,20 @@ class TransactionsPage extends StatelessWidget {
 
           return Column(
             children: <Widget>[
-              _FilterBar(
+              _SimplifiedFilterBar(
+                searchController: _searchController,
                 periods: periods,
+                activePeriodId: activePeriodId,
                 categories: categories,
                 methods: methods,
+                onOpenFilterSheet: () => _openFilterSheet(
+                  context,
+                  current: state.filter,
+                  periods: periods,
+                  activePeriodId: activePeriodId,
+                  categories: categories,
+                  methods: methods,
+                ),
               ),
               Expanded(
                 child: filtered.isEmpty
@@ -129,15 +189,28 @@ class TransactionsPage extends StatelessWidget {
                         body: state.filter.isEmpty
                             ? l10n.transactionsEmptyBody
                             : l10n.transactionsClearFilters,
+                        action: !state.filter.isEmpty
+                            ? OutlinedButton.icon(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  context
+                                      .read<TransactionsCubit>()
+                                      .clearFilters();
+                                },
+                                icon: const Icon(Icons.refresh_rounded, size: 18),
+                                label: Text(l10n.transactionsClearFilters),
+                              )
+                            : null,
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.only(top: 6, bottom: 104),
+                        padding: const EdgeInsets.only(top: 6, bottom: 96),
                         itemCount: groups.length + 1,
                         itemBuilder: (BuildContext context, int index) {
                           if (index == 0) {
                             return Padding(
                               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                               child: _FilteredSummaryBar(
+                                count: filtered.length,
                                 incomeMinor: totalIncomeMinor,
                                 expenseMinor: totalExpenseMinor,
                                 savingsMinor: totalSavingsMinor,
@@ -149,10 +222,6 @@ class TransactionsPage extends StatelessWidget {
                             );
                           }
                           final group = groups[index - 1];
-                          // Fix: Render each day group in a dedicated widget so
-                          // AppTheme.cardDecoration subscribes to Theme.of(context)
-                          // and updates immediately on Light <-> Dark switches
-                          // instead of staying cached inside ListView.builder.
                           return _DayTransactionsSection(
                             group: group,
                             categories: categories,
@@ -177,6 +246,76 @@ class TransactionsPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  static int _countExtraFilters(
+    TransactionFilter filter, {
+    required int? activePeriodId,
+  }) {
+    var count = 0;
+    if (filter.categoryId != null) count++;
+    if (filter.paymentMethodId != null) count++;
+    final isCustomRange = filter.from != null &&
+        !_isTodayScope(filter) &&
+        !_isLast7DaysScope(filter);
+    if (isCustomRange) count++;
+    final isArchivedPeriod =
+        filter.periodId != null && filter.periodId != activePeriodId;
+    if (isArchivedPeriod) count++;
+    return count;
+  }
+
+  static bool _isTodayScope(TransactionFilter filter) {
+    if (filter.from == null || filter.to == null) return false;
+    final today = AppDates.startOfDay(DateTime.now());
+    return AppDates.isSameDay(filter.from!, today) &&
+        AppDates.isSameDay(filter.to!, today);
+  }
+
+  static bool _isLast7DaysScope(TransactionFilter filter) {
+    if (filter.from == null || filter.to == null) return false;
+    final today = AppDates.startOfDay(DateTime.now());
+    final weekAgo = AppDates.addDays(today, -6);
+    return AppDates.isSameDay(filter.from!, weekAgo) &&
+        AppDates.isSameDay(filter.to!, today);
+  }
+
+  Future<void> _openFilterSheet(
+    BuildContext context, {
+    required TransactionFilter current,
+    required List<FinancialPeriod> periods,
+    required int? activePeriodId,
+    required List<Category> categories,
+    required List<PaymentMethod> methods,
+  }) async {
+    final result = await showModalBottomSheet<TransactionFilter>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetContext) {
+        final theme = Theme.of(sheetContext);
+        final maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.86;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Material(
+            color: theme.colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            clipBehavior: Clip.antiAlias,
+            child: _TransactionsFilterSheet(
+              initial: current,
+              periods: periods,
+              activePeriodId: activePeriodId,
+              categories: categories,
+              methods: methods,
+            ),
+          ),
+        );
+      },
+    );
+    if (result != null && context.mounted) {
+      context.read<TransactionsCubit>().updateFilter(result);
+    }
   }
 
   Future<void> _confirmDeleteTransaction(
@@ -266,6 +405,8 @@ class _DayTransactionsSection extends StatelessWidget {
         DayHeader(
           day: group.day,
           netMinor: group.netMinor,
+          expenseMinor: group.expenseMinor,
+          incomeMinor: group.incomeMinor,
           currencyCode: currencyCode,
         ),
         Padding(
@@ -282,7 +423,8 @@ class _DayTransactionsSection extends StatelessWidget {
                       transaction: group.transactions[i],
                       category: categories
                           .where(
-                              (c) => c.id == group.transactions[i].categoryId)
+                            (c) => c.id == group.transactions[i].categoryId,
+                          )
                           .firstOrNull,
                       paymentMethod: methods
                           .where(
@@ -308,6 +450,7 @@ class _DayTransactionsSection extends StatelessWidget {
 
 class _FilteredSummaryBar extends StatelessWidget {
   const _FilteredSummaryBar({
+    required this.count,
     required this.incomeMinor,
     required this.expenseMinor,
     required this.savingsMinor,
@@ -315,6 +458,7 @@ class _FilteredSummaryBar extends StatelessWidget {
     required this.currencyCode,
   });
 
+  final int count;
   final int incomeMinor;
   final int expenseMinor;
   final int savingsMinor;
@@ -379,6 +523,32 @@ class _FilteredSummaryBar extends StatelessWidget {
               icon: Icons.savings_outlined,
             ),
           ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    l10n.transactionsCountLabel(count),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -432,6 +602,7 @@ class _SummaryItem extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   amount,
+                  textDirection: TextDirection.ltr,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: color,
                     fontWeight: FontWeight.w700,
@@ -447,28 +618,68 @@ class _SummaryItem extends StatelessWidget {
   }
 }
 
-class _FilterBar extends StatelessWidget {
-  const _FilterBar({
+class _SimplifiedFilterBar extends StatelessWidget {
+  const _SimplifiedFilterBar({
+    required this.searchController,
     required this.periods,
+    required this.activePeriodId,
     required this.categories,
     required this.methods,
+    required this.onOpenFilterSheet,
   });
 
+  final TextEditingController searchController;
   final List<FinancialPeriod> periods;
+  final int? activePeriodId;
   final List<Category> categories;
   final List<PaymentMethod> methods;
+  final VoidCallback onOpenFilterSheet;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final dateFormat = DateFormat.yMMMd(locale);
+    final dateFormat = DateFormat.MMMd(locale);
 
     return BlocBuilder<TransactionsCubit, TransactionsState>(
       builder: (BuildContext context, TransactionsState state) {
         final cubit = context.read<TransactionsCubit>();
         final filter = state.filter;
+        final isToday = _TransactionsPageState._isTodayScope(filter);
+        final isLast7 = _TransactionsPageState._isLast7DaysScope(filter);
+        final isThisPeriod =
+            filter.periodId != null &&
+            filter.periodId == activePeriodId &&
+            filter.from == null &&
+            filter.to == null;
+        final isAllPeriods =
+            filter.periodId == null && filter.from == null && filter.to == null;
+
+        final selectedCategory = filter.categoryId == null
+            ? null
+            : categories
+                  .where((Category c) => c.id == filter.categoryId)
+                  .firstOrNull;
+        final selectedMethod = filter.paymentMethodId == null
+            ? null
+            : methods
+                  .where((PaymentMethod m) => m.id == filter.paymentMethodId)
+                  .firstOrNull;
+        final archivedPeriod =
+            filter.periodId != null && filter.periodId != activePeriodId
+                ? periods
+                      .where((FinancialPeriod p) => p.id == filter.periodId)
+                      .firstOrNull
+                : null;
+        final hasCustomDateRange = filter.from != null && !isToday && !isLast7;
+
+        final hasActiveExtras =
+            selectedCategory != null ||
+            selectedMethod != null ||
+            archivedPeriod != null ||
+            hasCustomDateRange;
+
         return Container(
           padding: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
@@ -480,16 +691,28 @@ class _FilterBar extends StatelessWidget {
             ),
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              // 1. Search bar with quick clear button
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                 child: TextField(
+                  controller: searchController,
                   inputFormatters: const <TextInputFormatter>[
                     DigitNormalizingFormatter(),
                   ],
                   decoration: InputDecoration(
                     hintText: l10n.transactionsSearchHint,
                     prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    suffixIcon: filter.query.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () {
+                              searchController.clear();
+                              cubit.setQuery('');
+                            },
+                          )
+                        : null,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -499,13 +722,13 @@ class _FilterBar extends StatelessWidget {
                   onChanged: cubit.setQuery,
                 ),
               ),
+
+              // 2. Type pills (All / Expense / Income)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    // Fix: Use recessed dark surface + subtle border in dark
-                    // mode so selected type pills stand out cleanly.
                     color: theme.brightness == Brightness.dark
                         ? theme.colorScheme.surface
                         : theme.colorScheme.surfaceContainerHighest,
@@ -571,137 +794,235 @@ class _FilterBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
+
+              // 3. 1-tap quick scope chips + Filter sheet pill
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: <Widget>[
-                    _FilterDropdownPill<int?>(
-                      icon: Icons.calendar_today_outlined,
-                      value: filter.periodId,
-                      isActive: filter.periodId != null,
-                      hint: l10n.transactionsFilterPeriod,
-                      items: <DropdownMenuItem<int?>>[
-                        DropdownMenuItem<int?>(
-                          child: Text(
-                            l10n.transactionsFilterAllPeriods,
-                            overflow: TextOverflow.ellipsis,
+                    if (activePeriodId != null) ...<Widget>[
+                      _QuickScopeChip(
+                        label: l10n.transactionsQuickThisPeriod,
+                        selected: isThisPeriod,
+                        onTap: () => cubit.updateFilter(
+                          filter.copyWith(
+                            periodId: activePeriodId,
+                            clearFrom: true,
+                            clearTo: true,
                           ),
                         ),
-                        for (final period in periods)
-                          DropdownMenuItem<int?>(
-                            value: period.id,
-                            child: Text(
-                              period.name,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    _QuickScopeChip(
+                      label: l10n.transactionsQuickToday,
+                      selected: isToday,
+                      onTap: () {
+                        final today = AppDates.startOfDay(DateTime.now());
+                        cubit.updateFilter(
+                          filter.copyWith(
+                            clearPeriod: true,
+                            from: today,
+                            to: today,
                           ),
-                      ],
-                      onChanged: cubit.setPeriodFilter,
-                    ),
-                    const SizedBox(width: 8),
-                    (() {
-                      final validCategoryId = filter.categoryId != null &&
-                              categories.any((c) => c.id == filter.categoryId)
-                          ? filter.categoryId
-                          : null;
-                      return _FilterDropdownPill<int?>(
-                        icon: Icons.category_outlined,
-                        value: validCategoryId,
-                        isActive: validCategoryId != null,
-                        hint: l10n.transactionsFilterCategory,
-                        items: <DropdownMenuItem<int?>>[
-                          DropdownMenuItem<int?>(
-                            child: Text(
-                              l10n.transactionsFilterCategory,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          for (final category in categories)
-                            DropdownMenuItem<int?>(
-                              value: category.id,
-                              child: Text(
-                                category.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: cubit.setCategoryFilter,
-                      );
-                    })(),
-                    const SizedBox(width: 8),
-                    (() {
-                      final validMethodId = filter.paymentMethodId != null &&
-                              methods.any((m) => m.id == filter.paymentMethodId)
-                          ? filter.paymentMethodId
-                          : null;
-                      return _FilterDropdownPill<int?>(
-                        icon: Icons.payments_outlined,
-                        value: validMethodId,
-                        isActive: validMethodId != null,
-                        hint: l10n.transactionsFilterPaymentMethod,
-                        items: <DropdownMenuItem<int?>>[
-                          DropdownMenuItem<int?>(
-                            child: Text(
-                              l10n.transactionsFilterPaymentMethod,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          for (final method in methods)
-                            DropdownMenuItem<int?>(
-                              value: method.id,
-                              child: Text(
-                                method.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: cubit.setPaymentMethodFilter,
-                      );
-                    })(),
-                    const SizedBox(width: 8),
-                    _DateRangePill(
-                      isActive: filter.from != null,
-                      label: filter.from == null
-                          ? l10n.transactionsFilterDateFrom
-                          : '${AppDates.format(dateFormat, filter.from!)}'
-                              ' — ${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
-                      onTap: () async {
-                        final range = await showDateRangePicker(
-                          context: context,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime(2100),
-                          initialDateRange: filter.from != null
-                              ? DateTimeRange(
-                                  start: filter.from!,
-                                  end: filter.to ?? filter.from!,
-                                )
-                              : null,
                         );
-                        if (range != null) {
-                          cubit.setDateRange(range.start, range.end);
-                        }
                       },
                     ),
-                    if (!filter.isEmpty) ...<Widget>[
-                      const SizedBox(width: 8),
+                    const SizedBox(width: 6),
+                    _QuickScopeChip(
+                      label: l10n.transactionsQuickLast7Days,
+                      selected: isLast7,
+                      onTap: () {
+                        final today = AppDates.startOfDay(DateTime.now());
+                        cubit.updateFilter(
+                          filter.copyWith(
+                            clearPeriod: true,
+                            from: AppDates.addDays(today, -6),
+                            to: today,
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 6),
+                    _QuickScopeChip(
+                      label: l10n.transactionsFilterAllPeriods,
+                      selected: isAllPeriods,
+                      onTap: () => cubit.updateFilter(
+                        filter.copyWith(
+                          clearPeriod: true,
+                          clearFrom: true,
+                          clearTo: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    ActionChip(
+                      visualDensity: VisualDensity.compact,
+                      avatar: Icon(
+                        Icons.tune_rounded,
+                        size: 16,
+                        color: hasActiveExtras
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                      label: Text(l10n.transactionsFilterButton),
+                      side: BorderSide(
+                        color: hasActiveExtras
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.outlineVariant,
+                      ),
+                      backgroundColor: hasActiveExtras
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.surface,
+                      labelStyle: theme.textTheme.labelMedium?.copyWith(
+                        color: hasActiveExtras
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onPressed: onOpenFilterSheet,
+                    ),
+                  ],
+                ),
+              ),
+
+              // 4. Removable active extra filter chips (only when active)
+              if (hasActiveExtras) ...<Widget>[
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: <Widget>[
+                      if (archivedPeriod != null)
+                        _ActiveFilterChip(
+                          icon: Icons.calendar_today_rounded,
+                          label: archivedPeriod.name,
+                          onRemove: () => cubit.setPeriodFilter(activePeriodId),
+                        ),
+                      if (selectedCategory != null)
+                        _ActiveFilterChip(
+                          icon: CategoryIcons.fromName(selectedCategory.icon),
+                          label: selectedCategory.name,
+                          tintColor: AppTheme.categoryColorOf(
+                            context,
+                            selectedCategory.color,
+                          ),
+                          onRemove: () => cubit.setCategoryFilter(null),
+                        ),
+                      if (selectedMethod != null)
+                        _ActiveFilterChip(
+                          icon: CategoryIcons.paymentMethodIcon(
+                            selectedMethod.type.name,
+                          ),
+                          label: selectedMethod.name,
+                          onRemove: () => cubit.setPaymentMethodFilter(null),
+                        ),
+                      if (hasCustomDateRange)
+                        _ActiveFilterChip(
+                          icon: Icons.date_range_rounded,
+                          label:
+                              '${AppDates.format(dateFormat, filter.from!)} — '
+                              '${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
+                          onRemove: () => cubit.setDateRange(null, null),
+                        ),
                       TextButton.icon(
-                        onPressed: cubit.clearFilters,
+                        onPressed: () {
+                          searchController.clear();
+                          cubit.clearFilters();
+                        },
                         style: TextButton.styleFrom(
                           visualDensity: VisualDensity.compact,
                           foregroundColor: theme.colorScheme.error,
                         ),
-                        icon: const Icon(Icons.close_rounded, size: 16),
+                        icon: const Icon(Icons.close_rounded, size: 15),
                         label: Text(l10n.transactionsClearFilters),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _QuickScopeChip extends StatelessWidget {
+  const _QuickScopeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      side: BorderSide(
+        color: selected
+            ? theme.colorScheme.primary
+            : theme.colorScheme.outlineVariant,
+        width: selected ? 1.4 : 1,
+      ),
+      backgroundColor: theme.colorScheme.surface,
+      selectedColor: theme.colorScheme.primaryContainer,
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: selected
+            ? theme.colorScheme.primary
+            : theme.colorScheme.onSurfaceVariant,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      onSelected: (_) => onTap(),
+    );
+  }
+}
+
+class _ActiveFilterChip extends StatelessWidget {
+  const _ActiveFilterChip({
+    required this.icon,
+    required this.label,
+    required this.onRemove,
+    this.tintColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onRemove;
+  final Color? tintColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = tintColor ?? theme.colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: InputChip(
+        visualDensity: VisualDensity.compact,
+        avatar: Icon(icon, size: 15, color: color),
+        label: Text(label),
+        deleteIcon: Icon(Icons.close_rounded, size: 15, color: color),
+        onDeleted: onRemove,
+        backgroundColor: color.withValues(
+          alpha: theme.brightness == Brightness.dark ? 0.18 : 0.11,
+        ),
+        side: BorderSide(color: color.withValues(alpha: 0.35)),
+        labelStyle: theme.textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
@@ -759,148 +1080,307 @@ class _TypePill extends StatelessWidget {
   }
 }
 
-class _FilterDropdownPill<T> extends StatelessWidget {
-  const _FilterDropdownPill({
-    required this.icon,
-    required this.value,
-    required this.isActive,
-    required this.hint,
-    required this.items,
-    required this.onChanged,
+/// Spacious, organized bottom sheet for choosing Period, Category, Payment
+/// Method, and Custom Date Range without cluttered horizontal dropdowns.
+class _TransactionsFilterSheet extends StatefulWidget {
+  const _TransactionsFilterSheet({
+    required this.initial,
+    required this.periods,
+    required this.activePeriodId,
+    required this.categories,
+    required this.methods,
   });
 
-  final IconData icon;
-  final T value;
-  final bool isActive;
-  final String hint;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?> onChanged;
+  final TransactionFilter initial;
+  final List<FinancialPeriod> periods;
+  final int? activePeriodId;
+  final List<Category> categories;
+  final List<PaymentMethod> methods;
+
+  @override
+  State<_TransactionsFilterSheet> createState() =>
+      _TransactionsFilterSheetState();
+}
+
+class _TransactionsFilterSheetState extends State<_TransactionsFilterSheet> {
+  late int? _periodId;
+  late int? _categoryId;
+  late int? _paymentMethodId;
+  late DateTime? _from;
+  late DateTime? _to;
+
+  @override
+  void initState() {
+    super.initState();
+    _periodId = widget.initial.periodId;
+    _categoryId = widget.initial.categoryId;
+    _paymentMethodId = widget.initial.paymentMethodId;
+    _from = widget.initial.from;
+    _to = widget.initial.to;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final bg = isActive
-        ? theme.colorScheme.primaryContainer
-        : theme.colorScheme.surface;
-    final border = isActive
-        ? theme.colorScheme.primary.withValues(alpha: 0.45)
-        : theme.colorScheme.outlineVariant;
-    final fg = isActive
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
+    final locale = Localizations.localeOf(context).languageCode;
+    final dateFormat = DateFormat.yMMMd(locale);
 
-    return Container(
-      height: 36,
-      padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: border),
-      ),
-      child: Row(
+    return SafeArea(
+      top: false,
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 15, color: fg),
-          const SizedBox(width: 6),
-          DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              value: value,
-              isDense: true,
-              icon:
-                  Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 2),
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
               ),
-              selectedItemBuilder: (BuildContext context) => <Widget>[
-                for (final item in items)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: isActive
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurface,
-                        fontWeight:
-                            isActive ? FontWeight.w700 : FontWeight.w500,
-                      ),
-                      child: item.child,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 8),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.transactionsFilterSheetTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() {
+                    _periodId = widget.activePeriodId;
+                    _categoryId = null;
+                    _paymentMethodId = null;
+                    _from = null;
+                    _to = null;
+                  }),
+                  child: Text(l10n.transactionsFilterReset),
+                ),
               ],
-              hint: Text(
-                hint,
-                style: theme.textTheme.labelMedium?.copyWith(color: fg),
+            ),
+          ),
+          const Divider(height: 1),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Period section
+                  Text(
+                    l10n.transactionsFilterPeriod,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      ChoiceChip(
+                        label: Text(l10n.transactionsFilterAllPeriods),
+                        selected: _periodId == null,
+                        onSelected: (_) => setState(() => _periodId = null),
+                      ),
+                      for (final period in widget.periods)
+                        ChoiceChip(
+                          label: Text(period.name),
+                          selected: _periodId == period.id,
+                          onSelected: (_) =>
+                              setState(() => _periodId = period.id),
+                        ),
+                    ],
+                  ),
+                  if (widget.categories.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 18),
+                    Text(
+                      l10n.transactionsFilterCategory,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        ChoiceChip(
+                          label: Text(l10n.commonAll),
+                          selected: _categoryId == null,
+                          onSelected: (_) => setState(() => _categoryId = null),
+                        ),
+                        for (final cat in widget.categories)
+                          (() {
+                            final catColor = AppTheme.categoryColorOf(
+                              context,
+                              cat.color,
+                            );
+                            final selected = _categoryId == cat.id;
+                            return ChoiceChip(
+                              avatar: Icon(
+                                CategoryIcons.fromName(cat.icon),
+                                size: 16,
+                                color: catColor,
+                              ),
+                              label: Text(cat.name),
+                              selected: selected,
+                              side: BorderSide(
+                                color: selected
+                                    ? catColor
+                                    : theme.colorScheme.outlineVariant,
+                              ),
+                              onSelected: (_) => setState(
+                                () => _categoryId = selected ? null : cat.id,
+                              ),
+                            );
+                          })(),
+                      ],
+                    ),
+                  ],
+                  if (widget.methods.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 18),
+                    Text(
+                      l10n.transactionsFilterPaymentMethod,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        ChoiceChip(
+                          label: Text(l10n.commonAll),
+                          selected: _paymentMethodId == null,
+                          onSelected: (_) =>
+                              setState(() => _paymentMethodId = null),
+                        ),
+                        for (final method in widget.methods)
+                          ChoiceChip(
+                            avatar: Icon(
+                              CategoryIcons.paymentMethodIcon(method.type.name),
+                              size: 16,
+                            ),
+                            label: Text(method.name),
+                            selected: _paymentMethodId == method.id,
+                            onSelected: (_) => setState(
+                              () => _paymentMethodId =
+                                  _paymentMethodId == method.id
+                                      ? null
+                                      : method.id,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  Text(
+                    l10n.transactionsFilterDateRange,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    dense: true,
+                    tileColor: theme.inputDecorationTheme.fillColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: theme.colorScheme.outline),
+                    ),
+                    leading: Icon(
+                      Icons.date_range_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      _from == null
+                          ? l10n.transactionsFilterPickRange
+                          : '${AppDates.format(dateFormat, _from!)} — '
+                              '${AppDates.format(dateFormat, _to ?? _from!)}',
+                    ),
+                    trailing: _from != null
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () => setState(() {
+                              _from = null;
+                              _to = null;
+                            }),
+                          )
+                        : null,
+                    onTap: () async {
+                      final range = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                        initialDateRange: _from != null
+                            ? DateTimeRange(
+                                start: _from!,
+                                end: _to ?? _from!,
+                              )
+                            : null,
+                      );
+                      if (range != null && mounted) {
+                        setState(() {
+                          _from = range.start;
+                          _to = range.end;
+                        });
+                      }
+                    },
+                  ),
+                ],
               ),
-              // Fix: Elevate dropdown menu color in dark mode so it separates
-              // cleanly from the dark cards directly underneath.
-              dropdownColor: theme.brightness == Brightness.dark
-                  ? theme.colorScheme.surfaceContainerHighest
-                  : theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(14),
-              items: items,
-              onChanged: onChanged,
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(
+                  widget.initial.copyWith(
+                    periodId: _periodId,
+                    clearPeriod: _periodId == null,
+                    categoryId: _categoryId,
+                    clearCategory: _categoryId == null,
+                    paymentMethodId: _paymentMethodId,
+                    clearPaymentMethod: _paymentMethodId == null,
+                    from: _from,
+                    clearFrom: _from == null,
+                    to: _to,
+                    clearTo: _to == null,
+                  ),
+                ),
+                child: Text(l10n.transactionsFilterApply),
+              ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DateRangePill extends StatelessWidget {
-  const _DateRangePill({
-    required this.isActive,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool isActive;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bg = isActive
-        ? theme.colorScheme.primaryContainer
-        : theme.colorScheme.surface;
-    final border = isActive
-        ? theme.colorScheme.primary.withValues(alpha: 0.45)
-        : theme.colorScheme.outlineVariant;
-    final fg = isActive
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
-
-    return Material(
-      color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(Icons.date_range_outlined, size: 16, color: fg),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: isActive
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.onSurface,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

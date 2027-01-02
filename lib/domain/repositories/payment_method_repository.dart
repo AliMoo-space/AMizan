@@ -29,4 +29,10 @@ abstract class PaymentMethodRepository {
   /// Enables or disables a method. Disabled methods stay linked to
   /// their old transactions but cannot be picked for new ones.
   Future<void> setPaymentMethodActive(int id, bool isActive);
+
+  /// Permanently deletes a payment method without deleting any linked
+  /// transactions or recurring rules. When [reassignToId] is provided,
+  /// linked entries are moved to that method first; otherwise their
+  /// payment method reference is cleared (set to null).
+  Future<void> deletePaymentMethod(int id, {int? reassignToId});
 }

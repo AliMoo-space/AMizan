@@ -13,11 +13,15 @@ class StatisticsHighlightCards extends StatelessWidget {
     required this.averageDailyMinor,
     required this.totalSavedMinor,
     required this.currencyCode,
+    this.elapsedDays,
+    this.safeDailyAllowanceMinor,
   });
 
   final int averageDailyMinor;
   final int totalSavedMinor;
   final String currencyCode;
+  final int? elapsedDays;
+  final int? safeDailyAllowanceMinor;
 
   @override
   Widget build(BuildContext context) {
@@ -38,18 +42,55 @@ class StatisticsHighlightCards extends StatelessWidget {
               iconBgColor: StatisticsPalette.amberSoft(context),
               iconColor: StatisticsPalette.amberAccent(context),
               borderColor: StatisticsPalette.amberBorder(context),
-              content: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  Money.format(averageDailyMinor, currencyCode: currencyCode),
-                  textDirection: TextDirection.ltr,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: amberText,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: AppTheme.tabularFigures,
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      Money.format(
+                        averageDailyMinor,
+                        currencyCode: currencyCode,
+                      ),
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: amberText,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
                   ),
-                ),
+                  if (elapsedDays != null && elapsedDays! > 0) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.statisticsAverageDailyDays(elapsedDays!),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                  if (safeDailyAllowanceMinor != null) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.dailySpendingSafeLimitShort(
+                        Money.format(
+                          safeDailyAllowanceMinor!,
+                          currencyCode: currencyCode,
+                        ),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: amberText.withValues(alpha: 0.90),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

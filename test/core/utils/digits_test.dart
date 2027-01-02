@@ -181,5 +181,13 @@ void main() {
       expect(hasNonWesternDigits(formatted), isFalse);
       expect(formatted, contains('26'));
     });
+
+    test('AppDates.formatStoredTime formats 24h strings as localized 12h with Western digits', () {
+      expect(AppDates.formatStoredTime('14:15', locale: 'ar'), '2:15 م');
+      expect(AppDates.formatStoredTime('00:05', locale: 'ar'), '12:05 ص');
+      expect(AppDates.formatStoredTime('12:00', locale: 'ar'), '12:00 م');
+      expect(AppDates.formatStoredTime('09:30', locale: 'en'), '9:30 AM');
+      expect(AppDates.formatStoredTime('23:45', locale: 'en'), '11:45 PM');
+    });
   });
 }

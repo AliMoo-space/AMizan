@@ -5,6 +5,7 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../domain/services/period_rules.dart';
 import '../../../../domain/usecases/periods/delete_financial_period.dart';
+import '../../../../domain/usecases/periods/extend_active_period.dart';
 import '../../../../domain/usecases/periods/get_periods_overview.dart';
 import '../../../../domain/usecases/periods/rename_financial_period.dart';
 import '../../../../domain/usecases/periods/reset_financial_period.dart';
@@ -102,6 +103,7 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     this._renameFinancialPeriod, [
     this._updateActivePeriodBudget,
     this._updateActivePeriodOpeningBalance,
+    this._extendActivePeriod,
   ]) : super(PeriodsState.initial());
 
   final GetPeriodsOverview _getPeriodsOverview;
@@ -111,6 +113,7 @@ class PeriodsCubit extends Cubit<PeriodsState> {
   final RenameFinancialPeriod _renameFinancialPeriod;
   final UpdateActivePeriodBudget? _updateActivePeriodBudget;
   final UpdateActivePeriodOpeningBalance? _updateActivePeriodOpeningBalance;
+  final ExtendActivePeriod? _extendActivePeriod;
 
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, clearError: true));
@@ -247,6 +250,39 @@ class PeriodsCubit extends Cubit<PeriodsState> {
       emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
       return false;
     }
+  }
+
+  /// Extends the active period's scheduled end date (or converts it to
+  /// open-ended when [newEndDate] is `null`), then reloads the overview.
+  Future<bool> extendPeriodEndDate({
+    required int periodId,
+    required DateTime? newEndDate,
+  }) async {
+    final useCase = _extendActivePeriod;
+    if (useCase == null) return false;
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await useCase(periodId: periodId, newEndDate: newEndDate);
+      final overview = await _getPeriodsOverview();
+      emit(state.copyWith(overview: overview, isSaving: false));
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
+    }
+  }
+
+  /// Whether the active period has reached or passed its scheduled end date.
+  bool isAtOrPastScheduledEnd({DateTime? today}) {
+    final active = state.overview.activePeriod;
+    if (active == null) return false;
+    return PeriodRules.isAtOrPastScheduledEnd(
+      activePeriod: active,
+      today: today ?? DateTime.now(),
+    );
   }
 
   /// Whether closing the active period on [today] is strictly before its

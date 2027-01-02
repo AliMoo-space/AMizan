@@ -109,12 +109,12 @@ void main() {
     expect(find.text('Salary'), findsWidgets);
   });
 
-  testWidgets('transactions tab groups by date and filters by type',
+  testWidgets('transactions screen opens via View All, groups by date, and filters by type and quick chips',
       (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('المعاملات'));
+    await tester.tap(find.text('عرض الكل'));
     await tester.pumpAndSettle();
     expect(find.text('Lunch'), findsOneWidget);
     expect(find.text('Salary'), findsWidgets);
@@ -123,6 +123,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Salary'), findsWidgets);
     expect(find.text('Lunch'), findsNothing);
+
+    // Switch back to All and open Filter Sheet to filter by category.
+    await tester.tap(find.text('الكل'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تصفية'));
+    await tester.pumpAndSettle();
+    expect(find.text('تصفية المعاملات'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Food'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تطبيق الفلاتر'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(find.text('Salary'), findsNothing);
   });
 
   testWidgets(
@@ -545,12 +558,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('طريقة دفع جديدة'));
+    await tester.tap(find.text('إضافة'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText).last, 'Cash');
     await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
     await tester.pumpAndSettle();
-    expect(find.text('Cash'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Cash'), findsOneWidget);
 
     await tester.tap(find.text('حفظ المعاملة'));
     await tester.pumpAndSettle();
@@ -743,7 +756,7 @@ void main() {
       db = await pumpTestApp(tester, seed: seedThreeTypes, localeCode: 'en');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Transactions'));
+      await tester.tap(find.text('View all'));
       await tester.pumpAndSettle();
 
       // Summary bar shows Income 500, Expenses 8,000 (NOT 10,000), Savings 2,000.
@@ -783,13 +796,13 @@ void main() {
 
   testWidgets(
     'transactions day cards update immediately when switching from light to '
-    'dark mode and back while kept alive in AppShell',
+    'dark mode and back',
     (WidgetTester tester) async {
       db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
       await tester.pumpAndSettle();
 
-      // Open Transactions tab in light mode first so ListView.builder mounts.
-      await tester.tap(find.text('المعاملات'));
+      // Open Transactions screen via View All in light mode.
+      await tester.tap(find.text('عرض الكل'));
       await tester.pumpAndSettle();
 
       Color dayCardColor() {
@@ -802,28 +815,18 @@ void main() {
 
       expect(dayCardColor(), AppTheme.surface);
 
-      // Switch to dark mode while TransactionsPage is offstage in IndexedStack.
-      await tester.tap(find.text('الإعدادات'));
-      await tester.pumpAndSettle();
+      // Switch to dark mode live and verify day card updates immediately.
       final ctx = tester.element(find.byType(ExpenseTrackerApp));
       await tester.runAsync(
         () => ctx.read<SettingsCubit>().setThemeMode(ThemeMode.dark),
       );
       await tester.pumpAndSettle();
-
-      await tester.tap(find.text('المعاملات'));
-      await tester.pumpAndSettle();
       expect(dayCardColor(), AppTheme.surfaceDark);
 
       // Switch back to light mode and verify cards return to light surface.
-      await tester.tap(find.text('الإعدادات'));
-      await tester.pumpAndSettle();
       await tester.runAsync(
         () => ctx.read<SettingsCubit>().setThemeMode(ThemeMode.light),
       );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('المعاملات'));
       await tester.pumpAndSettle();
       expect(dayCardColor(), AppTheme.surface);
     },

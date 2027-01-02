@@ -4,6 +4,7 @@ abstract final class AppConstants {
   static const String defaultLanguageCode = 'ar';
   static const List<String> supportedCurrencyCodes = <String>[
     'EGP',
+    'SAR',
     'USD',
     'EUR',
     'GBP',
@@ -25,6 +26,10 @@ abstract final class AppConstants {
       'default_opening_balance_minor';
   static const String prefsHiddenPresetCategoriesKey =
       'hidden_preset_categories';
+  static const String prefsDefaultPaymentMethodSeededKey =
+      'default_payment_method_seeded';
+  static const String prefsPeriodEndPromptSnoozedKey =
+      'period_end_prompt_snoozed';
 
   /// Current backup file format version. A restore only accepts files
   /// whose `schemaVersion` matches this number.

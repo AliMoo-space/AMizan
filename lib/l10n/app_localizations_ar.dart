@@ -78,6 +78,90 @@ class AppLocalizationsAr extends AppLocalizations {
   String get availableBalance => 'الرصيد المتاح';
 
   @override
+  String get catIconBank => 'البنك';
+
+  @override
+  String get catIconBankReturn => 'عائد بنكي';
+
+  @override
+  String get catIconBooks => 'الكتب';
+
+  @override
+  String get catIconBusiness => 'تجارة';
+
+  @override
+  String get catIconCoffeeShort => 'القهوة';
+
+  @override
+  String get catIconCommission => 'عمولة';
+
+  @override
+  String get catIconDividends => 'أسهم';
+
+  @override
+  String get catIconElectricity => 'الكهرباء';
+
+  @override
+  String get catIconFuel => 'الوقود';
+
+  @override
+  String get catIconGoldAssets => 'ذهب وأصول';
+
+  @override
+  String get catIconIncentives => 'حوافز';
+
+  @override
+  String get catIconInstallments => 'أقساط';
+
+  @override
+  String get catIconInternet => 'الإنترنت';
+
+  @override
+  String get catIconInvoices => 'فواتير عملاء';
+
+  @override
+  String get catIconJob => 'الوظيفة';
+
+  @override
+  String get catIconMusic => 'الموسيقى';
+
+  @override
+  String get catIconPayouts => 'مستحقات';
+
+  @override
+  String get catIconPets => 'حيوانات';
+
+  @override
+  String get catIconPharmacy => 'الصيدلية';
+
+  @override
+  String get catIconPhone => 'الموبايل';
+
+  @override
+  String get catIconProfits => 'أرباح';
+
+  @override
+  String get catIconResale => 'بيع مستعمل';
+
+  @override
+  String get catIconSavingsReturn => 'عائد ادخار';
+
+  @override
+  String get catIconSpecialIncome => 'دخل مميز';
+
+  @override
+  String get catIconSports => 'الرياضة';
+
+  @override
+  String get catIconSupport => 'دعم ومساعدة';
+
+  @override
+  String get catIconTransfers => 'تحويلات';
+
+  @override
+  String get catIconVouchers => 'قسائم';
+
+  @override
   String get categoriesAddExpense => 'تصنيف مصروف جديد';
 
   @override
@@ -88,6 +172,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesAddTitle => 'تصنيف جديد';
+
+  @override
+  String get categoriesAutoColorHint =>
+      'يُختار اللون تلقائيًا مع الأيقونة ويمكنك تغييره';
 
   @override
   String get categoriesColor => 'اللون';
@@ -143,6 +231,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesIcon => 'الأيقونة';
 
   @override
+  String get categoriesIconsExpense => 'المصروف';
+
+  @override
+  String get categoriesIconsIncome => 'الدخل';
+
+  @override
   String get categoriesIncome => 'تصنيفات الدخل';
 
   @override
@@ -152,10 +246,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesName => 'الاسم';
 
   @override
+  String categoriesNameSuggestionHint(String name) {
+    return 'مقترح: $name';
+  }
+
+  @override
   String get categoriesPresetBadge => 'جاهز';
 
   @override
   String get categoriesPresetsRestored => 'تمت استعادة التصنيفات الجاهزة';
+
+  @override
+  String get categoriesPreviewPlaceholder => 'معاينة التصنيف';
 
   @override
   String categoriesRestorePresets(Object count) {
@@ -230,7 +332,99 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyNameGBP => 'جنيه إسترليني (GBP)';
 
   @override
+  String get currencyNameSAR => 'ريال سعودي (SAR)';
+
+  @override
   String get currencyNameUSD => 'دولار أمريكي (USD)';
+
+  @override
+  String dailySpendingAverageLine(String amount, int days) {
+    return 'متوسط صرفك اليومي $amount خلال $days يوم في الدورة';
+  }
+
+  @override
+  String dailySpendingAverageShort(String amount) {
+    return 'المتوسط اليومي $amount';
+  }
+
+  @override
+  String get dailySpendingCategoriesTitle => 'توزيع الصرف حسب التصنيف';
+
+  @override
+  String dailySpendingDayPill(String amount) {
+    return 'صرف $amount';
+  }
+
+  @override
+  String get dailySpendingDayTotalLabel => 'مصروف هذا اليوم';
+
+  @override
+  String get dailySpendingEmptyDay => 'لم تسجّل أي مصروفات في هذا اليوم';
+
+  @override
+  String dailySpendingFormulaNote(int days) {
+    return 'محسوب بقسمة رصيد بداية اليوم على $days يوم متبقٍ في الدورة';
+  }
+
+  @override
+  String get dailySpendingLast7DaysTitle => 'صرف آخر 7 أيام';
+
+  @override
+  String dailySpendingOverBy(String amount) {
+    return 'تجاوز بـ $amount';
+  }
+
+  @override
+  String dailySpendingOverShort(String amount) {
+    return 'تجاوز $amount';
+  }
+
+  @override
+  String dailySpendingRemainingShort(String amount) {
+    return 'متبقي $amount';
+  }
+
+  @override
+  String dailySpendingRemainingToday(String amount) {
+    return 'متبقي لك $amount';
+  }
+
+  @override
+  String dailySpendingSafeLimitLine(String amount) {
+    return 'الحد اليومي المقترح: $amount';
+  }
+
+  @override
+  String dailySpendingSafeLimitShort(String amount) {
+    return 'الحد اليومي $amount';
+  }
+
+  @override
+  String get dailySpendingStatusNearLimit => 'قريب من الحد';
+
+  @override
+  String get dailySpendingStatusNone => 'لا يوجد صرف';
+
+  @override
+  String get dailySpendingStatusOverLimit => 'تجاوز الحد اليومي';
+
+  @override
+  String get dailySpendingStatusSafe => 'ضمن الحد الآمن';
+
+  @override
+  String get dailySpendingTapDayHint => 'اضغط على أي يوم للتفاصيل';
+
+  @override
+  String get dailySpendingTitle => 'تفاصيل الصرف اليومي';
+
+  @override
+  String get dailySpendingTodayLabel => 'اليوم';
+
+  @override
+  String get dailySpendingTransactionsTitle => 'مصروفات اليوم المحدد';
+
+  @override
+  String get dailySpendingYesterdayLabel => 'أمس';
 
   @override
   String get dataManagementAboutBody =>
@@ -393,11 +587,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن تعديل ميزانية دورة مغلقة';
 
   @override
+  String get errorPeriodClosedImmutable => 'لا يمكن تعديل دورة مغلقة';
+
+  @override
   String get errorPeriodClosedOpeningBalanceImmutable =>
       'لا يمكن تعديل رصيد بداية دورة مغلقة';
 
   @override
   String get errorPeriodEndBeforeStart => 'تاريخ النهاية قبل تاريخ البداية';
+
+  @override
+  String get errorPeriodExtendNotLater =>
+      'يجب أن يكون تاريخ النهاية الجديد بعد تاريخ النهاية الحالي';
 
   @override
   String get errorPeriodHasTransactions =>
@@ -579,6 +780,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePeriodEndsToday => 'تنتهي اليوم';
 
   @override
+  String homePeriodOverdueDays(int count) {
+    return 'انتهت منذ $count يوم';
+  }
+
+  @override
   String homePeriodStartsOn(Object date) {
     return 'تبدأ $date';
   }
@@ -612,6 +818,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeViewAll => 'عرض الكل';
+
+  @override
+  String get homeViewHistory => 'عرض سجل المعاملات';
 
   @override
   String get homeWelcomeBody =>
@@ -652,10 +861,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navStatistics => 'الإحصائيات';
 
   @override
+  String get navSuggestions => 'الاقتراحات';
+
+  @override
   String get navTransactions => 'المعاملات';
 
   @override
+  String get paymentMethodDefaultTag => 'افتراضي';
+
+  @override
   String get paymentMethodsAddTitle => 'طريقة دفع جديدة';
+
+  @override
+  String get paymentMethodsAutoTypeHint =>
+      'يُحدَّد النوع تلقائيًا من الاسم ويمكنك تغييره';
+
+  @override
+  String paymentMethodsDeleteBody(String name) {
+    return 'سيتم حذف «$name» نهائيًا.';
+  }
+
+  @override
+  String get paymentMethodsDeleteTitle => 'حذف طريقة الدفع؟';
+
+  @override
+  String paymentMethodsDeleteWithUsage(int count) {
+    return 'هذه الطريقة مستخدمة في $count عملية. المعاملات السابقة ستبقى كما هي ولن تُحذف، ويمكنك نقلها لطريقة أخرى أو إبقائها بدون طريقة دفع.';
+  }
+
+  @override
+  String get paymentMethodsDeleted => 'تم حذف طريقة الدفع';
 
   @override
   String get paymentMethodsDisabled => 'معطلة';
@@ -671,7 +906,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentMethodsEmptyTitle => 'لا توجد طرق دفع بعد';
 
   @override
+  String get paymentMethodsKeepUnassigned => 'إبقاء بدون طريقة دفع';
+
+  @override
+  String get paymentMethodsMoveTo => 'نقل المعاملات المرتبطة إلى';
+
+  @override
   String get paymentMethodsName => 'الاسم';
+
+  @override
+  String get paymentMethodsPreviewPlaceholder => 'معاينة طريقة الدفع';
+
+  @override
+  String get paymentMethodsQuickPresetsTitle => 'طرق شائعة (اختيار سريع)';
 
   @override
   String get paymentMethodsSaved => 'تم حفظ طريقة الدفع';
@@ -699,6 +946,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paymentMethodsTypeWallet => 'محفظة إلكترونية';
+
+  @override
+  String get paymentPresetApplePay => 'Apple Pay';
+
+  @override
+  String get paymentPresetBankTransfer => 'تحويل بنكي';
+
+  @override
+  String get paymentPresetInstapay => 'انستا باي';
+
+  @override
+  String get paymentPresetMada => 'مدى';
+
+  @override
+  String get paymentPresetStcPay => 'STC Pay';
+
+  @override
+  String get paymentPresetVodafoneCash => 'فودافون كاش';
 
   @override
   String get periodActive => 'نشطة';
@@ -752,13 +1017,84 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodEndAction => 'إنهاء الدورة';
 
   @override
+  String periodEndAlertOverdueBody(int days) {
+    return 'تجاوزت الدورة تاريخ نهايتها منذ $days يوم. اختر تمديدها أو إغلاقها وبدء دورة جديدة.';
+  }
+
+  @override
+  String get periodEndAlertOverdueTitle => 'انتهت مدة الدورة';
+
+  @override
+  String get periodEndAlertRemindLater => 'تذكيري لاحقًا';
+
+  @override
+  String get periodEndAlertTodayBody =>
+      'تنتهي الدورة الحالية اليوم. هل تريد تمديدها أم إغلاقها وبدء دورة جديدة؟';
+
+  @override
+  String get periodEndAlertTodayTitle => 'وصلت لنهاية الدورة';
+
+  @override
   String get periodEndAndStartNew => 'إنهاء الدورة وبدء دورة جديدة';
+
+  @override
+  String periodEndBannerOverdueBody(String name, String date) {
+    return 'كان مقررًا انتهاء «$name» في $date. يمكنك تمديدها أو إغلاقها الآن.';
+  }
+
+  @override
+  String periodEndBannerTodayBody(String name) {
+    return 'تنتهي «$name» اليوم — هل تريد تمديدها أم إغلاقها وبدء دورة جديدة؟';
+  }
+
+  @override
+  String get periodEndCloseShort => 'إغلاق وجديدة';
 
   @override
   String get periodEndDate => 'تاريخ النهاية';
 
   @override
   String get periodExpense => 'المصروفات';
+
+  @override
+  String get periodExtendAction => 'تمديد الدورة';
+
+  @override
+  String get periodExtendChooseDuration => 'اختر مدة التمديد';
+
+  @override
+  String get periodExtendConfirmAction => 'تأكيد التمديد';
+
+  @override
+  String get periodExtendCustomDate => 'تاريخ مخصص';
+
+  @override
+  String get periodExtendMakeOpenEnded => 'بدون نهاية';
+
+  @override
+  String get periodExtendNewEndDateLabel => 'تاريخ النهاية الجديد';
+
+  @override
+  String get periodExtendPickDate => 'اختر التاريخ';
+
+  @override
+  String get periodExtendPlus15Days => '+15 يومًا';
+
+  @override
+  String get periodExtendPlus1Month => '+شهر';
+
+  @override
+  String get periodExtendPlus7Days => '+7 أيام';
+
+  @override
+  String get periodExtendSubtitle =>
+      'أضف أيامًا إضافية أو حدد تاريخ نهاية جديد للدورة النشطة دون التأثير على معاملاتك.';
+
+  @override
+  String get periodExtendTitle => 'تمديد الدورة المالية';
+
+  @override
+  String get periodExtendedDone => 'تم تمديد الدورة بنجاح';
 
   @override
   String get periodHistoryTitle => 'سجل الدورات المالية';
@@ -1704,6 +2040,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statisticsAverageDaily => 'متوسط الإنفاق اليومي';
 
   @override
+  String statisticsAverageDailyDays(int days) {
+    return 'خلال $days يوم';
+  }
+
+  @override
   String get statisticsCompareTitle => 'مقارنة بالدورة السابقة';
 
   @override
@@ -1753,6 +2094,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestedCatBonuses => 'المكافآت';
 
   @override
+  String get suggestedCatCashback => 'استرداد';
+
+  @override
   String get suggestedCatCoffee => 'القهوة والمشروبات';
 
   @override
@@ -1798,7 +2142,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestedCatOther => 'أخرى';
 
   @override
+  String get suggestedCatRental => 'الإيجار';
+
+  @override
   String get suggestedCatSalary => 'الراتب';
+
+  @override
+  String get suggestedCatSales => 'المبيعات';
 
   @override
   String get suggestedCatShopping => 'التسوق';
@@ -1813,6 +2163,231 @@ class AppLocalizationsAr extends AppLocalizations {
   String get suggestedCatTravelSavings => 'السفر';
 
   @override
+  String get suggestionActionDailySpending => 'تفاصيل الصرف اليومي';
+
+  @override
+  String get suggestionActionManageCycle => 'إدارة الدورة';
+
+  @override
+  String get suggestionActionOpenSavings => 'أهداف الادخار';
+
+  @override
+  String get suggestionActionReviewRecurring => 'مراجعة الاشتراكات';
+
+  @override
+  String get suggestionActionViewCategory => 'عرض معاملات التصنيف';
+
+  @override
+  String get suggestionActionViewStats => 'عرض الإحصائيات';
+
+  @override
+  String suggestionBurnRateBody(int days, String safeLimit) {
+    return 'بالمعدل الحالي قد ينفد رصيدك خلال $days يوم قبل نهاية الدورة. الالتزام بحد يومي $safeLimit يساعدك على إكمال الشهر بأمان.';
+  }
+
+  @override
+  String get suggestionBurnRateTitle => 'تحذير من سرعة نفاد الرصيد';
+
+  @override
+  String suggestionCycleEndingBody(String periodName, String balanceAmount) {
+    return 'دورة «$periodName» تقترب من نهايتها برصيد متاح $balanceAmount. يمكنك تمديدها أو إغلاقها وبدء دورة جديدة.';
+  }
+
+  @override
+  String suggestionCycleEndingTitle(int days) {
+    return 'الدورة تنتهي خلال $days يوم';
+  }
+
+  @override
+  String suggestionDailyHealthyBody(String avgAmount, String surplusAmount) {
+    return 'متوسط صرفك اليومي $avgAmount أقل من حدك الآمن، مما يبشّر بفائض متوقع $surplusAmount بنهاية الدورة.';
+  }
+
+  @override
+  String get suggestionDailyHealthyTitle => 'وتيرة صرفك ممتازة';
+
+  @override
+  String suggestionDailyOverBody(String overAmount, String limitAmount) {
+    return 'صرفك اليوم أعلى من الحد اليومي المقترح ($limitAmount) بمقدار $overAmount. حاول تخفيف مصاريف الغد لتعويض الفارق.';
+  }
+
+  @override
+  String get suggestionDailyOverTitle => 'تجاوزت الحد اليومي اليوم';
+
+  @override
+  String suggestionDeficitChip(String amount) {
+    return 'عجز متوقع $amount';
+  }
+
+  @override
+  String suggestionDropBody(String periodName, String deltaDaily) {
+    return 'ممتاز! خفّضت معدل صرفك اليومي بمقدار $deltaDaily مقارنة بـ «$periodName».';
+  }
+
+  @override
+  String suggestionDropTitle(int percent) {
+    return 'توفير رائع بنسبة $percent%';
+  }
+
+  @override
+  String suggestionOnboardingSavingsBody(String suggestedAmount) {
+    return 'رصيدك المتاح يسمح بتخصيص $suggestedAmount كبداية ممتازة لصندوق طوارئ أو هدف شخصي.';
+  }
+
+  @override
+  String get suggestionOnboardingSavingsTitle => 'ابدأ أول هدف ادخار لك';
+
+  @override
+  String get suggestionOnboardingTrackingBody =>
+      'بمجرد تسجيل معاملتين مصروف على الأقل في الدورة الحالية، سيبدأ التطبيق بتحليل وتيرتك واقتراح فرص توفير مخصصة لك.';
+
+  @override
+  String get suggestionOnboardingTrackingTitle =>
+      'أضف بضع معاملات لتفعيل التحليل';
+
+  @override
+  String suggestionRecurringLoadBody(String monthlyTotal, int percent) {
+    return 'المعاملات المتكررة تقدّر بـ $monthlyTotal شهريًا ($percent% من رصيد ودخل الدورة). راجع اشتراكاتك الدورية لإلغاء غير الضروري.';
+  }
+
+  @override
+  String get suggestionRecurringLoadTitle => 'التزامات متكررة مرتفعة';
+
+  @override
+  String suggestionSpikeBody(String periodName, String deltaDaily) {
+    return 'معدل صرفك اليومي أعلى بـ $deltaDaily يوميًا مقارنة بـ «$periodName». راجع الإحصائيات لمعرفة التصنيف المسبب للزيادة.';
+  }
+
+  @override
+  String suggestionSpikeTitle(int percent) {
+    return 'زيادة في الصرف بنسبة $percent%';
+  }
+
+  @override
+  String suggestionSurplusChip(String amount) {
+    return 'فائض متوقع $amount';
+  }
+
+  @override
+  String suggestionSurplusSavingsBody(
+      String suggestedAmount, String goalName, String remainingAmount) {
+    return 'لديك فائض متاح يسمح بتحويل $suggestedAmount لهدف «$goalName» (المتبقي لإكماله $remainingAmount).';
+  }
+
+  @override
+  String suggestionSurplusSavingsTitle(String goalName) {
+    return 'فرصة لدعم هدف «$goalName»';
+  }
+
+  @override
+  String suggestionTopCategoryBody(
+      String category, int percent, String totalAmount, String savingAmount) {
+    return 'تصنيف «$category» يستهلك $percent% من مصاريفك ($totalAmount). تقليله بنسبة 15% فقط يوفّر لك نحو $savingAmount هذه الدورة.';
+  }
+
+  @override
+  String suggestionTopCategoryTitle(String category) {
+    return 'تركّز عالٍ في «$category»';
+  }
+
+  @override
+  String get suggestionsAllClearBody =>
+      'لقد راجعت كل الاقتراحات الحالية لهذه الدورة.';
+
+  @override
+  String get suggestionsAllClearTitle => 'كل شيء على ما يرام';
+
+  @override
+  String get suggestionsDismissTooltip => 'إخفاء الاقتراح';
+
+  @override
+  String get suggestionsEmptyTopicBody =>
+      'جرّب اختيار قسم آخر أو عرض جميع الاقتراحات.';
+
+  @override
+  String get suggestionsEmptyTopicTitle => 'لا توجد اقتراحات في هذا القسم';
+
+  @override
+  String get suggestionsHealthAttentionBody =>
+      'مصاريفك تتجاوز الحد الآمن للدورة — يُنصح بتقليل الصرف غير الضروري الآن.';
+
+  @override
+  String get suggestionsHealthAttentionTitle => 'تنبيه على وتيرة الصرف';
+
+  @override
+  String get suggestionsHealthCautionBody =>
+      'معدل الصرف مرتفع قليلًا — راجع التوصيات التالية لضبط الميزانية.';
+
+  @override
+  String get suggestionsHealthCautionTitle => 'يحتاج بعض الانتباه';
+
+  @override
+  String get suggestionsHealthExcellentBody =>
+      'معدل صرفك متوازن ومضبوط — استمر على هذا النسق.';
+
+  @override
+  String get suggestionsHealthExcellentTitle => 'أداء مالي ممتاز';
+
+  @override
+  String get suggestionsHealthGettingStartedBody =>
+      'سجّل مصروفاتك اليومية ليحلّل التطبيق عاداتك ويقترح فرص توفير عملية.';
+
+  @override
+  String get suggestionsHealthGettingStartedTitle => 'مساعدك المالي الذكي';
+
+  @override
+  String get suggestionsHealthGoodBody =>
+      'أداؤك مستقر مع فرص بسيطة لتحسين التوفير هذا الشهر.';
+
+  @override
+  String get suggestionsHealthGoodTitle => 'وضعك المالي جيد';
+
+  @override
+  String get suggestionsOfflinePrivacyNote =>
+      'تحليل ذكي محلي بالكامل على جهازك بدون إنترنت';
+
+  @override
+  String get suggestionsPotentialSavingLabel => 'فرصة توفير مقترحة';
+
+  @override
+  String get suggestionsPriorityHigh => 'تنبيه مهم';
+
+  @override
+  String get suggestionsPriorityInfo => 'بداية ذكية';
+
+  @override
+  String get suggestionsPriorityMedium => 'فرصة تحسين';
+
+  @override
+  String get suggestionsPriorityPositive => 'فرصة وأداء رائع';
+
+  @override
+  String get suggestionsProjectedEndLabel => 'الرصيد المتوقع بنهاية الدورة';
+
+  @override
+  String get suggestionsRefreshTooltip => 'تحديث التحليل';
+
+  @override
+  String get suggestionsRestoreAll => 'استعادة الكل';
+
+  @override
+  String suggestionsRestoreDismissed(int count) {
+    return 'استعادة الاقتراحات المخفية ($count)';
+  }
+
+  @override
+  String get suggestionsTitle => 'اقتراحات ذكية';
+
+  @override
+  String get suggestionsTopicPlanning => 'التخطيط';
+
+  @override
+  String get suggestionsTopicSaving => 'الادخار';
+
+  @override
+  String get suggestionsTopicSpending => 'الصرف';
+
+  @override
   String get themeDark => 'داكن';
 
   @override
@@ -1820,6 +2395,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeSystem => 'حسب النظام';
+
+  @override
+  String get timePickerAm => 'ص';
+
+  @override
+  String get timePickerClear => 'بدون وقت';
+
+  @override
+  String get timePickerHour => 'الساعة';
+
+  @override
+  String get timePickerMinute => 'الدقيقة';
+
+  @override
+  String get timePickerNow => 'الآن';
+
+  @override
+  String get timePickerPm => 'م';
+
+  @override
+  String get timePickerTitle => 'اختر الوقت';
 
   @override
   String get totalFunds => 'إجمالي الأموال';
@@ -1940,6 +2536,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا التاريخ داخل دورة مغلقة. ستُحفظ المعاملة في تلك الدورة وتبقى الدورة مغلقة.';
 
   @override
+  String transactionsCountLabel(int count) {
+    return '$count معاملة';
+  }
+
+  @override
   String get transactionsDeleteBody => 'سيتم حذف هذه المعاملة نهائيًا.';
 
   @override
@@ -1959,10 +2560,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionsFilterAllPeriods => 'كل الدورات';
 
   @override
+  String get transactionsFilterApply => 'تطبيق الفلاتر';
+
+  @override
+  String get transactionsFilterButton => 'تصفية';
+
+  @override
   String get transactionsFilterCategory => 'التصنيف';
 
   @override
   String get transactionsFilterDateFrom => 'من';
+
+  @override
+  String get transactionsFilterDateRange => 'نطاق التاريخ';
 
   @override
   String get transactionsFilterDateTo => 'إلى';
@@ -1980,7 +2590,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionsFilterPeriod => 'الدورة المالية';
 
   @override
+  String get transactionsFilterPickRange => 'اختر فترة مخصصة';
+
+  @override
+  String get transactionsFilterReset => 'إعادة ضبط';
+
+  @override
   String get transactionsFilterSavings => 'ادخار';
+
+  @override
+  String get transactionsFilterSheetTitle => 'تصفية المعاملات';
 
   @override
   String get transactionsFilterType => 'النوع';
@@ -1990,6 +2609,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionsNoResults => 'لا توجد معاملات مطابقة لهذه الفلاتر';
+
+  @override
+  String get transactionsQuickLast7Days => 'آخر 7 أيام';
+
+  @override
+  String get transactionsQuickThisPeriod => 'هذه الدورة';
+
+  @override
+  String get transactionsQuickToday => 'اليوم';
 
   @override
   String get transactionsSaved => 'تم حفظ المعاملة';

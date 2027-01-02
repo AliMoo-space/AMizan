@@ -17,6 +17,7 @@ class AppSettings extends Equatable {
     this.hideBalance = false,
     this.defaultMonthlyBudgetMinor = 0,
     this.defaultOpeningBalanceMinor = 0,
+    this.defaultCashSeeded = false,
   });
 
   factory AppSettings.defaults() => const AppSettings(
@@ -45,6 +46,10 @@ class AppSettings extends Equatable {
   /// for first-time users and never retroactively modifies archived periods.
   final int defaultOpeningBalanceMinor;
 
+  /// One-time flag recording whether the initial default Cash payment method
+  /// has already been seeded so deleting Cash later is respected permanently.
+  final bool defaultCashSeeded;
+
   AppSettings copyWith({
     Locale? locale,
     ThemeMode? themeMode,
@@ -53,6 +58,7 @@ class AppSettings extends Equatable {
     bool? hideBalance,
     int? defaultMonthlyBudgetMinor,
     int? defaultOpeningBalanceMinor,
+    bool? defaultCashSeeded,
   }) => AppSettings(
     locale: locale ?? this.locale,
     themeMode: themeMode ?? this.themeMode,
@@ -63,6 +69,7 @@ class AppSettings extends Equatable {
         defaultMonthlyBudgetMinor ?? this.defaultMonthlyBudgetMinor,
     defaultOpeningBalanceMinor:
         defaultOpeningBalanceMinor ?? this.defaultOpeningBalanceMinor,
+    defaultCashSeeded: defaultCashSeeded ?? this.defaultCashSeeded,
   );
 
   @override
@@ -74,5 +81,6 @@ class AppSettings extends Equatable {
     hideBalance,
     defaultMonthlyBudgetMinor,
     defaultOpeningBalanceMinor,
+    defaultCashSeeded,
   ];
 }

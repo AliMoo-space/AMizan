@@ -715,4 +715,72 @@ void main() {
       expect(await periods.getAllPeriods(), hasLength(1));
     });
   });
+
+  group('extendPeriodEndDate', () {
+    test('extends active period endDate and supports open-ended conversion', () async {
+      final first = await periods.createFirstPeriod(
+        name: 'Jan Cycle',
+        startDate: DateTime(2026, 1, 1),
+        endDate: DateTime(2026, 1, 31),
+        openingBalanceMinor: 500000,
+      );
+
+      final extended = await periods.extendPeriodEndDate(
+        id: first.id,
+        newEndDate: DateTime(2026, 2, 15),
+      );
+      expect(extended.isActive, isTrue);
+      expect(extended.endDate, DateTime(2026, 2, 15));
+      expect(extended.openingBalanceMinor, 500000);
+
+      final openEnded = await periods.extendPeriodEndDate(
+        id: first.id,
+        newEndDate: null,
+      );
+      expect(openEnded.endDate, isNull);
+      expect((await periods.getActivePeriod())!.endDate, isNull);
+    });
+
+    test('rejects extending a closed period or picking a non-later date', () async {
+      final first = await periods.createFirstPeriod(
+        name: 'Jan Cycle',
+        startDate: DateTime(2026, 1, 1),
+        endDate: DateTime(2026, 1, 31),
+      );
+
+      await expectLater(
+        () => periods.extendPeriodEndDate(
+          id: first.id,
+          newEndDate: DateTime(2026, 1, 31),
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_extend_not_later',
+          ),
+        ),
+      );
+
+      await periods.resetPeriod(
+        name: 'Feb Cycle',
+        closingEndDate: DateTime(2026, 1, 31),
+        newStartDate: DateTime(2026, 2, 1),
+        newEndDate: DateTime(2026, 2, 28),
+      );
+      await expectLater(
+        () => periods.extendPeriodEndDate(
+          id: first.id,
+          newEndDate: DateTime(2026, 2, 10),
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_closed_immutable',
+          ),
+        ),
+      );
+    });
+  });
 }

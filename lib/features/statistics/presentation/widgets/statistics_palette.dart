@@ -16,113 +16,113 @@ abstract final class StatisticsPalette {
   static LinearGradient heroGradient(BuildContext context) =>
       AppTheme.heroGradientOf(context);
 
-  // ── Calm Sage-Emerald (Income) ────────────────────────────────────────────
+  // ── Crisp Emerald (Income) ────────────────────────────────────────────────
   static Color incomeAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF56C596) : const Color(0xFF1F8A65);
+      _isDark(context) ? const Color(0xFF34D399) : const Color(0xFF059669);
 
   static Color incomeText(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF6DD4AA) : const Color(0xFF156E4F);
+      _isDark(context) ? const Color(0xFF4ADE80) : const Color(0xFF047857);
 
   static Color incomeSurface(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF11241E) : const Color(0xFFF2FAF6);
+      _isDark(context) ? const Color(0xFF0D2820) : const Color(0xFFECFDF5);
 
   static Color incomeSoft(BuildContext context) => _isDark(context)
-      ? const Color(0xFF56C596).withValues(alpha: 0.16)
-      : const Color(0xFF1F8A65).withValues(alpha: 0.11);
+      ? const Color(0xFF34D399).withValues(alpha: 0.22)
+      : const Color(0xFF059669).withValues(alpha: 0.15);
 
   static Color incomeBorder(BuildContext context) => _isDark(context)
-      ? const Color(0xFF56C596).withValues(alpha: 0.22)
-      : const Color(0xFF1F8A65).withValues(alpha: 0.20);
+      ? const Color(0xFF34D399).withValues(alpha: 0.34)
+      : const Color(0xFF059669).withValues(alpha: 0.32);
 
-  // ── Calm Dusty-Coral (Expense) ────────────────────────────────────────────
+  // ── Crisp Crimson-Rose (Expense) ──────────────────────────────────────────
   static Color expenseAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFFEB8A96) : const Color(0xFFC94A5A);
+      _isDark(context) ? const Color(0xFFFB7185) : const Color(0xFFDC2626);
 
   static Color expenseText(BuildContext context) =>
-      _isDark(context) ? const Color(0xFFF29CA7) : const Color(0xFFA83847);
+      _isDark(context) ? const Color(0xFFFDA4AF) : const Color(0xFFB91C1C);
 
   static Color expenseSurface(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF26161B) : const Color(0xFFFDF4F5);
+      _isDark(context) ? const Color(0xFF2D141C) : const Color(0xFFFEF2F2);
 
   static Color expenseSoft(BuildContext context) => _isDark(context)
-      ? const Color(0xFFEB8A96).withValues(alpha: 0.16)
-      : const Color(0xFFC94A5A).withValues(alpha: 0.11);
+      ? const Color(0xFFFB7185).withValues(alpha: 0.22)
+      : const Color(0xFFDC2626).withValues(alpha: 0.14);
 
   static Color expenseBorder(BuildContext context) => _isDark(context)
-      ? const Color(0xFFEB8A96).withValues(alpha: 0.22)
-      : const Color(0xFFC94A5A).withValues(alpha: 0.20);
+      ? const Color(0xFFFB7185).withValues(alpha: 0.34)
+      : const Color(0xFFDC2626).withValues(alpha: 0.32);
 
-  // ── Calm Sapphire / Lavender / Slate accents for section icons ────────────
+  // ── Crisp Sapphire / Violet / Indigo accents for section icons ────────────
   static Color sapphireAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF79AEF2) : const Color(0xFF2F66AD);
+      _isDark(context) ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8);
 
   static Color lavenderAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFFB39DDB) : const Color(0xFF6E5CA8);
+      _isDark(context) ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
 
   static Color indigoAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF8FA5E8) : const Color(0xFF4A62A8);
+      _isDark(context) ? const Color(0xFF818CF8) : const Color(0xFF4338CA);
 
-  // ── Calm Warm Sand-Amber (Average Daily Spending) ─────────────────────────
+  // ── Crisp Amber-Gold (Average Daily Spending) ─────────────────────────────
   static Color amberAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFFE5B36A) : const Color(0xFFB67628);
+      _isDark(context) ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
 
   static Color amberText(BuildContext context) =>
-      _isDark(context) ? const Color(0xFFECC17F) : const Color(0xFF945D1B);
+      _isDark(context) ? const Color(0xFFFCD34D) : const Color(0xFFB45309);
 
   static Color amberSurface(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF241E15) : const Color(0xFFFDF8F0);
+      _isDark(context) ? const Color(0xFF2B2010) : const Color(0xFFFFFBEB);
 
   static Color amberSoft(BuildContext context) => _isDark(context)
-      ? const Color(0xFFE5B36A).withValues(alpha: 0.16)
-      : const Color(0xFFB67628).withValues(alpha: 0.12);
+      ? const Color(0xFFFBBF24).withValues(alpha: 0.22)
+      : const Color(0xFFD97706).withValues(alpha: 0.16);
 
   static Color amberBorder(BuildContext context) => _isDark(context)
-      ? const Color(0xFFE5B36A).withValues(alpha: 0.22)
-      : const Color(0xFFB67628).withValues(alpha: 0.22);
+      ? const Color(0xFFFBBF24).withValues(alpha: 0.34)
+      : const Color(0xFFD97706).withValues(alpha: 0.34);
 
-  // ── Calm Seafoam-Teal (Total Savings) ─────────────────────────────────────
+  // ── Crisp Teal (Total Savings) ────────────────────────────────────────────
   static Color tealAccent(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF64C7BA) : const Color(0xFF1F8579);
+      _isDark(context) ? const Color(0xFF2DD4BF) : const Color(0xFF0D9488);
 
   static Color tealText(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF7AD3C7) : const Color(0xFF16695F);
+      _isDark(context) ? const Color(0xFF5EEAD4) : const Color(0xFF0F766E);
 
   static Color tealSurface(BuildContext context) =>
-      _isDark(context) ? const Color(0xFF122322) : const Color(0xFFF1FAF8);
+      _isDark(context) ? const Color(0xFF0D2726) : const Color(0xFFF0FDFA);
 
   static Color tealSoft(BuildContext context) => _isDark(context)
-      ? const Color(0xFF64C7BA).withValues(alpha: 0.16)
-      : const Color(0xFF1F8579).withValues(alpha: 0.11);
+      ? const Color(0xFF2DD4BF).withValues(alpha: 0.22)
+      : const Color(0xFF0D9488).withValues(alpha: 0.15);
 
   static Color tealBorder(BuildContext context) => _isDark(context)
-      ? const Color(0xFF64C7BA).withValues(alpha: 0.22)
-      : const Color(0xFF1F8579).withValues(alpha: 0.20);
+      ? const Color(0xFF2DD4BF).withValues(alpha: 0.34)
+      : const Color(0xFF0D9488).withValues(alpha: 0.32);
 
-  // ── Soft Calm Category Spectrum (muted, harmonious, distinct) ─────────────
+  // ── High-Clarity Category Spectrum (vivid, harmonious, unmistakable) ──────
   static const List<Color> _lightCalmSpectrum = <Color>[
-    Color(0xFF4B7BEC), // Soft Cobalt
-    Color(0xFFD96B78), // Dusty Coral
-    Color(0xFF3E9B7B), // Sage Emerald
-    Color(0xFFD19347), // Warm Sand Amber
-    Color(0xFF8371BD), // Soft Lavender
-    Color(0xFF4799B5), // Calm Sky Teal
-    Color(0xFFD6825C), // Soft Terracotta
-    Color(0xFFB66D9E), // Dusty Mauve
-    Color(0xFF5D76B8), // Muted Indigo
-    Color(0xFF5A9C8C), // Seafoam
+    Color(0xFF2563EB), // Royal Blue
+    Color(0xFFDC2626), // Crisp Crimson
+    Color(0xFF059669), // Vivid Emerald
+    Color(0xFFD97706), // Rich Amber
+    Color(0xFF7C3AED), // Vivid Violet
+    Color(0xFF0891B2), // Crisp Cyan
+    Color(0xFFEA580C), // Vibrant Orange
+    Color(0xFFDB2777), // Crisp Rose
+    Color(0xFF4F46E5), // Deep Indigo
+    Color(0xFF0D9488), // Rich Teal
   ];
 
   static const List<Color> _darkCalmSpectrum = <Color>[
-    Color(0xFF7CA7F2), // Soft Sky Blue
-    Color(0xFFEA939E), // Soft Coral
-    Color(0xFF6BC4A6), // Soft Mint
-    Color(0xFFE5B572), // Soft Warm Sand
-    Color(0xFFB1A0DF), // Soft Lavender
-    Color(0xFF70BDD4), // Soft Aqua
-    Color(0xFFE7A280), // Soft Peach
-    Color(0xFFD496BF), // Soft Mauve
-    Color(0xFF8DA2DC), // Soft Periwinkle
-    Color(0xFF7BC4B4), // Soft Seafoam
+    Color(0xFF60A5FA), // Luminous Blue
+    Color(0xFFFB7185), // Luminous Coral
+    Color(0xFF34D399), // Luminous Emerald
+    Color(0xFFFBBF24), // Luminous Amber
+    Color(0xFFA78BFA), // Luminous Violet
+    Color(0xFF22D3EE), // Luminous Cyan
+    Color(0xFFFB923C), // Luminous Orange
+    Color(0xFFF472B6), // Luminous Rose
+    Color(0xFF818CF8), // Luminous Indigo
+    Color(0xFF2DD4BF), // Luminous Teal
   ];
 
   /// Computes a calm, harmonious, yet clearly distinct list of chart colors
@@ -172,8 +172,8 @@ abstract final class StatisticsPalette {
   static Color _softenColor(HSLColor hsl, {required bool isDark}) {
     if (isDark) {
       var candidate = hsl
-          .withSaturation(hsl.saturation.clamp(0.42, 0.58))
-          .withLightness(hsl.lightness.clamp(0.64, 0.74));
+          .withSaturation(hsl.saturation.clamp(0.60, 0.85))
+          .withLightness(hsl.lightness.clamp(0.62, 0.72));
       while (candidate.toColor().computeLuminance() < 0.30 &&
           candidate.lightness < 0.80) {
         candidate = candidate.withLightness(
@@ -183,8 +183,8 @@ abstract final class StatisticsPalette {
       return candidate.toColor();
     }
     return hsl
-        .withSaturation(hsl.saturation.clamp(0.42, 0.58))
-        .withLightness(hsl.lightness.clamp(0.44, 0.52))
+        .withSaturation(hsl.saturation.clamp(0.62, 0.85))
+        .withLightness(hsl.lightness.clamp(0.40, 0.50))
         .toColor();
   }
 

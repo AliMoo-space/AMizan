@@ -321,6 +321,7 @@ class SettingsPage extends StatelessWidget {
 
   String _currencyLabel(AppLocalizations l10n, String code) => switch (code) {
         'EGP' => l10n.currencyNameEGP,
+        'SAR' => l10n.currencyNameSAR,
         'USD' => l10n.currencyNameUSD,
         'EUR' => l10n.currencyNameEUR,
         'GBP' => l10n.currencyNameGBP,

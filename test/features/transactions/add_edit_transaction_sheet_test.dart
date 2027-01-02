@@ -12,6 +12,7 @@ import 'package:amizan/data/repositories/period_repository_impl.dart';
 import 'package:amizan/data/repositories/settings_repository_impl.dart';
 import 'package:amizan/data/repositories/transaction_repository_impl.dart';
 import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/payment_method.dart';
 import 'package:amizan/domain/entities/transaction.dart';
 import 'package:amizan/domain/usecases/periods/delete_financial_period.dart';
 import 'package:amizan/domain/usecases/periods/get_periods_overview.dart';
@@ -268,5 +269,103 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('اكتب اسم البند'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('defaults payment method to Cash and allows switching before save, and opens digital wheel time picker', (
+    WidgetTester tester,
+  ) async {
+    late int cashId;
+    late int walletId;
+    await pumpSheetHost(
+      tester,
+      seed: (AppDatabase db) async {
+        final pmRepo = PaymentMethodRepositoryImpl(db);
+        cashId = (await pmRepo.addPaymentMethod(
+          name: 'نقدي',
+          type: PaymentMethodType.cash,
+        )).id;
+        walletId = (await pmRepo.addPaymentMethod(
+          name: 'انستا باي',
+          type: PaymentMethodType.wallet,
+        )).id;
+      },
+    );
+
+    // 1. Open sheet -> Cash ('نقدي') is selected by default on save,
+    //    'غير محددة' is removed, and smart inline quick-add presets are offered.
+    await tester.tap(find.text('OPEN_SHEET'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ChoiceChip, 'نقدي'), findsOneWidget);
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'نقدي')).selected,
+      isTrue,
+    );
+    expect(find.text('غير محددة'), findsNothing);
+    expect(find.text('افتراضي'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'فودافون كاش'), findsOneWidget);
+
+    final amountField = find
+        .descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.byType(EditableText),
+        )
+        .first;
+    await tester.enterText(amountField, '80');
+    await tester.tap(find.text('الطعام'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ المعاملة'));
+    await tester.pumpAndSettle();
+
+    var saved = await TransactionRepositoryImpl(db).getAllTransactions();
+    expect(saved, hasLength(1));
+    expect(saved.first.paymentMethodId, cashId);
+
+    // 2. Open sheet again -> switch from default Cash to 'انستا باي' and open custom time picker.
+    await tester.tap(find.text('OPEN_SHEET'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'انستا باي'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تفاصيل إضافية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.schedule_rounded));
+    await tester.pumpAndSettle();
+
+    // Custom digital wheel time picker is shown (with Now & Confirm actions).
+    expect(find.text('اختر الوقت'), findsOneWidget);
+    expect(find.text('الآن'), findsOneWidget);
+    await tester.tap(find.text('تأكيد'));
+    await tester.pumpAndSettle();
+
+    final amountField2 = find
+        .descendant(
+          of: find.byType(AddEditTransactionSheet),
+          matching: find.byType(EditableText),
+        )
+        .first;
+    await tester.enterText(amountField2, '120');
+    await tester.tap(find.text('الطعام'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ المعاملة'));
+    await tester.pumpAndSettle();
+
+    saved = await TransactionRepositoryImpl(db).getAllTransactions();
+    expect(saved, hasLength(2));
+    expect(saved.first.paymentMethodId, walletId);
+
+    // 3. Open sheet again -> tap 1-tap smart preset chip ('فودافون كاش') to
+    //    create and select it instantly without opening a dialog!
+    await tester.tap(find.text('OPEN_SHEET'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ActionChip, 'فودافون كاش'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ChoiceChip, 'فودافون كاش'), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'فودافون كاش'))
+          .selected,
+      isTrue,
+    );
   });
 }

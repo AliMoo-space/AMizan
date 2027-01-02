@@ -183,7 +183,13 @@ class TransactionDetailsPage extends StatelessWidget {
                 ),
                 if (transaction.time != null) ...<Widget>[
                   const Divider(height: 1),
-                  _Row(label: l10n.transactionTime, value: transaction.time!),
+                  _Row(
+                    label: l10n.transactionTime,
+                    value: AppDates.formatStoredTime(
+                      transaction.time!,
+                      locale: locale,
+                    ),
+                  ),
                 ],
                 const Divider(height: 1),
                 _Row(

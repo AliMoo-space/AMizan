@@ -27,6 +27,8 @@ Use the focused rules and workflows below when their triggers apply:
    `.agents/workflows/api-collection.md`
 8. Debugging:
    `.agents/workflows/debug-issue.md`
+9. Visual verification (Before & After screenshots):
+   `.agents/rules/before-after-screenshots.md`
 
 Do not use missing or external rule files. If a focused rule conflicts with
 the canonical project instructions, follow the canonical instructions and

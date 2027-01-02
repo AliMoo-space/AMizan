@@ -18,110 +18,110 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppTheme {
   // ── Light tokens ──────────────────────────────────────────────────────────
   /// Brand sapphire on light.
-  static const Color primary = Color(0xFF1A56A8);
+  static const Color primary = Color(0xFF1652B8);
 
   /// Deep sapphire anchor (used for hero gradient on light).
-  static const Color primaryDeep = Color(0xFF0E3A78);
+  static const Color primaryDeep = Color(0xFF0C3475);
 
   /// Crisp soft sapphire tint on light (containers, selected states).
-  static const Color primarySoft = Color(0xFFDCE9FC);
+  static const Color primarySoft = Color(0xFFDBEAFE);
 
   /// Cool alabaster-slate canvas on light so pure white cards stand out cleanly.
-  static const Color background = Color(0xFFEDF1F7);
+  static const Color background = Color(0xFFE8EEF6);
 
   /// Pure white card & sheet surfaces on light.
   static const Color surface = Color(0xFFFFFFFF);
 
   /// Subtle cool mist fill for recessed inputs on pure white sheets/dialogs.
-  static const Color surfaceSubtle = Color(0xFFF1F5FA);
+  static const Color surfaceSubtle = Color(0xFFF3F6FB);
 
   /// Cool slate fill for inputs, tracks, and quiet badges on light.
-  static const Color secondarySurface = Color(0xFFE2E8F0);
+  static const Color secondarySurface = Color(0xFFDFE7F2);
 
   /// Ink slate primary text on light.
-  static const Color primaryText = Color(0xFF0F172A);
+  static const Color primaryText = Color(0xFF0B1220);
 
   /// Crisp slate secondary text on light (high legibility on white & canvas).
-  static const Color secondaryText = Color(0xFF475569);
+  static const Color secondaryText = Color(0xFF42526B);
 
   /// Crisp structural border on light (cards, containers, dividers).
-  static const Color border = Color(0xFFB3C1D4);
+  static const Color border = Color(0xFFA9B9D0);
 
   /// Stronger interactive border on light (inputs, outlined buttons, chips).
-  static const Color borderStrong = Color(0xFF7487A3);
+  static const Color borderStrong = Color(0xFF667A99);
 
   /// Income / positive / on-track on light (WCAG AA on white & incomeSoft).
-  static const Color income = Color(0xFF087450);
+  static const Color income = Color(0xFF047857);
 
   /// Soft income pill tint on light.
-  static const Color incomeSoft = Color(0xFFDDF4EB);
+  static const Color incomeSoft = Color(0xFFD1FAE5);
 
   /// Expense / negative / over-budget on light (WCAG AA on white & expenseSoft).
-  static const Color expense = Color(0xFFC82336);
+  static const Color expense = Color(0xFFC41C30);
 
   /// Soft expense pill tint on light.
-  static const Color expenseSoft = Color(0xFFFCE6EA);
+  static const Color expenseSoft = Color(0xFFFDE2E6);
 
   /// Near-limit warning on light (WCAG AA on white & warningSoft).
-  static const Color warning = Color(0xFFA84B06);
+  static const Color warning = Color(0xFFA94A05);
 
   /// Soft warning pill tint on light.
-  static const Color warningSoft = Color(0xFFFEF0D5);
+  static const Color warningSoft = Color(0xFFFEF0C7);
 
   // ── Dark tokens ───────────────────────────────────────────────────────────
   /// Luminous sapphire on dark.
   static const Color primaryDark = Color(0xFF60A5FA);
 
   /// Rich deep navy anchor (used for hero gradient on dark).
-  static const Color primaryDeepDark = Color(0xFF0F223D);
+  static const Color primaryDeepDark = Color(0xFF0D2447);
 
   /// Subtle sapphire tint on dark.
-  static const Color primarySoftDark = Color(0xFF172B4A);
+  static const Color primarySoftDark = Color(0xFF152E54);
 
   /// Sleek deep obsidian canvas on dark.
-  static const Color backgroundDark = Color(0xFF0B0F17);
+  static const Color backgroundDark = Color(0xFF090D16);
 
   /// Intermediate dark canvas step (surfaceContainerLow).
-  static const Color surfaceLowDark = Color(0xFF101622);
+  static const Color surfaceLowDark = Color(0xFF0F1624);
 
   /// Elevated charcoal-slate card & sheet surface on dark.
-  static const Color surfaceDark = Color(0xFF131A26);
+  static const Color surfaceDark = Color(0xFF141C2B);
 
   /// Elevated container step between surfaceDark and secondarySurfaceDark.
-  static const Color surfaceHighDark = Color(0xFF182130);
+  static const Color surfaceHighDark = Color(0xFF1B2639);
 
   /// Nested slate fill for inputs, tracks, and quiet pills on dark.
-  static const Color secondarySurfaceDark = Color(0xFF1C2536);
+  static const Color secondarySurfaceDark = Color(0xFF212E45);
 
   /// Soft crisp off-white primary text on dark.
-  static const Color primaryTextDark = Color(0xFFF1F5F9);
+  static const Color primaryTextDark = Color(0xFFF8FAFC);
 
   /// Silver-slate secondary text on dark.
-  static const Color secondaryTextDark = Color(0xFF94A3B8);
+  static const Color secondaryTextDark = Color(0xFFA3B3C9);
 
   /// Crisp luminous slate border on dark (cards, containers, dividers).
-  static const Color borderDark = Color(0xFF384A66);
+  static const Color borderDark = Color(0xFF3D5273);
 
   /// Stronger interactive border on dark (inputs, buttons, chips, dialogs).
-  static const Color borderStrongDark = Color(0xFF546A8C);
+  static const Color borderStrongDark = Color(0xFF5D769E);
 
   /// Income / positive / on-track on dark.
   static const Color incomeDark = Color(0xFF34D399);
 
   /// Soft income pill tint on dark.
-  static const Color incomeSoftDark = Color(0xFF0F2D24);
+  static const Color incomeSoftDark = Color(0xFF0E3326);
 
   /// Expense / negative / over-budget on dark.
   static const Color expenseDark = Color(0xFFFB7185);
 
   /// Soft expense pill tint on dark.
-  static const Color expenseSoftDark = Color(0xFF361922);
+  static const Color expenseSoftDark = Color(0xFF3D1823);
 
   /// Near-limit warning on dark.
   static const Color warningDark = Color(0xFFFBBF24);
 
   /// Soft warning pill tint on dark.
-  static const Color warningSoftDark = Color(0xFF352812);
+  static const Color warningSoftDark = Color(0xFF3B2A10);
 
   // ── Brightness-aware semantic helpers ─────────────────────────────────────
   static bool _isDark(BuildContext context) =>
@@ -155,35 +155,62 @@ abstract final class AppTheme {
   static Color expenseSoftOf(BuildContext context) =>
       _isDark(context) ? expenseSoftDark : expenseSoft;
 
+  /// Warning token for the current brightness.
+  static Color warningOf(BuildContext context) =>
+      _isDark(context) ? warningDark : warning;
+
   /// Soft background tint paired with `colorScheme.secondary` (warning).
   static Color warningSoftOf(BuildContext context) =>
       _isDark(context) ? warningSoftDark : warningSoft;
 
+  static double _contrastRatio(Color a, Color b) {
+    final l1 = a.computeLuminance();
+    final l2 = b.computeLuminance();
+    final lighter = l1 > l2 ? l1 : l2;
+    final darker = l1 > l2 ? l2 : l1;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
   /// Adapts a stored category ARGB color so icons, progress bars, and labels
-  /// stay legible and vibrant on both light and dark surfaces without mutating
-  /// the stored database color.
+  /// stay crisp, vibrant, and clearly distinguishable on both light and dark
+  /// surfaces without mutating the stored database color.
   static Color categoryColorOf(BuildContext context, int argb) {
     final base = Color(argb);
     final hsl = HSLColor.fromColor(base);
     if (_isDark(context)) {
-      final lightness = hsl.lightness < 0.64
-          ? (0.64 + (hsl.lightness * 0.14)).clamp(0.64, 0.78)
-          : hsl.lightness.clamp(0.64, 0.80);
-      final saturation = hsl.saturation > 0.12
-          ? hsl.saturation.clamp(0.36, 0.72)
+      final saturation = hsl.saturation > 0.14
+          ? hsl.saturation.clamp(0.55, 0.90)
           : hsl.saturation;
-      return hsl.withLightness(lightness).withSaturation(saturation).toColor();
+      var candidate = hsl
+          .withSaturation(saturation)
+          .withLightness(hsl.lightness.clamp(0.60, 0.74));
+      while (_contrastRatio(candidate.toColor(), surfaceDark) < 4.4 &&
+          candidate.lightness < 0.84) {
+        candidate = candidate.withLightness(
+          (candidate.lightness + 0.03).clamp(0.0, 0.84),
+        );
+      }
+      return candidate.toColor();
     }
-    if (hsl.lightness > 0.45) {
-      return hsl.withLightness(0.42).toColor();
+    final saturation = hsl.saturation > 0.14
+        ? hsl.saturation.clamp(0.55, 0.92)
+        : hsl.saturation;
+    var candidate = hsl
+        .withSaturation(saturation)
+        .withLightness(hsl.lightness.clamp(0.26, 0.44));
+    while (_contrastRatio(candidate.toColor(), surface) < 4.3 &&
+        candidate.lightness > 0.22) {
+      candidate = candidate.withLightness(
+        (candidate.lightness - 0.025).clamp(0.22, 1.0),
+      );
     }
-    return base;
+    return candidate.toColor();
   }
 
   /// Soft tinted badge background paired with [categoryColorOf].
   static Color categorySoftOf(BuildContext context, int argb) {
     final color = categoryColorOf(context, argb);
-    return color.withValues(alpha: _isDark(context) ? 0.18 : 0.12);
+    return color.withValues(alpha: _isDark(context) ? 0.22 : 0.14);
   }
 
   /// Rich hero gradient for primary balance & overview cards.
@@ -191,12 +218,12 @@ abstract final class AppTheme {
       ? const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[Color(0xFF1A355E), primaryDeepDark],
+          colors: <Color>[Color(0xFF1E3F73), primaryDeepDark],
         )
       : const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: <Color>[primary, primaryDeep],
+          colors: <Color>[Color(0xFF1D62CE), primaryDeep],
         );
 
   /// Unified Sapphire hero card decoration across Home and Projects: gradient

@@ -18,6 +18,10 @@ void main() {
     expect(cubit.state.themeMode, ThemeMode.system);
     expect(cubit.state.currencyCode, 'EGP');
 
+    await cubit.setCurrency('SAR');
+    expect(cubit.state.currencyCode, 'SAR');
+    expect(prefs.getString('currency'), 'SAR');
+
     await cubit.setCurrency('USD');
     expect(cubit.state.currencyCode, 'USD');
     expect(prefs.getString('currency'), 'USD');

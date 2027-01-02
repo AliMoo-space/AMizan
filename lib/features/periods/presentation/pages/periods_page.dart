@@ -16,6 +16,7 @@ import '../../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../presentation/cubit/periods_cubit.dart';
 import '../cubit/periods_state.dart';
 import '../widgets/edit_opening_balance_dialog.dart';
+import '../widgets/period_end_decision_sheet.dart';
 import '../widgets/period_error_text.dart';
 import '../widgets/rename_period_dialog.dart';
 import 'reset_period_page.dart';
@@ -179,7 +180,13 @@ class _PeriodTile extends StatelessWidget {
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert),
                   onSelected: (String value) {
-                    if (value == 'end_period') {
+                    if (value == 'extend_period') {
+                      showPeriodEndDecisionSheet(
+                        context,
+                        summary: summary,
+                        isEndAlert: false,
+                      );
+                    } else if (value == 'end_period') {
                       openResetPeriodFlow(context, period);
                     } else if (value == 'edit_opening_balance') {
                       _editOpeningBalance(context);
@@ -192,6 +199,16 @@ class _PeriodTile extends StatelessWidget {
                   itemBuilder: (BuildContext context) =>
                       <PopupMenuEntry<String>>[
                         if (period.isActive) ...<PopupMenuEntry<String>>[
+                          PopupMenuItem<String>(
+                            value: 'extend_period',
+                            child: Row(
+                              children: <Widget>[
+                                const Icon(Icons.date_range_rounded),
+                                const SizedBox(width: 12),
+                                Expanded(child: Text(l10n.periodExtendAction)),
+                              ],
+                            ),
+                          ),
                           PopupMenuItem<String>(
                             value: 'end_period',
                             child: Row(
@@ -310,6 +327,19 @@ class _PeriodTile extends StatelessWidget {
             ),
             if (period.isActive) ...<Widget>[
               const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => showPeriodEndDecisionSheet(
+                    context,
+                    summary: summary,
+                    isEndAlert: false,
+                  ),
+                  icon: const Icon(Icons.date_range_rounded, size: 18),
+                  label: Text(l10n.periodExtendAction),
+                ),
+              ),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.tonalIcon(

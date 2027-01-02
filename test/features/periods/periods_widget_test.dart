@@ -533,4 +533,43 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'PeriodsPage allows extending the active period from its card action',
+    (WidgetTester tester) async {
+      final today = DateTime.now();
+      final start = DateTime(today.year, today.month, 1);
+      final initialEnd = DateTime(today.year, today.month, today.day + 3);
+      db = await pumpTestApp(
+        tester,
+        localeCode: 'en',
+        seed: (AppDatabase db) async {
+          await PeriodRepositoryImpl(db).createFirstPeriod(
+            name: 'Current Cycle',
+            startDate: start,
+            endDate: initialEnd,
+            openingBalanceMinor: 500000,
+          );
+        },
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Current Cycle'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Extend cycle'), findsOneWidget);
+      await tester.tap(find.text('Extend cycle'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Extend financial cycle'), findsOneWidget);
+      await tester.tap(find.text('+15 days'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm extension'));
+      await tester.pumpAndSettle();
+
+      final updated = await getIt<PeriodRepository>().getActivePeriod();
+      expect(updated, isNotNull);
+      expect(updated!.endDate!.isAfter(initialEnd), isTrue);
+    },
+  );
 }

@@ -22,8 +22,10 @@ import '../../domain/repositories/savings_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/services/biometric_lock_service.dart';
+import '../../domain/usecases/payment_methods/ensure_default_payment_method.dart';
 import '../../domain/usecases/periods/delete_financial_period.dart';
 import '../../domain/usecases/periods/ensure_initial_period.dart';
+import '../../domain/usecases/periods/extend_active_period.dart';
 import '../../domain/usecases/periods/get_periods_overview.dart';
 import '../../domain/usecases/periods/process_overdue_periods.dart';
 import '../../domain/usecases/periods/rename_financial_period.dart';
@@ -55,6 +57,11 @@ import '../../features/recurring/presentation/cubit/recurring_cubit.dart';
 import '../../features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/statistics/presentation/cubit/statistics_cubit.dart';
+import '../../features/suggestions/data/datasource/suggestions_local_datasource.dart';
+import '../../features/suggestions/data/repo/suggestions_repository_impl.dart';
+import '../../features/suggestions/domain/repo/suggestions_repository.dart';
+import '../../features/suggestions/domain/usecases/get_financial_suggestions.dart';
+import '../../features/suggestions/presentation/manager/suggestions_cubit.dart';
 import '../../features/transactions/presentation/cubit/transactions_cubit.dart';
 
 final GetIt getIt = GetIt.instance;
@@ -149,6 +156,27 @@ Future<void> setupLocator({
   getIt.registerLazySingleton<RecurringRepository>(
     () => RecurringRepositoryImpl(getIt<AppDatabase>()),
   );
+  getIt.registerLazySingleton<SuggestionsLocalDataSource>(
+    () => SuggestionsLocalDataSource(
+      periodRepository: getIt<PeriodRepository>(),
+      transactionRepository: getIt<TransactionRepository>(),
+      categoryRepository: getIt<CategoryRepository>(),
+      recurringRepository: getIt<RecurringRepository>(),
+      savingsRepository: getIt<SavingsRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton<SuggestionsRepository>(
+    () => SuggestionsRepositoryImpl(getIt<SuggestionsLocalDataSource>()),
+  );
+  getIt.registerLazySingleton<GetFinancialSuggestions>(
+    () => GetFinancialSuggestions(getIt<SuggestionsRepository>()),
+  );
+  getIt.registerLazySingleton<EnsureDefaultPaymentMethod>(
+    () => EnsureDefaultPaymentMethod(
+      getIt<PaymentMethodRepository>(),
+      getIt<SettingsRepository>(),
+    ),
+  );
   getIt.registerLazySingleton<StartFirstPeriod>(
     () => StartFirstPeriod(getIt<PeriodRepository>()),
   );
@@ -182,6 +210,9 @@ Future<void> setupLocator({
       getIt<SettingsRepository>(),
     ),
   );
+  getIt.registerLazySingleton<ExtendActivePeriod>(
+    () => ExtendActivePeriod(getIt<PeriodRepository>()),
+  );
   getIt.registerLazySingleton<ProcessOverduePeriods>(
     () => ProcessOverduePeriods(
       getIt<PeriodRepository>(),
@@ -200,6 +231,7 @@ Future<void> setupLocator({
       getIt<RenameFinancialPeriod>(),
       getIt<UpdateActivePeriodBudget>(),
       getIt<UpdateActivePeriodOpeningBalance>(),
+      getIt<ExtendActivePeriod>(),
     ),
   );
   getIt.registerFactory<TransactionsCubit>(
@@ -237,6 +269,9 @@ Future<void> setupLocator({
       getIt<CategoryRepository>(),
       getIt<SavingsRepository>(),
     ),
+  );
+  getIt.registerFactory<SuggestionsCubit>(
+    () => SuggestionsCubit(getIt<GetFinancialSuggestions>()),
   );
   getIt.registerFactory<SavingsGoalsCubit>(
     () => SavingsGoalsCubit(getIt<SavingsRepository>()),

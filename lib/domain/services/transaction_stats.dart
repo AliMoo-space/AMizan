@@ -1,5 +1,6 @@
 import '../../core/utils/app_dates.dart';
 import '../entities/category.dart';
+import '../entities/financial_period.dart';
 import '../entities/transaction.dart';
 import '../entities/transaction_filter.dart';
 
@@ -11,6 +12,18 @@ class DayGroup {
   final DateTime day;
   final List<Transaction> transactions;
 
+  int get expenseMinor => transactions.fold<int>(
+    0,
+    (int sum, Transaction t) =>
+        t.type == TransactionType.expense ? sum + t.amountMinor : sum,
+  );
+
+  int get incomeMinor => transactions.fold<int>(
+    0,
+    (int sum, Transaction t) =>
+        t.type == TransactionType.income ? sum + t.amountMinor : sum,
+  );
+
   int get netMinor => transactions.fold<int>(
     0,
     (sum, t) => switch (t.type) {
@@ -20,6 +33,91 @@ class DayGroup {
       TransactionType.savings => sum,
     },
   );
+}
+
+/// Pace status of a day's spending relative to the period's safe daily limit.
+enum DailySpendingStatus {
+  noSpending,
+  safe,
+  nearLimit,
+  overLimit,
+  noAllowance,
+}
+
+/// Total expenses and transaction count for a single calendar day.
+class DayExpensePoint {
+  const DayExpensePoint({
+    required this.day,
+    required this.totalExpenseMinor,
+    required this.transactionCount,
+  });
+
+  final DateTime day;
+  final int totalExpenseMinor;
+  final int transactionCount;
+}
+
+/// Rich daily spending breakdown for a single day inside an active period.
+class DailySpendingSummary {
+  const DailySpendingSummary({
+    required this.day,
+    required this.totalExpenseMinor,
+    required this.transactionCount,
+    required this.expenseTransactions,
+    required this.categoryBreakdown,
+    required this.safeDailyAllowanceMinor,
+    required this.remainingDaysInPeriod,
+    required this.averageDailyExpenseMinor,
+    required this.elapsedDaysInPeriod,
+  });
+
+  final DateTime day;
+  final int totalExpenseMinor;
+  final int transactionCount;
+  final List<Transaction> expenseTransactions;
+  final List<CategoryExpense> categoryBreakdown;
+
+  /// Recommended daily spending limit based on start-of-day available balance
+  /// divided by remaining days in the active period (`null` when open-ended).
+  final int? safeDailyAllowanceMinor;
+
+  /// Remaining calendar days in the active period including today (`null` when
+  /// open-ended).
+  final int? remainingDaysInPeriod;
+
+  /// Average daily spending across elapsed days in the active period.
+  final int averageDailyExpenseMinor;
+
+  /// Number of elapsed calendar days in the active period (at least 1).
+  final int elapsedDaysInPeriod;
+
+  /// Ratio of day's expenses to [safeDailyAllowanceMinor] (`null` when no limit).
+  double? get allowanceUsageRatio {
+    final limit = safeDailyAllowanceMinor;
+    if (limit == null) return null;
+    if (limit <= 0) return totalExpenseMinor > 0 ? 1.5 : 0.0;
+    return totalExpenseMinor / limit;
+  }
+
+  /// Positive when under the safe daily limit, negative when exceeded.
+  int? get remainingAllowanceMinor {
+    final limit = safeDailyAllowanceMinor;
+    if (limit == null) return null;
+    return limit - totalExpenseMinor;
+  }
+
+  DailySpendingStatus get status {
+    if (totalExpenseMinor <= 0) return DailySpendingStatus.noSpending;
+    final limit = safeDailyAllowanceMinor;
+    if (limit == null) return DailySpendingStatus.noAllowance;
+    if (limit <= 0 || totalExpenseMinor > limit) {
+      return DailySpendingStatus.overLimit;
+    }
+    if (totalExpenseMinor / limit >= 0.85) {
+      return DailySpendingStatus.nearLimit;
+    }
+    return DailySpendingStatus.safe;
+  }
 }
 
 /// One category's share of the expenses in a period.
@@ -179,6 +277,127 @@ abstract final class TransactionStats {
       sum += t.amountMinor;
     }
     return sum;
+  }
+
+  /// Builds a rich daily spending summary for [day] including category
+  /// breakdown, period daily average, and recommended daily spending limit.
+  ///
+  /// The safe daily allowance is anchored to the balance at the start of
+  /// [today] (`availableBalanceMinor + todayExpenseMinor`) divided evenly
+  /// across the remaining inclusive days of [activePeriod], so the daily
+  /// target stays stable throughout the day while spending progresses.
+  static DailySpendingSummary dailySpendingSummary({
+    required List<Transaction> periodTransactions,
+    required List<Category> categories,
+    required DateTime day,
+    FinancialPeriod? activePeriod,
+    int? availableBalanceMinor,
+    DateTime? today,
+    Set<int> excludeIds = const <int>{},
+  }) {
+    final targetDay = AppDates.startOfDay(day);
+    final todayDay = AppDates.startOfDay(today ?? DateTime.now());
+    final dayExpenses = periodTransactions
+        .where(
+          (Transaction t) =>
+              t.type == TransactionType.expense &&
+              !excludeIds.contains(t.id) &&
+              AppDates.isSameDay(t.date, targetDay),
+        )
+        .toList()
+      ..sort((Transaction a, Transaction b) => b.id.compareTo(a.id));
+
+    final dayTotal = dayExpenses.fold<int>(
+      0,
+      (int sum, Transaction t) => sum + t.amountMinor,
+    );
+    final categoryBreakdown = expenseByCategory(dayExpenses, categories);
+
+    var elapsedDays = 1;
+    var averageDailyMinor = 0;
+    int? remainingDays;
+    int? safeDailyAllowanceMinor;
+
+    if (activePeriod != null) {
+      final startDay = AppDates.startOfDay(activePeriod.startDate);
+      final endDay = activePeriod.endDate == null
+          ? null
+          : AppDates.startOfDay(activePeriod.endDate!);
+      final effectiveEnd = endDay == null || todayDay.isBefore(endDay)
+          ? todayDay
+          : endDay;
+      if (!effectiveEnd.isBefore(startDay)) {
+        elapsedDays = AppDates.daysBetween(startDay, effectiveEnd) + 1;
+      }
+      var periodExpenseSum = 0;
+      for (final t in periodTransactions) {
+        if (t.type != TransactionType.expense) continue;
+        if (excludeIds.contains(t.id)) continue;
+        final d = AppDates.startOfDay(t.date);
+        if (d.isBefore(startDay) || d.isAfter(effectiveEnd)) continue;
+        periodExpenseSum += t.amountMinor;
+      }
+      averageDailyMinor = (periodExpenseSum / elapsedDays).round();
+
+      if (endDay != null && availableBalanceMinor != null) {
+        final rawRemaining = AppDates.daysBetween(todayDay, endDay) + 1;
+        remainingDays = rawRemaining < 1 ? 1 : rawRemaining;
+        final todayExpense = expenseTotalForDay(
+          periodTransactions,
+          todayDay,
+          excludeIds: excludeIds,
+        );
+        final startOfTodayBalance = availableBalanceMinor + todayExpense;
+        safeDailyAllowanceMinor =
+            startOfTodayBalance <= 0 ? 0 : startOfTodayBalance ~/ remainingDays;
+      }
+    }
+
+    return DailySpendingSummary(
+      day: targetDay,
+      totalExpenseMinor: dayTotal,
+      transactionCount: dayExpenses.length,
+      expenseTransactions: dayExpenses,
+      categoryBreakdown: categoryBreakdown,
+      safeDailyAllowanceMinor: safeDailyAllowanceMinor,
+      remainingDaysInPeriod: remainingDays,
+      averageDailyExpenseMinor: averageDailyMinor,
+      elapsedDaysInPeriod: elapsedDays,
+    );
+  }
+
+  /// Chronological daily expense totals for the [days] calendar days ending
+  /// on [endDay] (inclusive). Days without expenses have zero total.
+  static List<DayExpensePoint> recentDaysExpenses({
+    required List<Transaction> transactions,
+    required DateTime endDay,
+    int days = 7,
+    Set<int> excludeIds = const <int>{},
+  }) {
+    if (days <= 0) return const <DayExpensePoint>[];
+    final lastDay = AppDates.startOfDay(endDay);
+    final firstDay = AppDates.addDays(lastDay, -(days - 1));
+    final totals = <DateTime, int>{};
+    final counts = <DateTime, int>{};
+    for (final t in transactions) {
+      if (t.type != TransactionType.expense) continue;
+      if (excludeIds.contains(t.id)) continue;
+      final d = AppDates.startOfDay(t.date);
+      if (d.isBefore(firstDay) || d.isAfter(lastDay)) continue;
+      totals[d] = (totals[d] ?? 0) + t.amountMinor;
+      counts[d] = (counts[d] ?? 0) + 1;
+    }
+    return <DayExpensePoint>[
+      for (var i = 0; i < days; i++)
+        (() {
+          final d = AppDates.addDays(firstDay, i);
+          return DayExpensePoint(
+            day: d,
+            totalExpenseMinor: totals[d] ?? 0,
+            transactionCount: counts[d] ?? 0,
+          );
+        })(),
+    ];
   }
 
   /// Daily expense totals across [start]..[end] (inclusive) as chart

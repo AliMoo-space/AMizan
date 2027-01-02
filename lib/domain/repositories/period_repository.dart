@@ -113,6 +113,17 @@ abstract class PeriodRepository {
   /// period left.
   Future<void> deletePeriod(int id);
 
+  /// Extends the active period's scheduled end date to [newEndDate] (or
+  /// converts it to open-ended when [newEndDate] is `null`).
+  /// Never modifies closed periods, transactions, or balances.
+  /// Fails with [NotFoundFailure] `period_not_found`, or [ValidationFailure]
+  /// (`period_closed_immutable`, `period_end_before_start`,
+  /// `period_extend_not_later`, `period_overlaps_existing`).
+  Future<FinancialPeriod> extendPeriodEndDate({
+    required int id,
+    required DateTime? newEndDate,
+  });
+
   /// Renames a period. Only the name ever changes: dates, balances
   /// and status are never edited, because they are derived from the
   /// period's transactions and the reset chain. Fails with

@@ -102,6 +102,19 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     ),
   );
 
+  /// Clears the active payment-method filter if it points at a method that
+  /// was deleted from the Payment Methods screen.
+  void pruneDeletedPaymentMethodFilter(Set<int> validMethodIds) {
+    final currentId = state.filter.paymentMethodId;
+    if (currentId != null && !validMethodIds.contains(currentId)) {
+      emit(
+        state.copyWith(
+          filter: state.filter.copyWith(clearPaymentMethod: true),
+        ),
+      );
+    }
+  }
+
   void setPeriodFilter(int? periodId) => emit(
     state.copyWith(
       filter: state.filter.copyWith(
@@ -124,6 +137,11 @@ class TransactionsCubit extends Cubit<TransactionsState> {
 
   void setSort(TransactionSort sort) =>
       emit(state.copyWith(filter: state.filter.copyWith(sort: sort)));
+
+  /// Applies multiple filter updates atomically (used by quick time chips and
+  /// the dedicated Filter bottom sheet).
+  void updateFilter(TransactionFilter nextFilter) =>
+      emit(state.copyWith(filter: nextFilter));
 
   /// Resets every filter except the period, which goes back to the
   /// active period when there is one.

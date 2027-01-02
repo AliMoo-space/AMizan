@@ -249,11 +249,11 @@ class _CategoryBreakdownTile extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final percent = (entry.share * 100).round();
     final bgColor = isSelected
-        ? color.withValues(alpha: isDark ? 0.16 : 0.10)
-        : color.withValues(alpha: isDark ? 0.07 : 0.045);
+        ? color.withValues(alpha: isDark ? 0.22 : 0.14)
+        : color.withValues(alpha: isDark ? 0.10 : 0.065);
     final borderColor = isSelected
-        ? color.withValues(alpha: isDark ? 0.45 : 0.38)
-        : color.withValues(alpha: isDark ? 0.14 : 0.12);
+        ? color.withValues(alpha: isDark ? 0.60 : 0.52)
+        : color.withValues(alpha: isDark ? 0.24 : 0.20);
 
     return Material(
       color: Colors.transparent,

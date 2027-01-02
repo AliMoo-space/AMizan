@@ -547,12 +547,12 @@ void main() {
     }
   });
 
-  testWidgets('transactions tab does not overflow on a 360x640 phone screen',
+  testWidgets('transactions screen opened via View All does not overflow on a 360x640 phone screen',
       (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('المعاملات'));
+    await tester.tap(find.text('عرض الكل'));
     await tester.pumpAndSettle();
 
     tester.view.physicalSize = const Size(360, 640);
@@ -650,11 +650,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    for (final tab in <String>['الرئيسية', 'المعاملات', 'الإحصائيات', 'المشاريع']) {
+    for (final tab in <String>['الرئيسية', 'الإحصائيات', 'المشاريع']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+    // Also verify Transactions screen pushed via 'عرض الكل' in dark mode.
+    await tester.tap(find.text('الرئيسية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('عرض الكل'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('hide/show balance toggle masks and reveals dashboard figures',
@@ -882,7 +888,6 @@ void main() {
 
     // Hidden on all other tabs.
     for (final tab in <String>[
-      'المعاملات',
       'الإحصائيات',
       'المشاريع',
       'الإعدادات',
@@ -1125,6 +1130,49 @@ void main() {
       expect(iconBg.border, isNull);
       expect(iconFg.border, isNotNull);
       expect(iconFg.borderRadius, iconBg.borderRadius);
+    },
+  );
+
+  testWidgets(
+    'tapping Today\'s Spending opens the Daily Spending Breakdown sheet with safe limit and 7-day strip',
+    (WidgetTester tester) async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      db = await pumpTestApp(
+        tester,
+        localeCode: 'ar',
+        seed: (AppDatabase db) async {
+          await PeriodRepositoryImpl(db).createFirstPeriod(
+            name: 'دورة الاختبار',
+            startDate: today.subtract(const Duration(days: 5)),
+            endDate: today.add(const Duration(days: 9)),
+            openingBalanceMinor: 500000,
+          );
+          final foodId = await createTestCategory(
+            db,
+            name: 'الطعام',
+            type: CategoryType.expense,
+          );
+          await TransactionRepositoryImpl(db).addTransaction(
+            type: TransactionType.expense,
+            amountMinor: 15000,
+            categoryId: foodId,
+            title: 'غداء اليوم',
+            date: today,
+          );
+        },
+      );
+      await tester.pumpAndSettle();
+
+      // Today's spending strip shows spent amount & daily limit line.
+      expect(find.text('مصروف اليوم'), findsOneWidget);
+      await tester.tap(find.text('مصروف اليوم'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('تفاصيل الصرف اليومي'), findsOneWidget);
+      expect(find.text('صرف آخر 7 أيام'), findsOneWidget);
+      expect(find.text('توزيع الصرف حسب التصنيف'), findsOneWidget);
+      expect(find.text('غداء اليوم'), findsWidgets);
     },
   );
 }

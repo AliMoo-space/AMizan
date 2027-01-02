@@ -125,12 +125,12 @@ void main() {
     }
 
     testWidgets(
-      'long-pressing a transaction in Transactions tab confirms deletion and supports Undo',
+      'long-pressing a transaction in Transactions screen confirms deletion and supports Undo',
       (WidgetTester tester) async {
         db = await pumpTestApp(tester, seed: seedAll, localeCode: 'en');
         addTearDown(() => tearDownTestApp(db));
 
-        await tester.tap(find.text('Transactions'));
+        await tester.tap(find.text('View all'));
         await tester.pumpAndSettle();
         expect(find.text('Dinner'), findsOneWidget);
 

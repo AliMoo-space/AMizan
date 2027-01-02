@@ -82,6 +82,21 @@ class PaymentMethodsCubit extends Cubit<PaymentMethodsState> {
     }
   }
 
+  Future<bool> deletePaymentMethod(int id, {int? reassignToId}) async {
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await _repository.deletePaymentMethod(id, reassignToId: reassignToId);
+      await _reload();
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
+    }
+  }
+
   /// Read-only reload without flashing the loading spinner.
   Future<void> refresh() async {
     try {

@@ -22,6 +22,8 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
       'period_budget_negative' => l10n.errorPeriodBudgetNegative,
       'period_closed_budget_immutable' =>
         l10n.errorPeriodClosedBudgetImmutable,
+      'period_closed_immutable' => l10n.errorPeriodClosedImmutable,
+      'period_extend_not_later' => l10n.errorPeriodExtendNotLater,
       'period_close_before_last_transaction' =>
         l10n.errorPeriodCloseBeforeLastTransaction,
       'transaction_no_period_for_date' =>

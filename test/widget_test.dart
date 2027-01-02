@@ -11,9 +11,12 @@ import 'package:amizan/features/categories/presentation/cubit/categories_cubit.d
 import 'package:amizan/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'package:amizan/features/periods/presentation/cubit/periods_cubit.dart';
 import 'package:amizan/features/projects/presentation/manager/projects_cubit.dart';
+import 'package:amizan/features/recurring/presentation/cubit/recurring_cubit.dart';
+import 'package:amizan/features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import 'package:amizan/features/data_management/presentation/cubit/data_management_cubit.dart';
 import 'package:amizan/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:amizan/features/statistics/presentation/cubit/statistics_cubit.dart';
+import 'package:amizan/features/suggestions/presentation/manager/suggestions_cubit.dart';
 import 'package:amizan/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,6 +60,15 @@ void main() {
           BlocProvider<StatisticsCubit>(
             create: (_) => getIt<StatisticsCubit>()..load(),
           ),
+          BlocProvider<SuggestionsCubit>(
+            create: (_) => getIt<SuggestionsCubit>()..load(),
+          ),
+          BlocProvider<SavingsGoalsCubit>(
+            create: (_) => getIt<SavingsGoalsCubit>()..load(),
+          ),
+          BlocProvider<RecurringCubit>(
+            create: (_) => getIt<RecurringCubit>()..load(),
+          ),
           BlocProvider<DataManagementCubit>(
             create: (_) => getIt<DataManagementCubit>(),
           ),
@@ -70,8 +82,9 @@ void main() {
     // Home AppBar was removed in the Phase 3 redesign (decision D4)
     // in favor of the in-body header.
     expect(find.text('الرئيسية'), findsOneWidget);
-    expect(find.text('المعاملات'), findsOneWidget);
+    expect(find.text('المعاملات'), findsNothing);
     expect(find.text('الإحصائيات'), findsOneWidget);
+    expect(find.text('الاقتراحات'), findsOneWidget);
     expect(find.text('المشاريع'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
 
@@ -89,7 +102,9 @@ void main() {
     // 'الإعدادات' now appears twice: Settings AppBar title + nav destination.
     expect(find.text('الإعدادات'), findsNWidgets(2));
     expect(find.text('العملة'), findsOneWidget);
+    expect(find.text('ريال سعودي (SAR)'), findsOneWidget);
     expect(find.text('اللغة'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('المظهر'), 150);
     expect(find.text('المظهر'), findsOneWidget);
 
     await getIt.reset();
@@ -131,6 +146,15 @@ void main() {
           ),
           BlocProvider<StatisticsCubit>(
             create: (_) => getIt<StatisticsCubit>()..load(),
+          ),
+          BlocProvider<SuggestionsCubit>(
+            create: (_) => getIt<SuggestionsCubit>()..load(),
+          ),
+          BlocProvider<SavingsGoalsCubit>(
+            create: (_) => getIt<SavingsGoalsCubit>()..load(),
+          ),
+          BlocProvider<RecurringCubit>(
+            create: (_) => getIt<RecurringCubit>()..load(),
           ),
           BlocProvider<DataManagementCubit>(
             create: (_) => getIt<DataManagementCubit>(),

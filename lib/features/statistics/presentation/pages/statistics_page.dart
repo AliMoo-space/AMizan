@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../domain/services/finance_statistics.dart';
 import '../../../../domain/services/transaction_stats.dart';
 import '../../../common/widgets/empty_state.dart';
@@ -59,6 +60,23 @@ class StatisticsPage extends StatelessWidget {
             start: period.startDate,
             end: effectiveEnd,
           );
+          final elapsedDays =
+              AppDates.daysBetween(
+                    AppDates.startOfDay(period.startDate),
+                    AppDates.startOfDay(effectiveEnd),
+                  ) +
+                  1;
+          final safeDailyAllowanceMinor =
+              period.isActive && summary != null && period.endDate != null
+                  ? TransactionStats.dailySpendingSummary(
+                      periodTransactions: state.transactions,
+                      categories: state.categories,
+                      day: AppDates.startOfDay(now),
+                      activePeriod: period,
+                      availableBalanceMinor: summary.availableBalanceMinor,
+                      today: AppDates.startOfDay(now),
+                    ).safeDailyAllowanceMinor
+                  : null;
           final byCategory = TransactionStats.expenseByCategory(
             state.transactions,
             state.categories,
@@ -141,6 +159,8 @@ class StatisticsPage extends StatelessWidget {
                     averageDailyMinor: averageDaily.round(),
                     totalSavedMinor: state.totalSavedMinor,
                     currencyCode: currencyCode,
+                    elapsedDays: elapsedDays > 0 ? elapsedDays : 1,
+                    safeDailyAllowanceMinor: safeDailyAllowanceMinor,
                   ),
                 ],
               ],

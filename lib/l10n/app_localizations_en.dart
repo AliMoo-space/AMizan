@@ -78,6 +78,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availableBalance => 'Available balance';
 
   @override
+  String get catIconBank => 'Bank';
+
+  @override
+  String get catIconBankReturn => 'Bank return';
+
+  @override
+  String get catIconBooks => 'Books';
+
+  @override
+  String get catIconBusiness => 'Business';
+
+  @override
+  String get catIconCoffeeShort => 'Coffee';
+
+  @override
+  String get catIconCommission => 'Commission';
+
+  @override
+  String get catIconDividends => 'Dividends';
+
+  @override
+  String get catIconElectricity => 'Electricity';
+
+  @override
+  String get catIconFuel => 'Fuel';
+
+  @override
+  String get catIconGoldAssets => 'Gold & assets';
+
+  @override
+  String get catIconIncentives => 'Incentives';
+
+  @override
+  String get catIconInstallments => 'Installments';
+
+  @override
+  String get catIconInternet => 'Internet';
+
+  @override
+  String get catIconInvoices => 'Invoices';
+
+  @override
+  String get catIconJob => 'Job';
+
+  @override
+  String get catIconMusic => 'Music';
+
+  @override
+  String get catIconPayouts => 'Payouts';
+
+  @override
+  String get catIconPets => 'Pets';
+
+  @override
+  String get catIconPharmacy => 'Pharmacy';
+
+  @override
+  String get catIconPhone => 'Phone';
+
+  @override
+  String get catIconProfits => 'Profits';
+
+  @override
+  String get catIconResale => 'Resale';
+
+  @override
+  String get catIconSavingsReturn => 'Savings return';
+
+  @override
+  String get catIconSpecialIncome => 'Special income';
+
+  @override
+  String get catIconSports => 'Sports';
+
+  @override
+  String get catIconSupport => 'Support';
+
+  @override
+  String get catIconTransfers => 'Transfers';
+
+  @override
+  String get catIconVouchers => 'Vouchers';
+
+  @override
   String get categoriesAddExpense => 'New expense category';
 
   @override
@@ -88,6 +172,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesAddTitle => 'New category';
+
+  @override
+  String get categoriesAutoColorHint =>
+      'Color auto-matches the icon — tap any color to customize';
 
   @override
   String get categoriesColor => 'Color';
@@ -143,6 +231,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesIcon => 'Icon';
 
   @override
+  String get categoriesIconsExpense => 'Expense';
+
+  @override
+  String get categoriesIconsIncome => 'Income';
+
+  @override
   String get categoriesIncome => 'Income categories';
 
   @override
@@ -152,10 +246,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesName => 'Name';
 
   @override
+  String categoriesNameSuggestionHint(String name) {
+    return 'Suggested: $name';
+  }
+
+  @override
   String get categoriesPresetBadge => 'Quick preset';
 
   @override
   String get categoriesPresetsRestored => 'Hidden preset categories restored';
+
+  @override
+  String get categoriesPreviewPlaceholder => 'Category preview';
 
   @override
   String categoriesRestorePresets(Object count) {
@@ -230,7 +332,99 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyNameGBP => 'British Pound (GBP)';
 
   @override
+  String get currencyNameSAR => 'Saudi Riyal (SAR)';
+
+  @override
   String get currencyNameUSD => 'US Dollar (USD)';
+
+  @override
+  String dailySpendingAverageLine(String amount, int days) {
+    return 'Your daily average is $amount over $days days';
+  }
+
+  @override
+  String dailySpendingAverageShort(String amount) {
+    return 'Daily avg $amount';
+  }
+
+  @override
+  String get dailySpendingCategoriesTitle => 'Spending by category';
+
+  @override
+  String dailySpendingDayPill(String amount) {
+    return 'Spent $amount';
+  }
+
+  @override
+  String get dailySpendingDayTotalLabel => 'Spent on this day';
+
+  @override
+  String get dailySpendingEmptyDay => 'No expenses recorded on this day';
+
+  @override
+  String dailySpendingFormulaNote(int days) {
+    return 'Calculated as start-of-day balance ÷ $days remaining days';
+  }
+
+  @override
+  String get dailySpendingLast7DaysTitle => 'Last 7 days spending';
+
+  @override
+  String dailySpendingOverBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String dailySpendingOverShort(String amount) {
+    return '+$amount over';
+  }
+
+  @override
+  String dailySpendingRemainingShort(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String dailySpendingRemainingToday(String amount) {
+    return '$amount left today';
+  }
+
+  @override
+  String dailySpendingSafeLimitLine(String amount) {
+    return 'Safe daily limit: $amount';
+  }
+
+  @override
+  String dailySpendingSafeLimitShort(String amount) {
+    return 'Daily limit $amount';
+  }
+
+  @override
+  String get dailySpendingStatusNearLimit => 'Near limit';
+
+  @override
+  String get dailySpendingStatusNone => 'No spending';
+
+  @override
+  String get dailySpendingStatusOverLimit => 'Over daily limit';
+
+  @override
+  String get dailySpendingStatusSafe => 'On track';
+
+  @override
+  String get dailySpendingTapDayHint => 'Tap any day to inspect';
+
+  @override
+  String get dailySpendingTitle => 'Daily spending breakdown';
+
+  @override
+  String get dailySpendingTodayLabel => 'Today';
+
+  @override
+  String get dailySpendingTransactionsTitle => 'Day expenses';
+
+  @override
+  String get dailySpendingYesterdayLabel => 'Yesterday';
 
   @override
   String get dataManagementAboutBody =>
@@ -396,12 +590,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot change the budget of a closed period';
 
   @override
+  String get errorPeriodClosedImmutable => 'Cannot modify a closed period';
+
+  @override
   String get errorPeriodClosedOpeningBalanceImmutable =>
       'Cannot change the opening balance of a closed period';
 
   @override
   String get errorPeriodEndBeforeStart =>
       'The end date is before the start date';
+
+  @override
+  String get errorPeriodExtendNotLater =>
+      'The new end date must be after the current end date';
 
   @override
   String get errorPeriodHasTransactions =>
@@ -588,6 +789,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePeriodEndsToday => 'Ends today';
 
   @override
+  String homePeriodOverdueDays(int count) {
+    return 'Ended ${count}d ago';
+  }
+
+  @override
   String homePeriodStartsOn(Object date) {
     return 'Starts $date';
   }
@@ -621,6 +827,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeViewAll => 'View all';
+
+  @override
+  String get homeViewHistory => 'View transaction history';
 
   @override
   String get homeWelcomeBody =>
@@ -661,10 +870,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navStatistics => 'Statistics';
 
   @override
+  String get navSuggestions => 'Insights';
+
+  @override
   String get navTransactions => 'Transactions';
 
   @override
+  String get paymentMethodDefaultTag => 'Default';
+
+  @override
   String get paymentMethodsAddTitle => 'New payment method';
+
+  @override
+  String get paymentMethodsAutoTypeHint =>
+      'Type auto-detects from name — tap any type to change';
+
+  @override
+  String paymentMethodsDeleteBody(String name) {
+    return '«$name» will be permanently deleted.';
+  }
+
+  @override
+  String get paymentMethodsDeleteTitle => 'Delete payment method?';
+
+  @override
+  String paymentMethodsDeleteWithUsage(int count) {
+    return 'This method is used by $count entries. Past transactions will stay safely intact — you can move them to another method or leave them unassigned.';
+  }
+
+  @override
+  String get paymentMethodsDeleted => 'Payment method deleted';
 
   @override
   String get paymentMethodsDisabled => 'Disabled';
@@ -680,7 +915,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentMethodsEmptyTitle => 'No payment methods yet';
 
   @override
+  String get paymentMethodsKeepUnassigned => 'Leave unassigned';
+
+  @override
+  String get paymentMethodsMoveTo => 'Move linked entries to';
+
+  @override
   String get paymentMethodsName => 'Name';
+
+  @override
+  String get paymentMethodsPreviewPlaceholder => 'Payment method preview';
+
+  @override
+  String get paymentMethodsQuickPresetsTitle => 'Popular methods (quick pick)';
 
   @override
   String get paymentMethodsSaved => 'Payment method saved';
@@ -708,6 +955,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentMethodsTypeWallet => 'Mobile Wallet';
+
+  @override
+  String get paymentPresetApplePay => 'Apple Pay';
+
+  @override
+  String get paymentPresetBankTransfer => 'Bank Transfer';
+
+  @override
+  String get paymentPresetInstapay => 'InstaPay';
+
+  @override
+  String get paymentPresetMada => 'Mada';
+
+  @override
+  String get paymentPresetStcPay => 'STC Pay';
+
+  @override
+  String get paymentPresetVodafoneCash => 'Vodafone Cash';
 
   @override
   String get periodActive => 'Active';
@@ -761,13 +1026,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodEndAction => 'End period';
 
   @override
+  String periodEndAlertOverdueBody(int days) {
+    return 'This cycle passed its scheduled end $days days ago. Extend it or close it to start a new one.';
+  }
+
+  @override
+  String get periodEndAlertOverdueTitle => 'Cycle end date passed';
+
+  @override
+  String get periodEndAlertRemindLater => 'Remind me later';
+
+  @override
+  String get periodEndAlertTodayBody =>
+      'Your active cycle ends today. Would you like to extend it or close it and start a new one?';
+
+  @override
+  String get periodEndAlertTodayTitle => 'Cycle ends today';
+
+  @override
   String get periodEndAndStartNew => 'End period & start new';
+
+  @override
+  String periodEndBannerOverdueBody(String name, String date) {
+    return '\"$name\" was scheduled to end on $date. Extend it or close it now.';
+  }
+
+  @override
+  String periodEndBannerTodayBody(String name) {
+    return '\"$name\" ends today — extend it or close and start a new cycle?';
+  }
+
+  @override
+  String get periodEndCloseShort => 'Close & new';
 
   @override
   String get periodEndDate => 'End date';
 
   @override
   String get periodExpense => 'Expenses';
+
+  @override
+  String get periodExtendAction => 'Extend cycle';
+
+  @override
+  String get periodExtendChooseDuration => 'Choose extension';
+
+  @override
+  String get periodExtendConfirmAction => 'Confirm extension';
+
+  @override
+  String get periodExtendCustomDate => 'Custom date';
+
+  @override
+  String get periodExtendMakeOpenEnded => 'Open-ended';
+
+  @override
+  String get periodExtendNewEndDateLabel => 'New end date';
+
+  @override
+  String get periodExtendPickDate => 'Pick a date';
+
+  @override
+  String get periodExtendPlus15Days => '+15 days';
+
+  @override
+  String get periodExtendPlus1Month => '+1 month';
+
+  @override
+  String get periodExtendPlus7Days => '+7 days';
+
+  @override
+  String get periodExtendSubtitle =>
+      'Add extra days or pick a new end date for your active cycle without affecting transactions.';
+
+  @override
+  String get periodExtendTitle => 'Extend financial cycle';
+
+  @override
+  String get periodExtendedDone => 'Cycle extended';
 
   @override
   String get periodHistoryTitle => 'Financial history';
@@ -1718,6 +2054,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statisticsAverageDaily => 'Average daily spending';
 
   @override
+  String statisticsAverageDailyDays(int days) {
+    return 'Over $days days';
+  }
+
+  @override
   String get statisticsCompareTitle => 'Compared to the previous period';
 
   @override
@@ -1767,6 +2108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestedCatBonuses => 'Bonuses';
 
   @override
+  String get suggestedCatCashback => 'Cashback';
+
+  @override
   String get suggestedCatCoffee => 'Coffee & Drinks';
 
   @override
@@ -1812,7 +2156,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestedCatOther => 'Other';
 
   @override
+  String get suggestedCatRental => 'Rental';
+
+  @override
   String get suggestedCatSalary => 'Salary';
+
+  @override
+  String get suggestedCatSales => 'Sales';
 
   @override
   String get suggestedCatShopping => 'Shopping';
@@ -1827,6 +2177,233 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestedCatTravelSavings => 'Travel';
 
   @override
+  String get suggestionActionDailySpending => 'Daily spending details';
+
+  @override
+  String get suggestionActionManageCycle => 'Manage cycle';
+
+  @override
+  String get suggestionActionOpenSavings => 'Savings goals';
+
+  @override
+  String get suggestionActionReviewRecurring => 'Review recurring';
+
+  @override
+  String get suggestionActionViewCategory => 'View category entries';
+
+  @override
+  String get suggestionActionViewStats => 'Open statistics';
+
+  @override
+  String suggestionBurnRateBody(int days, String safeLimit) {
+    return 'At your current pace, your balance could run out in ~$days days before the cycle ends. Aiming for $safeLimit/day keeps you safe.';
+  }
+
+  @override
+  String get suggestionBurnRateTitle => 'Balance may run out early';
+
+  @override
+  String suggestionCycleEndingBody(String periodName, String balanceAmount) {
+    return '\"$periodName\" is wrapping up with $balanceAmount available. Decide whether to extend it or close and start a new cycle.';
+  }
+
+  @override
+  String suggestionCycleEndingTitle(int days) {
+    return 'Cycle ends in $days days';
+  }
+
+  @override
+  String suggestionDailyHealthyBody(String avgAmount, String surplusAmount) {
+    return 'Your $avgAmount/day average sits comfortably below your safe limit, pointing to a projected $surplusAmount end-of-cycle surplus.';
+  }
+
+  @override
+  String get suggestionDailyHealthyTitle => 'Healthy daily spending pace';
+
+  @override
+  String suggestionDailyOverBody(String overAmount, String limitAmount) {
+    return 'Today\'s spending exceeded your safe daily limit ($limitAmount) by $overAmount. Try pacing lighter tomorrow to rebalance.';
+  }
+
+  @override
+  String get suggestionDailyOverTitle => 'Over today\'s daily limit';
+
+  @override
+  String suggestionDeficitChip(String amount) {
+    return 'Shortfall $amount';
+  }
+
+  @override
+  String suggestionDropBody(String periodName, String deltaDaily) {
+    return 'Nice work! You reduced your daily spending by $deltaDaily/day compared to \"$periodName\".';
+  }
+
+  @override
+  String suggestionDropTitle(int percent) {
+    return 'Spending down $percent% vs last cycle';
+  }
+
+  @override
+  String suggestionOnboardingSavingsBody(String suggestedAmount) {
+    return 'Your available balance gives room to set aside $suggestedAmount toward an emergency fund or personal goal.';
+  }
+
+  @override
+  String get suggestionOnboardingSavingsTitle =>
+      'Start your first savings goal';
+
+  @override
+  String get suggestionOnboardingTrackingBody =>
+      'Once you log at least 2 expenses in the active cycle, the app will calculate your health score and tailored saving tips.';
+
+  @override
+  String get suggestionOnboardingTrackingTitle =>
+      'Log a few expenses to unlock insights';
+
+  @override
+  String suggestionRecurringLoadBody(String monthlyTotal, int percent) {
+    return 'Active recurring expenses total ~$monthlyTotal/month ($percent% of cycle funding). Review your subscriptions for unused ones.';
+  }
+
+  @override
+  String get suggestionRecurringLoadTitle => 'Heavy recurring commitments';
+
+  @override
+  String suggestionSpikeBody(String periodName, String deltaDaily) {
+    return 'Your daily spending pace is $deltaDaily/day higher than \"$periodName\". Check Statistics to spot which category drove the jump.';
+  }
+
+  @override
+  String suggestionSpikeTitle(int percent) {
+    return 'Spending up $percent% vs last cycle';
+  }
+
+  @override
+  String suggestionSurplusChip(String amount) {
+    return 'Proj. +$amount';
+  }
+
+  @override
+  String suggestionSurplusSavingsBody(
+      String suggestedAmount, String goalName, String remainingAmount) {
+    return 'Your available cushion lets you put $suggestedAmount toward \"$goalName\" ($remainingAmount left to reach target).';
+  }
+
+  @override
+  String suggestionSurplusSavingsTitle(String goalName) {
+    return 'Boost your \"$goalName\" goal';
+  }
+
+  @override
+  String suggestionTopCategoryBody(
+      String category, int percent, String totalAmount, String savingAmount) {
+    return '\"$category\" accounts for $percent% of your expenses ($totalAmount). Trimming it by just 15% would save around $savingAmount this cycle.';
+  }
+
+  @override
+  String suggestionTopCategoryTitle(String category) {
+    return 'High spend on \"$category\"';
+  }
+
+  @override
+  String get suggestionsAllClearBody =>
+      'You\'ve reviewed all current suggestions for this cycle.';
+
+  @override
+  String get suggestionsAllClearTitle => 'You\'re all caught up';
+
+  @override
+  String get suggestionsDismissTooltip => 'Dismiss suggestion';
+
+  @override
+  String get suggestionsEmptyTopicBody =>
+      'Try switching topics or viewing all suggestions.';
+
+  @override
+  String get suggestionsEmptyTopicTitle => 'No suggestions in this section';
+
+  @override
+  String get suggestionsHealthAttentionBody =>
+      'Spending is ahead of your safe limit — consider trimming non-essential costs.';
+
+  @override
+  String get suggestionsHealthAttentionTitle => 'High spending pace';
+
+  @override
+  String get suggestionsHealthCautionBody =>
+      'Spending pace is creeping up — review the tips below to stay on budget.';
+
+  @override
+  String get suggestionsHealthCautionTitle => 'Needs a little care';
+
+  @override
+  String get suggestionsHealthExcellentBody =>
+      'Your spending pace is well balanced — keep up the strong discipline.';
+
+  @override
+  String get suggestionsHealthExcellentTitle => 'Excellent financial pace';
+
+  @override
+  String get suggestionsHealthGettingStartedBody =>
+      'Log daily expenses so the app can analyze your habits and suggest practical savings.';
+
+  @override
+  String get suggestionsHealthGettingStartedTitle =>
+      'Your smart finance assistant';
+
+  @override
+  String get suggestionsHealthGoodBody =>
+      'Steady trajectory with a few easy ways to save even more.';
+
+  @override
+  String get suggestionsHealthGoodTitle => 'Solid financial health';
+
+  @override
+  String get suggestionsOfflinePrivacyNote =>
+      '100% offline on-device analysis — your data never leaves your phone';
+
+  @override
+  String get suggestionsPotentialSavingLabel => 'Savings opportunity';
+
+  @override
+  String get suggestionsPriorityHigh => 'Important';
+
+  @override
+  String get suggestionsPriorityInfo => 'Tip';
+
+  @override
+  String get suggestionsPriorityMedium => 'Optimize';
+
+  @override
+  String get suggestionsPriorityPositive => 'Great progress';
+
+  @override
+  String get suggestionsProjectedEndLabel => 'Projected end balance';
+
+  @override
+  String get suggestionsRefreshTooltip => 'Refresh insights';
+
+  @override
+  String get suggestionsRestoreAll => 'Restore all';
+
+  @override
+  String suggestionsRestoreDismissed(int count) {
+    return 'Restore dismissed ($count)';
+  }
+
+  @override
+  String get suggestionsTitle => 'Smart suggestions';
+
+  @override
+  String get suggestionsTopicPlanning => 'Planning';
+
+  @override
+  String get suggestionsTopicSaving => 'Saving';
+
+  @override
+  String get suggestionsTopicSpending => 'Spending';
+
+  @override
   String get themeDark => 'Dark';
 
   @override
@@ -1834,6 +2411,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSystem => 'System';
+
+  @override
+  String get timePickerAm => 'AM';
+
+  @override
+  String get timePickerClear => 'Clear time';
+
+  @override
+  String get timePickerHour => 'Hour';
+
+  @override
+  String get timePickerMinute => 'Min';
+
+  @override
+  String get timePickerNow => 'Now';
+
+  @override
+  String get timePickerPm => 'PM';
+
+  @override
+  String get timePickerTitle => 'Select time';
 
   @override
   String get totalFunds => 'Total funds';
@@ -1956,6 +2554,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This date is inside a closed period. The transaction is kept in that period and the period stays closed.';
 
   @override
+  String transactionsCountLabel(int count) {
+    return '$count transactions';
+  }
+
+  @override
   String get transactionsDeleteBody =>
       'This transaction will be permanently deleted.';
 
@@ -1976,10 +2579,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionsFilterAllPeriods => 'All periods';
 
   @override
+  String get transactionsFilterApply => 'Apply filters';
+
+  @override
+  String get transactionsFilterButton => 'Filter';
+
+  @override
   String get transactionsFilterCategory => 'Category';
 
   @override
   String get transactionsFilterDateFrom => 'From';
+
+  @override
+  String get transactionsFilterDateRange => 'Date range';
 
   @override
   String get transactionsFilterDateTo => 'To';
@@ -1997,7 +2609,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionsFilterPeriod => 'Period';
 
   @override
+  String get transactionsFilterPickRange => 'Pick custom range';
+
+  @override
+  String get transactionsFilterReset => 'Reset';
+
+  @override
   String get transactionsFilterSavings => 'Savings';
+
+  @override
+  String get transactionsFilterSheetTitle => 'Filter transactions';
 
   @override
   String get transactionsFilterType => 'Type';
@@ -2008,6 +2629,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionsNoResults => 'No transactions match these filters';
+
+  @override
+  String get transactionsQuickLast7Days => 'Last 7 days';
+
+  @override
+  String get transactionsQuickThisPeriod => 'This cycle';
+
+  @override
+  String get transactionsQuickToday => 'Today';
 
   @override
   String get transactionsSaved => 'Transaction saved';

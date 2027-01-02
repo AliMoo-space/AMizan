@@ -322,16 +322,22 @@ class _CategoryRow extends StatelessWidget {
         _confirmDelete(context, usedByTx, usedByRecurring);
       },
       leading: Container(
-        width: 40,
-        height: 40,
+        width: 42,
+        height: 42,
         decoration: BoxDecoration(
           color: softColor,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: color.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.36 : 0.25,
+            ),
+            width: 1,
+          ),
         ),
         child: Icon(
           CategoryIcons.fromName(category.icon),
           color: color,
-          size: 20,
+          size: 21,
         ),
       ),
       title: Text(
@@ -525,16 +531,22 @@ class _PresetCategoryRow extends StatelessWidget {
         _confirmHidePreset(context);
       },
       leading: Container(
-        width: 40,
-        height: 40,
+        width: 42,
+        height: 42,
         decoration: BoxDecoration(
           color: softColor,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: color.withValues(
+              alpha: theme.brightness == Brightness.dark ? 0.36 : 0.25,
+            ),
+            width: 1,
+          ),
         ),
         child: Icon(
           CategoryIcons.fromName(preset.icon),
           color: color,
-          size: 20,
+          size: 21,
         ),
       ),
       title: Row(

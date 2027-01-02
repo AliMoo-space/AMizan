@@ -140,13 +140,13 @@ class _ComparisonMetricTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: accentColor.withValues(
           alpha:
-              highlighted ? (isDark ? 0.11 : 0.065) : (isDark ? 0.06 : 0.035),
+              highlighted ? (isDark ? 0.15 : 0.09) : (isDark ? 0.09 : 0.055),
         ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: accentColor.withValues(
             alpha:
-                highlighted ? (isDark ? 0.22 : 0.18) : (isDark ? 0.12 : 0.10),
+                highlighted ? (isDark ? 0.34 : 0.28) : (isDark ? 0.22 : 0.18),
           ),
         ),
       ),

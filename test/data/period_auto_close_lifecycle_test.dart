@@ -20,7 +20,7 @@ void main() {
   });
 
   testWidgets(
-    'AppShell automatically closes overdue periods on app resume without duplicates',
+    'AppShell prompts user on resume instead of silently closing overdue periods, supports snooze and extension',
     (WidgetTester tester) async {
       final now = DateTime.now();
       final yesterday = DateTime(now.year, now.month, now.day - 1);
@@ -28,6 +28,7 @@ void main() {
 
       db = await pumpTestApp(
         tester,
+        localeCode: 'en',
         seed: (AppDatabase db) async {
           final prefs = getIt<SharedPreferences>();
           await prefs.setInt(AppConstants.prefsDefaultOpeningBalanceKey, 800000);
@@ -43,8 +44,8 @@ void main() {
       );
 
       final repo = getIt<PeriodRepository>();
-      // Before resume: the seeded overdue period is still active (pumpTestApp
-      // doesn't call main()'s startup hook).
+      // Home displays the persistent end-of-cycle banner immediately.
+      expect(find.text('Cycle end date passed'), findsOneWidget);
       expect((await repo.getAllPeriods()), hasLength(1));
       expect((await repo.getActivePeriod())!.name, 'Overdue Period');
 
@@ -63,27 +64,46 @@ void main() {
         );
       }
 
-      // Simulate app returning to foreground (AppLifecycleState.resumed).
+      // 1. Returning to foreground MUST NOT silently close the overdue period;
+      //    instead it opens the End-of-Cycle Decision Sheet.
       simulateBackgroundAndResume();
       await tester.pumpAndSettle();
 
-      final allAfterResume = await repo.getAllPeriods();
-      expect(allAfterResume, hasLength(2));
-      final closed = allAfterResume.firstWhere((p) => !p.isActive);
-      final active = allAfterResume.firstWhere((p) => p.isActive);
-      expect(closed.name, 'Overdue Period');
-      expect(closed.endDate, yesterday);
-      expect(closed.openingBalanceMinor, 500000);
-      expect(closed.budgetMinor, 900000);
-      expect(active.startDate, DateTime(now.year, now.month, now.day));
-      expect(active.openingBalanceMinor, 800000);
-      // Available balance strictly reflects opening balance (800,000), not budgetMinor.
-      expect(await repo.getAvailableBalanceMinor(), 800000);
+      expect(await repo.getAllPeriods(), hasLength(1));
+      expect((await repo.getActivePeriod())!.isActive, isTrue);
+      expect(find.text('Remind me later'), findsOneWidget);
+      expect(find.text('Confirm extension'), findsOneWidget);
 
-      // A second resume on the same day must be a no-op (no duplicate periods).
+      // 2. Tapping "Remind me later" snoozes automatic popups for today while
+      //    keeping the Home banner visible.
+      await tester.tap(find.text('Remind me later'));
+      await tester.pumpAndSettle();
+      expect(find.text('Confirm extension'), findsNothing);
+      expect(find.text('Cycle end date passed'), findsOneWidget);
+
+      // Second resume on the same day does NOT re-open the sheet.
       simulateBackgroundAndResume();
       await tester.pumpAndSettle();
-      expect(await repo.getAllPeriods(), hasLength(2));
+      expect(find.text('Confirm extension'), findsNothing);
+      expect(await repo.getAllPeriods(), hasLength(1));
+
+      // 3. Tapping "Extend cycle" on the Home banner opens the sheet and
+      //    extending by +7 days updates endDate in the database and clears the banner.
+      await tester.tap(find.text('Extend cycle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm extension'));
+      await tester.pumpAndSettle();
+
+      final activeAfterExtend = await repo.getActivePeriod();
+      expect(activeAfterExtend, isNotNull);
+      expect(activeAfterExtend!.name, 'Overdue Period');
+      expect(activeAfterExtend.endDate, isNotNull);
+      expect(
+        activeAfterExtend.endDate!.isAfter(DateTime(now.year, now.month, now.day)),
+        isTrue,
+      );
+      expect(await repo.getAllPeriods(), hasLength(1));
+      expect(find.text('Cycle end date passed'), findsNothing);
     },
   );
 }

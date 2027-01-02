@@ -16,10 +16,12 @@ import '../../../../domain/services/period_rules.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../categories/presentation/cubit/categories_state.dart';
 import '../../../categories/presentation/widgets/category_form_dialog.dart';
+import '../../../common/widgets/app_time_picker_sheet.dart';
 import '../../../common/widgets/type_toggle.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_state.dart';
 import '../../../payment_methods/presentation/widgets/payment_method_form_dialog.dart';
+import '../../../payment_methods/presentation/widgets/payment_method_presets.dart';
 import '../../../periods/presentation/cubit/periods_cubit.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -136,6 +138,7 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
   bool _isOtherSelected = false;
   bool _focusOtherField = false;
   int? _paymentMethodId;
+  bool _paymentMethodManuallyChanged = false;
   late DateTime _date;
   TimeOfDay? _time;
   bool _timeManuallySet = false;
@@ -188,6 +191,7 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
       _notesController.text = existing.notes ?? '';
       _categoryId = existing.categoryId;
       _paymentMethodId = existing.paymentMethodId;
+      _paymentMethodManuallyChanged = true;
       _date = existing.date;
       _time = _parseStoredTime(existing.time);
       _timeManuallySet = true;
@@ -306,12 +310,33 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
 
           return BlocBuilder<PaymentMethodsCubit, PaymentMethodsState>(
             builder: (BuildContext context, PaymentMethodsState pmState) {
-              final methods = pmState.activeMethods;
-              final validMethodId =
-                  _paymentMethodId != null &&
-                      methods.any((m) => m.id == _paymentMethodId)
-                  ? _paymentMethodId
+              final methods = _sortedPaymentMethods(
+                pmState.activeMethods,
+                allTransactions,
+              );
+              final defaultMethodId = !_isEdit && !_paymentMethodManuallyChanged
+                  ? (methods
+                            .where(
+                              (PaymentMethod m) =>
+                                  m.type == PaymentMethodType.cash,
+                            )
+                            .firstOrNull ??
+                        methods.firstOrNull)
+                        ?.id
                   : null;
+              final effectivePaymentMethodId =
+                  _paymentMethodManuallyChanged || _isEdit
+                      ? _paymentMethodId
+                      : (_paymentMethodId ?? defaultMethodId);
+              final validMethodId =
+                  effectivePaymentMethodId != null &&
+                      methods.any((m) => m.id == effectivePaymentMethodId)
+                  ? effectivePaymentMethodId
+                  : null;
+              final inlineQuickPresets = availablePaymentMethodPresets(
+                l10n,
+                pmState.methods,
+              ).take(methods.length < 3 ? 3 : (methods.length < 5 ? 2 : 0)).toList();
 
               final typeAccent = switch (_type) {
                 TransactionType.income => AppTheme.incomeOf(context),
@@ -539,7 +564,29 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
                                 onCreateCategory: () =>
                                     _openCreateCategory(context),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 14),
+                              _QuickPaymentMethodSelector(
+                                methods: methods,
+                                quickPresets: inlineQuickPresets,
+                                selectedId: validMethodId,
+                                isDefaultSelected:
+                                    !_isEdit &&
+                                    !_paymentMethodManuallyChanged &&
+                                    validMethodId != null,
+                                onSelected: (int id) => setState(() {
+                                  _paymentMethodId = id;
+                                  _paymentMethodManuallyChanged = true;
+                                }),
+                                onQuickAddPreset:
+                                    (PaymentMethodPreset preset) =>
+                                        _quickAddPaymentMethodPreset(
+                                          context,
+                                          preset,
+                                        ),
+                                onCreatePaymentMethod: () =>
+                                    _openCreatePaymentMethod(context),
+                              ),
+                              const SizedBox(height: 14),
                               _AdditionalDetailsSection(
                                 expanded: _showAdditionalDetails,
                                 showTitleField: !isOtherSelected,
@@ -551,29 +598,31 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
                                 collapsedSummary: <String>[
                                   AppDates.format(dateFormat, _date),
                                   if (_time != null)
-                                    Digits.normalize(_time!.format(context)),
+                                    AppDates.formatHourMinute(
+                                      _time!.hour,
+                                      _time!.minute,
+                                      locale: locale,
+                                    ),
                                   if (selectedMethodName != null)
                                     selectedMethodName,
                                 ].join(' • '),
                                 timeLabel: _time == null
                                     ? l10n.transactionTimeNone
-                                    : Digits.normalize(_time!.format(context)),
+                                    : AppDates.formatHourMinute(
+                                        _time!.hour,
+                                        _time!.minute,
+                                        locale: locale,
+                                      ),
                                 hasTime: _time != null,
                                 titleController: _titleController,
                                 descriptionController: _descriptionController,
                                 notesController: _notesController,
-                                paymentMethods: methods,
-                                selectedPaymentMethodId: validMethodId,
                                 onPickDate: () => _pickDate(context),
                                 onPickTime: () => _pickTime(context),
                                 onClearTime: () => setState(() {
                                   _time = null;
                                   _timeManuallySet = true;
                                 }),
-                                onPaymentMethodChanged: (int? value) =>
-                                    setState(() => _paymentMethodId = value),
-                                onCreatePaymentMethod: () =>
-                                    _openCreatePaymentMethod(context),
                               ),
                             ],
                           ),
@@ -613,6 +662,8 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
                                               selectedCategoryId,
                                           selectedPresetKey: selectedPresetKey,
                                           isOtherSelected: isOtherSelected,
+                                          resolvedPaymentMethodId:
+                                              validMethodId,
                                         ),
                                   child: busy
                                       ? SizedBox(
@@ -864,13 +915,66 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
     }
   }
 
+  /// Orders payment methods with Cash pinned first (default), followed by
+  /// usage frequency across real transactions, then alphabetically.
+  List<PaymentMethod> _sortedPaymentMethods(
+    List<PaymentMethod> methods,
+    List<Transaction> transactions,
+  ) {
+    if (methods.length <= 1) return methods;
+    final counts = <int, int>{};
+    for (final tx in transactions) {
+      final id = tx.paymentMethodId;
+      if (id != null) {
+        counts[id] = (counts[id] ?? 0) + 1;
+      }
+    }
+    return List<PaymentMethod>.of(methods)
+      ..sort((PaymentMethod a, PaymentMethod b) {
+        final aCash = a.type == PaymentMethodType.cash ? 0 : 1;
+        final bCash = b.type == PaymentMethodType.cash ? 0 : 1;
+        if (aCash != bCash) return aCash.compareTo(bCash);
+        final byCount = (counts[b.id] ?? 0).compareTo(counts[a.id] ?? 0);
+        if (byCount != 0) return byCount;
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+  }
+
+  Future<void> _quickAddPaymentMethodPreset(
+    BuildContext context,
+    PaymentMethodPreset preset,
+  ) async {
+    HapticFeedback.selectionClick();
+    final cubit = context.read<PaymentMethodsCubit>();
+    final ok = await cubit.addPaymentMethod(
+      name: preset.name,
+      type: preset.type,
+    );
+    if (!context.mounted || !ok) return;
+    final created = cubit.state.methods
+        .where(
+          (PaymentMethod m) =>
+              m.name.trim().toLowerCase() == preset.name.trim().toLowerCase(),
+        )
+        .firstOrNull;
+    if (created != null && mounted) {
+      setState(() {
+        _paymentMethodId = created.id;
+        _paymentMethodManuallyChanged = true;
+      });
+    }
+  }
+
   Future<void> _openCreatePaymentMethod(BuildContext context) async {
     final created = await showPaymentMethodFormDialog(context);
     if (created == true && context.mounted) {
       final fresh = context.read<PaymentMethodsCubit>().state.methods;
       if (fresh.isNotEmpty) {
         final newest = fresh.reduce((a, b) => a.id > b.id ? a : b);
-        setState(() => _paymentMethodId = newest.id);
+        setState(() {
+          _paymentMethodId = newest.id;
+          _paymentMethodManuallyChanged = true;
+        });
       }
     }
   }
@@ -891,13 +995,14 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
   }
 
   Future<void> _pickTime(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
+    final result = await showAppTimePickerSheet(
+      context,
       initialTime: _time ?? TimeOfDay.now(),
+      showClear: true,
     );
-    if (picked != null && mounted) {
+    if (result != null && mounted) {
       setState(() {
-        _time = picked;
+        _time = result.cleared ? null : result.time;
         _timeManuallySet = true;
       });
     }
@@ -912,6 +1017,7 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
     required int? selectedCategoryId,
     required String? selectedPresetKey,
     required bool isOtherSelected,
+    required int? resolvedPaymentMethodId,
   }) async {
     if (_submitting) return;
     final formValid = _formKey.currentState?.validate() ?? false;
@@ -1015,7 +1121,7 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
               date: _date,
               description: description.isEmpty ? null : description,
               time: time,
-              paymentMethodId: _paymentMethodId,
+              paymentMethodId: resolvedPaymentMethodId,
               notes: notes.isEmpty ? null : notes,
             )
           : await cubit.updateTransaction(
@@ -1027,7 +1133,7 @@ class _AddEditTransactionSheetState extends State<AddEditTransactionSheet> {
               date: _date,
               description: description.isEmpty ? null : description,
               time: time,
-              paymentMethodId: _paymentMethodId,
+              paymentMethodId: resolvedPaymentMethodId,
               notes: notes.isEmpty ? null : notes,
             );
       if (!context.mounted) return;
@@ -1448,17 +1554,18 @@ class _CategoryChipTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final categoryColor = AppTheme.categoryColorOf(context, colorValue);
     final categorySoft = AppTheme.categorySoftOf(context, colorValue);
     return Material(
       color: selected
           ? selectedBackground
-          : theme.colorScheme.surfaceContainerHighest,
+          : theme.colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
           color: selected ? accentColor : theme.colorScheme.outlineVariant,
-          width: selected ? 1.5 : 1,
+          width: selected ? 1.6 : 1.1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1471,17 +1578,23 @@ class _CategoryChipTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Container(
-                width: 34,
-                height: 34,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: selected
-                      ? accentColor.withValues(alpha: 0.16)
+                      ? accentColor.withValues(alpha: isDark ? 0.24 : 0.16)
                       : categorySoft,
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: (selected ? accentColor : categoryColor).withValues(
+                      alpha: isDark ? 0.42 : 0.28,
+                    ),
+                    width: 1,
+                  ),
                 ),
                 child: Icon(
                   CategoryIcons.fromName(iconName),
-                  size: 18,
+                  size: 20,
                   color: selected ? accentColor : categoryColor,
                 ),
               ),
@@ -1495,13 +1608,167 @@ class _CategoryChipTile extends StatelessWidget {
                   color: selected
                       ? accentColor
                       : theme.colorScheme.onSurface,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.w600,
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _QuickPaymentMethodSelector extends StatelessWidget {
+  const _QuickPaymentMethodSelector({
+    required this.methods,
+    required this.quickPresets,
+    required this.selectedId,
+    required this.isDefaultSelected,
+    required this.onSelected,
+    required this.onQuickAddPreset,
+    required this.onCreatePaymentMethod,
+  });
+
+  final List<PaymentMethod> methods;
+  final List<PaymentMethodPreset> quickPresets;
+  final int? selectedId;
+  final bool isDefaultSelected;
+  final ValueChanged<int> onSelected;
+  final ValueChanged<PaymentMethodPreset> onQuickAddPreset;
+  final VoidCallback onCreatePaymentMethod;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Text(
+              l10n.transactionPaymentMethod,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (isDefaultSelected) ...<Widget>[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppTheme.incomeSoftOf(context),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  l10n.paymentMethodDefaultTag,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: AppTheme.incomeOf(context),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+            const Spacer(),
+            TextButton.icon(
+              onPressed: onCreatePaymentMethod,
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 16),
+              label: Text(l10n.commonAdd),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: <Widget>[
+              for (final method in methods) ...<Widget>[
+                (() {
+                  final isSelected = selectedId == method.id;
+                  final mColor = AppTheme.categoryColorOf(
+                    context,
+                    CategoryIcons.paymentMethodColor(method.type.name),
+                  );
+                  final mSoft = AppTheme.categorySoftOf(
+                    context,
+                    CategoryIcons.paymentMethodColor(method.type.name),
+                  );
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      avatar: Icon(
+                        CategoryIcons.paymentMethodIcon(method.type.name),
+                        size: 16,
+                        color: mColor,
+                      ),
+                      label: Text(method.name),
+                      selected: isSelected,
+                      showCheckmark: false,
+                      selectedColor: mSoft,
+                      backgroundColor: isDark
+                          ? theme.colorScheme.surfaceContainerLow
+                          : theme.colorScheme.surface,
+                      side: BorderSide(
+                        color: isSelected
+                            ? mColor
+                            : theme.colorScheme.outlineVariant,
+                        width: isSelected ? 1.6 : 1,
+                      ),
+                      labelStyle: theme.textTheme.labelMedium?.copyWith(
+                        color: isSelected
+                            ? mColor
+                            : theme.colorScheme.onSurface,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
+                      onSelected: (_) => onSelected(method.id),
+                    ),
+                  );
+                })(),
+              ],
+              for (final preset in quickPresets)
+                (() {
+                  final pColor = AppTheme.categoryColorOf(
+                    context,
+                    CategoryIcons.paymentMethodColor(preset.type.name),
+                  );
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ActionChip(
+                      avatar: Icon(
+                        Icons.add_circle_outline_rounded,
+                        size: 16,
+                        color: pColor,
+                      ),
+                      label: Text(preset.name),
+                      backgroundColor: isDark
+                          ? theme.colorScheme.surfaceContainerLow
+                          : theme.colorScheme.surfaceContainerLowest,
+                      side: BorderSide(
+                        color: pColor.withValues(alpha: isDark ? 0.42 : 0.34),
+                      ),
+                      labelStyle: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onPressed: () => onQuickAddPreset(preset),
+                    ),
+                  );
+                })(),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1518,13 +1785,9 @@ class _AdditionalDetailsSection extends StatelessWidget {
     required this.titleController,
     required this.descriptionController,
     required this.notesController,
-    required this.paymentMethods,
-    required this.selectedPaymentMethodId,
     required this.onPickDate,
     required this.onPickTime,
     required this.onClearTime,
-    required this.onPaymentMethodChanged,
-    required this.onCreatePaymentMethod,
   });
 
   final bool expanded;
@@ -1537,13 +1800,9 @@ class _AdditionalDetailsSection extends StatelessWidget {
   final TextEditingController titleController;
   final TextEditingController descriptionController;
   final TextEditingController notesController;
-  final List<PaymentMethod> paymentMethods;
-  final int? selectedPaymentMethodId;
   final VoidCallback onPickDate;
   final VoidCallback onPickTime;
   final VoidCallback onClearTime;
-  final ValueChanged<int?> onPaymentMethodChanged;
-  final VoidCallback onCreatePaymentMethod;
 
   @override
   Widget build(BuildContext context) {
@@ -1637,81 +1896,29 @@ class _AdditionalDetailsSection extends StatelessWidget {
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 12),
-                  ListTile(
-                    dense: true,
-                    tileColor: theme.inputDecorationTheme.fillColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: theme.colorScheme.outline),
-                    ),
-                    title: Text(l10n.transactionDate),
-                    subtitle: Text(dateLabel),
-                    trailing: Icon(
-                      Icons.calendar_today_outlined,
-                      size: 20,
-                      color: theme.colorScheme.primary,
-                    ),
-                    onTap: onPickDate,
-                  ),
-                  const SizedBox(height: 8),
-                  ListTile(
-                    dense: true,
-                    tileColor: theme.inputDecorationTheme.fillColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: theme.colorScheme.outline),
-                    ),
-                    title: Text(l10n.transactionTime),
-                    subtitle: Text(timeLabel),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (hasTime)
-                          IconButton(
-                            icon: const Icon(Icons.clear, size: 18),
-                            onPressed: onClearTime,
-                          ),
-                        Icon(
-                          Icons.access_time_outlined,
-                          size: 20,
-                          color: theme.colorScheme.primary,
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _DateTimeSelectorCard(
+                          icon: Icons.calendar_today_rounded,
+                          label: l10n.transactionDate,
+                          value: dateLabel,
+                          onTap: onPickDate,
                         ),
-                      ],
-                    ),
-                    onTap: onPickTime,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DateTimeSelectorCard(
+                          icon: Icons.schedule_rounded,
+                          label: l10n.transactionTime,
+                          value: timeLabel,
+                          onTap: onPickTime,
+                          onClear: hasTime ? onClearTime : null,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<int?>(
-                    key: ValueKey<int?>(selectedPaymentMethodId),
-                    initialValue: selectedPaymentMethodId,
-                    decoration: InputDecoration(
-                      labelText: l10n.transactionPaymentMethod,
-                      isDense: true,
-                    ),
-                    items: <DropdownMenuItem<int?>>[
-                      DropdownMenuItem<int?>(
-                        child: Text(l10n.transactionPaymentMethodNone),
-                      ),
-                      for (final method in paymentMethods)
-                        DropdownMenuItem<int?>(
-                          value: method.id,
-                          child: Text(method.name),
-                        ),
-                    ],
-                    onChanged: onPaymentMethodChanged,
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      onPressed: onCreatePaymentMethod,
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.paymentMethodsAddTitle),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   TextFormField(
                     controller: notesController,
                     inputFormatters: const <TextInputFormatter>[
@@ -1727,6 +1934,93 @@ class _AdditionalDetailsSection extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _DateTimeSelectorCard extends StatelessWidget {
+  const _DateTimeSelectorCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.onClear,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.inputDecorationTheme.fillColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: theme.colorScheme.outline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, size: 16, color: theme.colorScheme.primary),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onClear != null)
+                GestureDetector(
+                  onTap: onClear,
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -92,6 +92,25 @@ void main() {
       expect(formattedNegative, isNot(contains('.00')));
     });
 
+    test('format supports Saudi Riyal (SAR) for whole and fractional amounts', () {
+      final wholeEn = Money.format(250000, currencyCode: 'SAR', locale: 'en');
+      expect(wholeEn, contains('SAR'));
+      expect(wholeEn, contains('2,500'));
+      expect(wholeEn, isNot(contains('.00')));
+
+      final fractionalEn = Money.format(
+        19950,
+        currencyCode: 'SAR',
+        locale: 'en',
+      );
+      expect(fractionalEn, contains('SAR'));
+      expect(fractionalEn, contains('199.50'));
+
+      final wholeAr = Money.format(250000, currencyCode: 'SAR', locale: 'ar');
+      expect(wholeAr.replaceAll(RegExp('[^0-9]'), ''), '2500');
+      expect(wholeAr, isNot(contains('.00')));
+    });
+
     test('formatEditable omits .00 for whole amounts and keeps two decimals for fractions', () {
       expect(Money.formatEditable(550000), '5500');
       expect(Money.formatEditable(0), '0');

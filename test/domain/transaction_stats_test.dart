@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:amizan/domain/entities/category.dart';
+import 'package:amizan/domain/entities/financial_period.dart';
 import 'package:amizan/domain/entities/transaction.dart';
 import 'package:amizan/domain/entities/transaction_filter.dart';
 import 'package:amizan/domain/services/transaction_stats.dart';
@@ -270,6 +271,114 @@ void main() {
         TransactionStats.expenseTotalForDay(all, DateTime(2026, 5, 11)),
         0,
       );
+    });
+  });
+
+  group('dailySpendingSummary and recentDaysExpenses', () {
+    FinancialPeriod makePeriod({DateTime? end}) => FinancialPeriod(
+      id: 1,
+      name: 'May',
+      startDate: DateTime(2026, 5, 1),
+      endDate: end,
+      openingBalanceMinor: 500000,
+      closingBalanceMinor: null,
+      status: PeriodStatus.active,
+      notes: null,
+      createdAt: DateTime(2026, 5, 1),
+      closedAt: null,
+    );
+
+    test('computes stable safe daily allowance, status, categories, and DayGroup totals', () {
+      final today = DateTime(2026, 5, 10);
+      final categories = <Category>[_cat(1, 'Food'), _cat(2, 'Transport')];
+      // Period May 1..May 19 -> 10 remaining days including May 10.
+      // Start-of-day balance = 180,000 + 20,000 = 200,000 -> safe limit = 20,000 / day.
+      final period = makePeriod(end: DateTime(2026, 5, 19));
+      final txs = <Transaction>[
+        _tx(id: 1, type: TransactionType.expense, amountMinor: 12000, categoryId: 1, date: today),
+        _tx(id: 2, type: TransactionType.expense, amountMinor: 8000, categoryId: 2, date: today),
+        _tx(id: 3, type: TransactionType.income, amountMinor: 100000, categoryId: 1, date: today),
+        _tx(id: 4, type: TransactionType.expense, amountMinor: 30000, categoryId: 1, date: DateTime(2026, 5, 8)),
+      ];
+
+      final groups = TransactionStats.groupByDay(txs);
+      expect(groups.first.expenseMinor, 20000);
+      expect(groups.first.incomeMinor, 100000);
+
+      final summary = TransactionStats.dailySpendingSummary(
+        periodTransactions: txs,
+        categories: categories,
+        day: today,
+        activePeriod: period,
+        availableBalanceMinor: 180000,
+        today: today,
+      );
+
+      expect(summary.totalExpenseMinor, 20000);
+      expect(summary.transactionCount, 2);
+      expect(summary.remainingDaysInPeriod, 10);
+      expect(summary.safeDailyAllowanceMinor, 20000);
+      expect(summary.remainingAllowanceMinor, 0);
+      expect(summary.status, DailySpendingStatus.nearLimit);
+      expect(summary.elapsedDaysInPeriod, 10);
+      expect(summary.averageDailyExpenseMinor, 5000); // 50,000 / 10 days
+      expect(summary.categoryBreakdown.first.category.name, 'Food');
+      expect(summary.categoryBreakdown.first.totalMinor, 12000);
+    });
+
+    test('marks overLimit when spending exceeds safe daily allowance and handles open-ended periods', () {
+      final today = DateTime(2026, 5, 10);
+      final categories = <Category>[_cat(1, 'Food')];
+      final txs = <Transaction>[
+        _tx(id: 1, type: TransactionType.expense, amountMinor: 35000, categoryId: 1, date: today),
+      ];
+
+      // 10 remaining days, available after spend = 65,000 -> start-of-day = 100,000 -> limit = 10,000
+      final over = TransactionStats.dailySpendingSummary(
+        periodTransactions: txs,
+        categories: categories,
+        day: today,
+        activePeriod: makePeriod(end: DateTime(2026, 5, 19)),
+        availableBalanceMinor: 65000,
+        today: today,
+      );
+      expect(over.safeDailyAllowanceMinor, 10000);
+      expect(over.remainingAllowanceMinor, -25000);
+      expect(over.status, DailySpendingStatus.overLimit);
+
+      final openEnded = TransactionStats.dailySpendingSummary(
+        periodTransactions: txs,
+        categories: categories,
+        day: today,
+        activePeriod: makePeriod(end: null),
+        availableBalanceMinor: 65000,
+        today: today,
+      );
+      expect(openEnded.safeDailyAllowanceMinor, isNull);
+      expect(openEnded.status, DailySpendingStatus.noAllowance);
+    });
+
+    test('recentDaysExpenses returns chronological 7-day points with zeros on quiet days', () {
+      final today = DateTime(2026, 5, 10);
+      final txs = <Transaction>[
+        _tx(id: 1, type: TransactionType.expense, amountMinor: 15000, date: today),
+        _tx(id: 2, type: TransactionType.expense, amountMinor: 5000, date: today),
+        _tx(id: 3, type: TransactionType.expense, amountMinor: 25000, date: DateTime(2026, 5, 7)),
+        _tx(id: 4, type: TransactionType.income, amountMinor: 90000, date: DateTime(2026, 5, 9)),
+      ];
+
+      final points = TransactionStats.recentDaysExpenses(
+        transactions: txs,
+        endDay: today,
+        days: 7,
+      );
+      expect(points, hasLength(7));
+      expect(points.first.day, DateTime(2026, 5, 4));
+      expect(points.last.day, DateTime(2026, 5, 10));
+      expect(points.last.totalExpenseMinor, 20000);
+      expect(points.last.transactionCount, 2);
+      expect(points[3].totalExpenseMinor, 25000); // May 7
+      expect(points[5].totalExpenseMinor, 0); // May 9 (income ignored)
     });
   });
 }

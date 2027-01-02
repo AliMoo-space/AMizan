@@ -83,7 +83,7 @@ List<PinnedCategoryPreset> pinnedCategoriesFor(
       PinnedCategoryPreset(
         key: 'income:salary',
         name: l10n.suggestedCatSalary,
-        icon: 'work',
+        icon: 'account_balance_wallet',
         color: CategoryIcons.pickerColors[2],
       ),
       PinnedCategoryPreset(
@@ -95,19 +95,43 @@ List<PinnedCategoryPreset> pinnedCategoriesFor(
       PinnedCategoryPreset(
         key: 'income:bonuses',
         name: l10n.suggestedCatBonuses,
-        icon: 'emoji_events',
-        color: CategoryIcons.pickerColors[6],
+        icon: 'workspace_premium',
+        color: CategoryIcons.pickerColors[7],
       ),
       PinnedCategoryPreset(
         key: 'income:extra_income',
         name: l10n.suggestedCatExtraIncome,
-        icon: 'payments',
-        color: CategoryIcons.pickerColors[1],
+        icon: 'monetization_on',
+        color: CategoryIcons.pickerColors[3],
+      ),
+      PinnedCategoryPreset(
+        key: 'income:investment',
+        name: l10n.suggestedCatInvestment,
+        icon: 'trending_up',
+        color: CategoryIcons.pickerColors[12],
+      ),
+      PinnedCategoryPreset(
+        key: 'income:rental',
+        name: l10n.suggestedCatRental,
+        icon: 'real_estate_agent',
+        color: CategoryIcons.pickerColors[13],
+      ),
+      PinnedCategoryPreset(
+        key: 'income:sales',
+        name: l10n.suggestedCatSales,
+        icon: 'storefront',
+        color: CategoryIcons.pickerColors[14],
+      ),
+      PinnedCategoryPreset(
+        key: 'income:cashback',
+        name: l10n.suggestedCatCashback,
+        icon: 'price_check',
+        color: CategoryIcons.pickerColors[15],
       ),
       PinnedCategoryPreset(
         key: 'income:gifts',
         name: l10n.suggestedCatGifts,
-        icon: 'card_giftcard',
+        icon: 'redeem',
         color: CategoryIcons.pickerColors[8],
       ),
     ];

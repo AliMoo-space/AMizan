@@ -433,6 +433,42 @@ class PeriodRepositoryImpl implements PeriodRepository {
   }
 
   @override
+  Future<domain.FinancialPeriod> extendPeriodEndDate({
+    required int id,
+    required DateTime? newEndDate,
+  }) async {
+    final normalizedEnd =
+        newEndDate == null ? null : AppDates.startOfDay(newEndDate);
+    return _db.transaction(() async {
+      final row = await (_db.select(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .getSingleOrNull();
+      if (row == null) {
+        throw const NotFoundFailure('period_not_found');
+      }
+      final active = _toEntity(row);
+      final allRows = await _db.select(_db.financialPeriods).get();
+      final allPeriods = allRows.map(_toEntity).toList();
+      PeriodRules.validateExtendEndDate(
+        activePeriod: active,
+        newEndDate: normalizedEnd,
+        existingPeriods: allPeriods,
+      );
+      await (_db.update(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .write(
+            FinancialPeriodsCompanion(
+              endDate: Value<DateTime?>(normalizedEnd),
+            ),
+          );
+      final fresh = await (_db.select(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .getSingle();
+      return _toEntity(fresh);
+    });
+  }
+
+  @override
   Future<domain.FinancialPeriod> renamePeriod({
     required int id,
     required String name,

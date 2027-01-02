@@ -68,6 +68,7 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
   int? _categoryId;
   String? _selectedPresetKey;
   int? _paymentMethodId;
+  bool _paymentMethodManuallyChanged = false;
   late RecurrenceFrequency _frequency;
   DateTime _startDate = AppDates.startOfDay(DateTime.now());
   DateTime? _endDate;
@@ -91,6 +92,7 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
       _amountController.text = Money.formatEditable(existing.amountMinor);
       _categoryId = existing.categoryId;
       _paymentMethodId = existing.paymentMethodId;
+      _paymentMethodManuallyChanged = true;
       _frequency = existing.frequency;
       _startDate = existing.startDate;
       _endDate = existing.endDate;
@@ -207,10 +209,21 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
             return BlocBuilder<PaymentMethodsCubit, PaymentMethodsState>(
               builder: (BuildContext context, PaymentMethodsState pmState) {
                 final methods = pmState.activeMethods;
+                final defaultCashId = !_isEdit && !_paymentMethodManuallyChanged
+                    ? methods
+                          .where((PaymentMethod m) =>
+                              m.type == PaymentMethodType.cash)
+                          .firstOrNull
+                          ?.id
+                    : null;
+                final effectivePaymentMethodId =
+                    _paymentMethodManuallyChanged || _isEdit
+                        ? _paymentMethodId
+                        : (_paymentMethodId ?? defaultCashId);
                 final validMethodId =
-                    _paymentMethodId != null &&
-                        methods.any((m) => m.id == _paymentMethodId)
-                    ? _paymentMethodId
+                    effectivePaymentMethodId != null &&
+                        methods.any((m) => m.id == effectivePaymentMethodId)
+                    ? effectivePaymentMethodId
                     : null;
                 final selectedMethodName = validMethodId == null
                     ? null
@@ -351,7 +364,10 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
                               onClearEndDate: () =>
                                   setState(() => _endDate = null),
                               onPaymentMethodChanged: (int? value) =>
-                                  setState(() => _paymentMethodId = value),
+                                  setState(() {
+                                    _paymentMethodId = value;
+                                    _paymentMethodManuallyChanged = true;
+                                  }),
                               onCreatePaymentMethod: () =>
                                   _openCreatePaymentMethod(context),
                             ),
@@ -386,6 +402,8 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
                                                 effectiveCategoryId,
                                             selectedPresetKey:
                                                 effectivePresetKey,
+                                            resolvedPaymentMethodId:
+                                                validMethodId,
                                           ),
                                     child: busy
                                         ? SizedBox(
@@ -510,6 +528,7 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
     required List<PinnedCategoryPreset> presets,
     required int? selectedCategoryId,
     required String? selectedPresetKey,
+    required int? resolvedPaymentMethodId,
   }) async {
     if (_submitting) return;
     final l10n = AppLocalizations.of(context)!;
@@ -583,7 +602,7 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
         title: resolvedTitle,
         amountMinor: amountMinor,
         categoryId: resolvedCategory.id,
-        paymentMethodId: _paymentMethodId,
+        paymentMethodId: resolvedPaymentMethodId,
         frequency: _frequency,
         startDate: _startDate,
         endDate: _endDate,

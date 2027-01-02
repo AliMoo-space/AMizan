@@ -60,10 +60,14 @@ class TransactionTile extends StatelessWidget {
         isSavings &&
         categoryName.trim().toLowerCase() !=
             l10n.transactionsFilterSavings.trim().toLowerCase();
+    final locale = Localizations.localeOf(context).languageCode;
+    final formattedTime = transaction.time == null
+        ? null
+        : AppDates.formatStoredTime(transaction.time!, locale: locale);
     final metaParts = <String>[
       if (showSavingsTag) l10n.transactionsFilterSavings,
       categoryName,
-      if (transaction.time != null) transaction.time!,
+      if (formattedTime != null) formattedTime,
       if (paymentMethod != null) paymentMethod!.name,
     ];
 
@@ -78,16 +82,24 @@ class TransactionTile extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
                     color: badgeBackground,
                     borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: badgeColor.withValues(
+                        alpha: theme.brightness == Brightness.dark
+                            ? 0.34
+                            : 0.24,
+                      ),
+                      width: 1,
+                    ),
                   ),
                   child: Icon(
                     CategoryIcons.fromName(category?.icon ?? 'circle'),
                     color: badgeColor,
-                    size: 21,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -172,32 +184,101 @@ class DayHeader extends StatelessWidget {
     required this.day,
     required this.netMinor,
     required this.currencyCode,
+    this.expenseMinor,
+    this.incomeMinor,
   });
 
   final DateTime day;
   final int netMinor;
   final String currencyCode;
+  final int? expenseMinor;
+  final int? incomeMinor;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMMEEEEd(locale);
     final theme = Theme.of(context);
-    final isPositive = netMinor > 0;
-    final isNegative = netMinor < 0;
-    final pillBg = isPositive
-        ? AppTheme.incomeSoftOf(context)
-        : isNegative
-        ? AppTheme.expenseSoftOf(context)
-        : theme.colorScheme.surfaceContainerHighest;
-    final pillFg = isPositive
-        ? AppTheme.incomeOf(context)
-        : isNegative
-        ? theme.colorScheme.error
-        : theme.colorScheme.onSurfaceVariant;
-    final formattedNet = isPositive
-        ? '+${Money.format(netMinor, currencyCode: currencyCode)}'
-        : Money.format(netMinor, currencyCode: currencyCode);
+
+    final exp = expenseMinor ?? 0;
+    final inc = incomeMinor ?? 0;
+    final hasExplicitBreakdown = expenseMinor != null || incomeMinor != null;
+
+    Widget buildPill({
+      required String text,
+      required Color bg,
+      required Color fg,
+      bool forceLtr = false,
+    }) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        text,
+        textDirection: forceLtr ? TextDirection.ltr : null,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w700,
+          fontFeatures: AppTheme.tabularFigures,
+        ),
+      ),
+    );
+
+    final Widget trailing;
+    if (hasExplicitBreakdown && exp > 0 && inc > 0) {
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          buildPill(
+            text: l10n.dailySpendingDayPill(
+              Money.format(exp, currencyCode: currencyCode),
+            ),
+            bg: AppTheme.expenseSoftOf(context),
+            fg: theme.colorScheme.error,
+          ),
+          const SizedBox(width: 6),
+          buildPill(
+            text: '+${Money.format(inc, currencyCode: currencyCode)}',
+            bg: AppTheme.incomeSoftOf(context),
+            fg: AppTheme.incomeOf(context),
+            forceLtr: true,
+          ),
+        ],
+      );
+    } else if (hasExplicitBreakdown && exp > 0 && inc == 0) {
+      trailing = buildPill(
+        text: l10n.dailySpendingDayPill(
+          Money.format(exp, currencyCode: currencyCode),
+        ),
+        bg: AppTheme.expenseSoftOf(context),
+        fg: theme.colorScheme.error,
+      );
+    } else {
+      final isPositive = netMinor > 0;
+      final isNegative = netMinor < 0;
+      final pillBg = isPositive
+          ? AppTheme.incomeSoftOf(context)
+          : isNegative
+              ? AppTheme.expenseSoftOf(context)
+              : theme.colorScheme.surfaceContainerHighest;
+      final pillFg = isPositive
+          ? AppTheme.incomeOf(context)
+          : isNegative
+              ? theme.colorScheme.error
+              : theme.colorScheme.onSurfaceVariant;
+      final formattedNet = isPositive
+          ? '+${Money.format(netMinor, currencyCode: currencyCode)}'
+          : Money.format(netMinor, currencyCode: currencyCode);
+      trailing = buildPill(
+        text: formattedNet,
+        bg: pillBg,
+        fg: pillFg,
+        forceLtr: true,
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
@@ -215,21 +296,7 @@ class DayHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: pillBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              formattedNet,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: pillFg,
-                fontWeight: FontWeight.w700,
-                fontFeatures: AppTheme.tabularFigures,
-              ),
-            ),
-          ),
+          trailing,
         ],
       ),
     );

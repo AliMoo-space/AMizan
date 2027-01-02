@@ -104,6 +104,42 @@ class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
         .write(PaymentMethodsCompanion(isActive: Value<bool>(isActive)));
   }
 
+  @override
+  Future<void> deletePaymentMethod(int id, {int? reassignToId}) async {
+    await _db.transaction(() async {
+      final existing = await getPaymentMethodById(id);
+      if (existing == null) {
+        throw const NotFoundFailure('payment_method_not_found');
+      }
+      if (reassignToId != null) {
+        if (reassignToId == id) {
+          throw const ValidationFailure('payment_method_same_replacement');
+        }
+        final target = await getPaymentMethodById(reassignToId);
+        if (target == null) {
+          throw const NotFoundFailure('payment_method_not_found');
+        }
+        await (_db.update(_db.transactions)
+              ..where((t) => t.paymentMethodId.equals(id)))
+            .write(
+              TransactionsCompanion(
+                paymentMethodId: Value<int?>(reassignToId),
+              ),
+            );
+        await (_db.update(_db.recurringTransactions)
+              ..where((r) => r.paymentMethodId.equals(id)))
+            .write(
+              RecurringTransactionsCompanion(
+                paymentMethodId: Value<int?>(reassignToId),
+              ),
+            );
+      }
+      await (_db.delete(_db.paymentMethods)
+            ..where((m) => m.id.equals(id)))
+          .go();
+    });
+  }
+
   /// Case-insensitive duplicate check.
   Future<bool> _existsWithName(String name, {int? excludeId}) async {
     final rows = await _db.select(_db.paymentMethods).get();

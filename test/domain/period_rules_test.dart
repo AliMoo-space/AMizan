@@ -624,4 +624,141 @@ void main() {
       );
     });
   });
+
+  group('End-of-cycle detection & extension rules', () {
+    test('isAtOrPastScheduledEnd triggers on end day and after, never before or open-ended', () {
+      final p = period(
+        id: 1,
+        start: DateTime(2026, 1, 1),
+        end: DateTime(2026, 1, 31),
+      );
+      expect(
+        PeriodRules.isAtOrPastScheduledEnd(
+          activePeriod: p,
+          today: DateTime(2026, 1, 30),
+        ),
+        isFalse,
+      );
+      expect(
+        PeriodRules.isAtOrPastScheduledEnd(
+          activePeriod: p,
+          today: DateTime(2026, 1, 31),
+        ),
+        isTrue,
+      );
+      expect(
+        PeriodRules.isAtOrPastScheduledEnd(
+          activePeriod: p,
+          today: DateTime(2026, 2, 3),
+        ),
+        isTrue,
+      );
+      expect(
+        PeriodRules.daysPastScheduledEnd(
+          activePeriod: p,
+          today: DateTime(2026, 2, 3),
+        ),
+        3,
+      );
+      expect(
+        PeriodRules.isAtOrPastScheduledEnd(
+          activePeriod: period(id: 2, start: DateTime(2026, 1, 1)),
+          today: DateTime(2026, 12, 31),
+        ),
+        isFalse,
+      );
+    });
+
+    test('suggestedExtendedEndDate anchors to max(today, endDate)', () {
+      final p = period(
+        id: 1,
+        start: DateTime(2026, 1, 1),
+        end: DateTime(2026, 1, 31),
+      );
+      // Before end: extends from endDate
+      expect(
+        PeriodRules.suggestedExtendedEndDate(
+          activePeriod: p,
+          today: DateTime(2026, 1, 20),
+          addDays: 7,
+        ),
+        DateTime(2026, 2, 7),
+      );
+      // Overdue by 5 days: extends from today so new date is in the future
+      expect(
+        PeriodRules.suggestedExtendedEndDate(
+          activePeriod: p,
+          today: DateTime(2026, 2, 5),
+          addDays: 7,
+        ),
+        DateTime(2026, 2, 12),
+      );
+      expect(
+        PeriodRules.suggestedExtendedEndDate(
+          activePeriod: p,
+          today: DateTime(2026, 1, 31),
+          addMonths: 1,
+        ),
+        DateTime(2026, 2, 28),
+      );
+    });
+
+    test('validateExtendEndDate enforces active status, later date, and non-overlap', () {
+      final active = period(
+        id: 1,
+        start: DateTime(2026, 1, 1),
+        end: DateTime(2026, 1, 31),
+      );
+      final closed = period(
+        id: 2,
+        start: DateTime(2025, 12, 1),
+        end: DateTime(2025, 12, 31),
+        status: PeriodStatus.closed,
+      );
+
+      // Valid later date and open-ended conversion
+      PeriodRules.validateExtendEndDate(
+        activePeriod: active,
+        newEndDate: DateTime(2026, 2, 15),
+        existingPeriods: <FinancialPeriod>[closed, active],
+      );
+      PeriodRules.validateExtendEndDate(
+        activePeriod: active,
+        newEndDate: null,
+        existingPeriods: <FinancialPeriod>[closed, active],
+      );
+
+      // Rejects closed period
+      expect(
+        () => PeriodRules.validateExtendEndDate(
+          activePeriod: closed,
+          newEndDate: DateTime(2026, 1, 5),
+          existingPeriods: <FinancialPeriod>[closed, active],
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_closed_immutable',
+          ),
+        ),
+      );
+
+      // Rejects same or earlier date
+      expect(
+        () => PeriodRules.validateExtendEndDate(
+          activePeriod: active,
+          newEndDate: DateTime(2026, 1, 31),
+          existingPeriods: <FinancialPeriod>[active],
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_extend_not_later',
+          ),
+        ),
+      );
+    });
+  });
 }

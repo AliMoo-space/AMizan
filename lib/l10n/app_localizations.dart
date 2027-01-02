@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -227,6 +230,174 @@ abstract class AppLocalizations {
   /// **'Available balance'**
   String get availableBalance;
 
+  /// No description provided for @catIconBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get catIconBank;
+
+  /// No description provided for @catIconBankReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank return'**
+  String get catIconBankReturn;
+
+  /// No description provided for @catIconBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Books'**
+  String get catIconBooks;
+
+  /// No description provided for @catIconBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get catIconBusiness;
+
+  /// No description provided for @catIconCoffeeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get catIconCoffeeShort;
+
+  /// No description provided for @catIconCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get catIconCommission;
+
+  /// No description provided for @catIconDividends.
+  ///
+  /// In en, this message translates to:
+  /// **'Dividends'**
+  String get catIconDividends;
+
+  /// No description provided for @catIconElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get catIconElectricity;
+
+  /// No description provided for @catIconFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get catIconFuel;
+
+  /// No description provided for @catIconGoldAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold & assets'**
+  String get catIconGoldAssets;
+
+  /// No description provided for @catIconIncentives.
+  ///
+  /// In en, this message translates to:
+  /// **'Incentives'**
+  String get catIconIncentives;
+
+  /// No description provided for @catIconInstallments.
+  ///
+  /// In en, this message translates to:
+  /// **'Installments'**
+  String get catIconInstallments;
+
+  /// No description provided for @catIconInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get catIconInternet;
+
+  /// No description provided for @catIconInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get catIconInvoices;
+
+  /// No description provided for @catIconJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get catIconJob;
+
+  /// No description provided for @catIconMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get catIconMusic;
+
+  /// No description provided for @catIconPayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payouts'**
+  String get catIconPayouts;
+
+  /// No description provided for @catIconPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get catIconPets;
+
+  /// No description provided for @catIconPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get catIconPharmacy;
+
+  /// No description provided for @catIconPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get catIconPhone;
+
+  /// No description provided for @catIconProfits.
+  ///
+  /// In en, this message translates to:
+  /// **'Profits'**
+  String get catIconProfits;
+
+  /// No description provided for @catIconResale.
+  ///
+  /// In en, this message translates to:
+  /// **'Resale'**
+  String get catIconResale;
+
+  /// No description provided for @catIconSavingsReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings return'**
+  String get catIconSavingsReturn;
+
+  /// No description provided for @catIconSpecialIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Special income'**
+  String get catIconSpecialIncome;
+
+  /// No description provided for @catIconSports.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports'**
+  String get catIconSports;
+
+  /// No description provided for @catIconSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get catIconSupport;
+
+  /// No description provided for @catIconTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get catIconTransfers;
+
+  /// No description provided for @catIconVouchers.
+  ///
+  /// In en, this message translates to:
+  /// **'Vouchers'**
+  String get catIconVouchers;
+
   /// No description provided for @categoriesAddExpense.
   ///
   /// In en, this message translates to:
@@ -250,6 +421,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New category'**
   String get categoriesAddTitle;
+
+  /// No description provided for @categoriesAutoColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Color auto-matches the icon — tap any color to customize'**
+  String get categoriesAutoColorHint;
 
   /// No description provided for @categoriesColor.
   ///
@@ -335,6 +512,18 @@ abstract class AppLocalizations {
   /// **'Icon'**
   String get categoriesIcon;
 
+  /// No description provided for @categoriesIconsExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get categoriesIconsExpense;
+
+  /// No description provided for @categoriesIconsIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get categoriesIconsIncome;
+
   /// No description provided for @categoriesIncome.
   ///
   /// In en, this message translates to:
@@ -353,6 +542,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get categoriesName;
 
+  /// No description provided for @categoriesNameSuggestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {name}'**
+  String categoriesNameSuggestionHint(String name);
+
   /// No description provided for @categoriesPresetBadge.
   ///
   /// In en, this message translates to:
@@ -364,6 +559,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hidden preset categories restored'**
   String get categoriesPresetsRestored;
+
+  /// No description provided for @categoriesPreviewPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Category preview'**
+  String get categoriesPreviewPlaceholder;
 
   /// No description provided for @categoriesRestorePresets.
   ///
@@ -497,11 +698,155 @@ abstract class AppLocalizations {
   /// **'British Pound (GBP)'**
   String get currencyNameGBP;
 
+  /// No description provided for @currencyNameSAR.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Riyal (SAR)'**
+  String get currencyNameSAR;
+
   /// No description provided for @currencyNameUSD.
   ///
   /// In en, this message translates to:
   /// **'US Dollar (USD)'**
   String get currencyNameUSD;
+
+  /// No description provided for @dailySpendingAverageLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily average is {amount} over {days} days'**
+  String dailySpendingAverageLine(String amount, int days);
+
+  /// No description provided for @dailySpendingAverageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily avg {amount}'**
+  String dailySpendingAverageShort(String amount);
+
+  /// No description provided for @dailySpendingCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get dailySpendingCategoriesTitle;
+
+  /// No description provided for @dailySpendingDayPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {amount}'**
+  String dailySpendingDayPill(String amount);
+
+  /// No description provided for @dailySpendingDayTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent on this day'**
+  String get dailySpendingDayTotalLabel;
+
+  /// No description provided for @dailySpendingEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses recorded on this day'**
+  String get dailySpendingEmptyDay;
+
+  /// No description provided for @dailySpendingFormulaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated as start-of-day balance ÷ {days} remaining days'**
+  String dailySpendingFormulaNote(int days);
+
+  /// No description provided for @dailySpendingLast7DaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days spending'**
+  String get dailySpendingLast7DaysTitle;
+
+  /// No description provided for @dailySpendingOverBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String dailySpendingOverBy(String amount);
+
+  /// No description provided for @dailySpendingOverShort.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} over'**
+  String dailySpendingOverShort(String amount);
+
+  /// No description provided for @dailySpendingRemainingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String dailySpendingRemainingShort(String amount);
+
+  /// No description provided for @dailySpendingRemainingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left today'**
+  String dailySpendingRemainingToday(String amount);
+
+  /// No description provided for @dailySpendingSafeLimitLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe daily limit: {amount}'**
+  String dailySpendingSafeLimitLine(String amount);
+
+  /// No description provided for @dailySpendingSafeLimitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit {amount}'**
+  String dailySpendingSafeLimitShort(String amount);
+
+  /// No description provided for @dailySpendingStatusNearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Near limit'**
+  String get dailySpendingStatusNearLimit;
+
+  /// No description provided for @dailySpendingStatusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending'**
+  String get dailySpendingStatusNone;
+
+  /// No description provided for @dailySpendingStatusOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over daily limit'**
+  String get dailySpendingStatusOverLimit;
+
+  /// No description provided for @dailySpendingStatusSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get dailySpendingStatusSafe;
+
+  /// No description provided for @dailySpendingTapDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any day to inspect'**
+  String get dailySpendingTapDayHint;
+
+  /// No description provided for @dailySpendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spending breakdown'**
+  String get dailySpendingTitle;
+
+  /// No description provided for @dailySpendingTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dailySpendingTodayLabel;
+
+  /// No description provided for @dailySpendingTransactionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day expenses'**
+  String get dailySpendingTransactionsTitle;
+
+  /// No description provided for @dailySpendingYesterdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dailySpendingYesterdayLabel;
 
   /// No description provided for @dataManagementAboutBody.
   ///
@@ -786,6 +1131,12 @@ abstract class AppLocalizations {
   /// **'Cannot change the budget of a closed period'**
   String get errorPeriodClosedBudgetImmutable;
 
+  /// No description provided for @errorPeriodClosedImmutable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot modify a closed period'**
+  String get errorPeriodClosedImmutable;
+
   /// No description provided for @errorPeriodClosedOpeningBalanceImmutable.
   ///
   /// In en, this message translates to:
@@ -797,6 +1148,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The end date is before the start date'**
   String get errorPeriodEndBeforeStart;
+
+  /// No description provided for @errorPeriodExtendNotLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The new end date must be after the current end date'**
+  String get errorPeriodExtendNotLater;
 
   /// No description provided for @errorPeriodHasTransactions.
   ///
@@ -1128,6 +1485,12 @@ abstract class AppLocalizations {
   /// **'Ends today'**
   String get homePeriodEndsToday;
 
+  /// No description provided for @homePeriodOverdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {count}d ago'**
+  String homePeriodOverdueDays(int count);
+
   /// No description provided for @homePeriodStartsOn.
   ///
   /// In en, this message translates to:
@@ -1193,6 +1556,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all'**
   String get homeViewAll;
+
+  /// No description provided for @homeViewHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View transaction history'**
+  String get homeViewHistory;
 
   /// No description provided for @homeWelcomeBody.
   ///
@@ -1260,17 +1629,59 @@ abstract class AppLocalizations {
   /// **'Statistics'**
   String get navStatistics;
 
+  /// No description provided for @navSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get navSuggestions;
+
   /// No description provided for @navTransactions.
   ///
   /// In en, this message translates to:
   /// **'Transactions'**
   String get navTransactions;
 
+  /// No description provided for @paymentMethodDefaultTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get paymentMethodDefaultTag;
+
   /// No description provided for @paymentMethodsAddTitle.
   ///
   /// In en, this message translates to:
   /// **'New payment method'**
   String get paymentMethodsAddTitle;
+
+  /// No description provided for @paymentMethodsAutoTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type auto-detects from name — tap any type to change'**
+  String get paymentMethodsAutoTypeHint;
+
+  /// No description provided for @paymentMethodsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'«{name}» will be permanently deleted.'**
+  String paymentMethodsDeleteBody(String name);
+
+  /// No description provided for @paymentMethodsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete payment method?'**
+  String get paymentMethodsDeleteTitle;
+
+  /// No description provided for @paymentMethodsDeleteWithUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'This method is used by {count} entries. Past transactions will stay safely intact — you can move them to another method or leave them unassigned.'**
+  String paymentMethodsDeleteWithUsage(int count);
+
+  /// No description provided for @paymentMethodsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method deleted'**
+  String get paymentMethodsDeleted;
 
   /// No description provided for @paymentMethodsDisabled.
   ///
@@ -1296,11 +1707,35 @@ abstract class AppLocalizations {
   /// **'No payment methods yet'**
   String get paymentMethodsEmptyTitle;
 
+  /// No description provided for @paymentMethodsKeepUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave unassigned'**
+  String get paymentMethodsKeepUnassigned;
+
+  /// No description provided for @paymentMethodsMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move linked entries to'**
+  String get paymentMethodsMoveTo;
+
   /// No description provided for @paymentMethodsName.
   ///
   /// In en, this message translates to:
   /// **'Name'**
   String get paymentMethodsName;
+
+  /// No description provided for @paymentMethodsPreviewPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method preview'**
+  String get paymentMethodsPreviewPlaceholder;
+
+  /// No description provided for @paymentMethodsQuickPresetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular methods (quick pick)'**
+  String get paymentMethodsQuickPresetsTitle;
 
   /// No description provided for @paymentMethodsSaved.
   ///
@@ -1355,6 +1790,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobile Wallet'**
   String get paymentMethodsTypeWallet;
+
+  /// No description provided for @paymentPresetApplePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Pay'**
+  String get paymentPresetApplePay;
+
+  /// No description provided for @paymentPresetBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer'**
+  String get paymentPresetBankTransfer;
+
+  /// No description provided for @paymentPresetInstapay.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay'**
+  String get paymentPresetInstapay;
+
+  /// No description provided for @paymentPresetMada.
+  ///
+  /// In en, this message translates to:
+  /// **'Mada'**
+  String get paymentPresetMada;
+
+  /// No description provided for @paymentPresetStcPay.
+  ///
+  /// In en, this message translates to:
+  /// **'STC Pay'**
+  String get paymentPresetStcPay;
+
+  /// No description provided for @paymentPresetVodafoneCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Vodafone Cash'**
+  String get paymentPresetVodafoneCash;
 
   /// No description provided for @periodActive.
   ///
@@ -1446,11 +1917,59 @@ abstract class AppLocalizations {
   /// **'End period'**
   String get periodEndAction;
 
+  /// No description provided for @periodEndAlertOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle passed its scheduled end {days} days ago. Extend it or close it to start a new one.'**
+  String periodEndAlertOverdueBody(int days);
+
+  /// No description provided for @periodEndAlertOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle end date passed'**
+  String get periodEndAlertOverdueTitle;
+
+  /// No description provided for @periodEndAlertRemindLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me later'**
+  String get periodEndAlertRemindLater;
+
+  /// No description provided for @periodEndAlertTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your active cycle ends today. Would you like to extend it or close it and start a new one?'**
+  String get periodEndAlertTodayBody;
+
+  /// No description provided for @periodEndAlertTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle ends today'**
+  String get periodEndAlertTodayTitle;
+
   /// No description provided for @periodEndAndStartNew.
   ///
   /// In en, this message translates to:
   /// **'End period & start new'**
   String get periodEndAndStartNew;
+
+  /// No description provided for @periodEndBannerOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" was scheduled to end on {date}. Extend it or close it now.'**
+  String periodEndBannerOverdueBody(String name, String date);
+
+  /// No description provided for @periodEndBannerTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" ends today — extend it or close and start a new cycle?'**
+  String periodEndBannerTodayBody(String name);
+
+  /// No description provided for @periodEndCloseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Close & new'**
+  String get periodEndCloseShort;
 
   /// No description provided for @periodEndDate.
   ///
@@ -1463,6 +1982,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expenses'**
   String get periodExpense;
+
+  /// No description provided for @periodExtendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend cycle'**
+  String get periodExtendAction;
+
+  /// No description provided for @periodExtendChooseDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose extension'**
+  String get periodExtendChooseDuration;
+
+  /// No description provided for @periodExtendConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm extension'**
+  String get periodExtendConfirmAction;
+
+  /// No description provided for @periodExtendCustomDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom date'**
+  String get periodExtendCustomDate;
+
+  /// No description provided for @periodExtendMakeOpenEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-ended'**
+  String get periodExtendMakeOpenEnded;
+
+  /// No description provided for @periodExtendNewEndDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New end date'**
+  String get periodExtendNewEndDateLabel;
+
+  /// No description provided for @periodExtendPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get periodExtendPickDate;
+
+  /// No description provided for @periodExtendPlus15Days.
+  ///
+  /// In en, this message translates to:
+  /// **'+15 days'**
+  String get periodExtendPlus15Days;
+
+  /// No description provided for @periodExtendPlus1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 month'**
+  String get periodExtendPlus1Month;
+
+  /// No description provided for @periodExtendPlus7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'+7 days'**
+  String get periodExtendPlus7Days;
+
+  /// No description provided for @periodExtendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add extra days or pick a new end date for your active cycle without affecting transactions.'**
+  String get periodExtendSubtitle;
+
+  /// No description provided for @periodExtendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend financial cycle'**
+  String get periodExtendTitle;
+
+  /// No description provided for @periodExtendedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle extended'**
+  String get periodExtendedDone;
 
   /// No description provided for @periodHistoryTitle.
   ///
@@ -3216,6 +3813,12 @@ abstract class AppLocalizations {
   /// **'Average daily spending'**
   String get statisticsAverageDaily;
 
+  /// No description provided for @statisticsAverageDailyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {days} days'**
+  String statisticsAverageDailyDays(int days);
+
   /// No description provided for @statisticsCompareTitle.
   ///
   /// In en, this message translates to:
@@ -3312,6 +3915,12 @@ abstract class AppLocalizations {
   /// **'Bonuses'**
   String get suggestedCatBonuses;
 
+  /// No description provided for @suggestedCatCashback.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashback'**
+  String get suggestedCatCashback;
+
   /// No description provided for @suggestedCatCoffee.
   ///
   /// In en, this message translates to:
@@ -3402,11 +4011,23 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get suggestedCatOther;
 
+  /// No description provided for @suggestedCatRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental'**
+  String get suggestedCatRental;
+
   /// No description provided for @suggestedCatSalary.
   ///
   /// In en, this message translates to:
   /// **'Salary'**
   String get suggestedCatSalary;
+
+  /// No description provided for @suggestedCatSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get suggestedCatSales;
 
   /// No description provided for @suggestedCatShopping.
   ///
@@ -3432,6 +4053,362 @@ abstract class AppLocalizations {
   /// **'Travel'**
   String get suggestedCatTravelSavings;
 
+  /// No description provided for @suggestionActionDailySpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spending details'**
+  String get suggestionActionDailySpending;
+
+  /// No description provided for @suggestionActionManageCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage cycle'**
+  String get suggestionActionManageCycle;
+
+  /// No description provided for @suggestionActionOpenSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get suggestionActionOpenSavings;
+
+  /// No description provided for @suggestionActionReviewRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Review recurring'**
+  String get suggestionActionReviewRecurring;
+
+  /// No description provided for @suggestionActionViewCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'View category entries'**
+  String get suggestionActionViewCategory;
+
+  /// No description provided for @suggestionActionViewStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Open statistics'**
+  String get suggestionActionViewStats;
+
+  /// No description provided for @suggestionBurnRateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'At your current pace, your balance could run out in ~{days} days before the cycle ends. Aiming for {safeLimit}/day keeps you safe.'**
+  String suggestionBurnRateBody(int days, String safeLimit);
+
+  /// No description provided for @suggestionBurnRateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance may run out early'**
+  String get suggestionBurnRateTitle;
+
+  /// No description provided for @suggestionCycleEndingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{periodName}\" is wrapping up with {balanceAmount} available. Decide whether to extend it or close and start a new cycle.'**
+  String suggestionCycleEndingBody(String periodName, String balanceAmount);
+
+  /// No description provided for @suggestionCycleEndingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle ends in {days} days'**
+  String suggestionCycleEndingTitle(int days);
+
+  /// No description provided for @suggestionDailyHealthyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {avgAmount}/day average sits comfortably below your safe limit, pointing to a projected {surplusAmount} end-of-cycle surplus.'**
+  String suggestionDailyHealthyBody(String avgAmount, String surplusAmount);
+
+  /// No description provided for @suggestionDailyHealthyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy daily spending pace'**
+  String get suggestionDailyHealthyTitle;
+
+  /// No description provided for @suggestionDailyOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s spending exceeded your safe daily limit ({limitAmount}) by {overAmount}. Try pacing lighter tomorrow to rebalance.'**
+  String suggestionDailyOverBody(String overAmount, String limitAmount);
+
+  /// No description provided for @suggestionDailyOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Over today\'s daily limit'**
+  String get suggestionDailyOverTitle;
+
+  /// No description provided for @suggestionDeficitChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortfall {amount}'**
+  String suggestionDeficitChip(String amount);
+
+  /// No description provided for @suggestionDropBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice work! You reduced your daily spending by {deltaDaily}/day compared to \"{periodName}\".'**
+  String suggestionDropBody(String periodName, String deltaDaily);
+
+  /// No description provided for @suggestionDropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending down {percent}% vs last cycle'**
+  String suggestionDropTitle(int percent);
+
+  /// No description provided for @suggestionOnboardingSavingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your available balance gives room to set aside {suggestedAmount} toward an emergency fund or personal goal.'**
+  String suggestionOnboardingSavingsBody(String suggestedAmount);
+
+  /// No description provided for @suggestionOnboardingSavingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your first savings goal'**
+  String get suggestionOnboardingSavingsTitle;
+
+  /// No description provided for @suggestionOnboardingTrackingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you log at least 2 expenses in the active cycle, the app will calculate your health score and tailored saving tips.'**
+  String get suggestionOnboardingTrackingBody;
+
+  /// No description provided for @suggestionOnboardingTrackingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a few expenses to unlock insights'**
+  String get suggestionOnboardingTrackingTitle;
+
+  /// No description provided for @suggestionRecurringLoadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Active recurring expenses total ~{monthlyTotal}/month ({percent}% of cycle funding). Review your subscriptions for unused ones.'**
+  String suggestionRecurringLoadBody(String monthlyTotal, int percent);
+
+  /// No description provided for @suggestionRecurringLoadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy recurring commitments'**
+  String get suggestionRecurringLoadTitle;
+
+  /// No description provided for @suggestionSpikeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily spending pace is {deltaDaily}/day higher than \"{periodName}\". Check Statistics to spot which category drove the jump.'**
+  String suggestionSpikeBody(String periodName, String deltaDaily);
+
+  /// No description provided for @suggestionSpikeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending up {percent}% vs last cycle'**
+  String suggestionSpikeTitle(int percent);
+
+  /// No description provided for @suggestionSurplusChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Proj. +{amount}'**
+  String suggestionSurplusChip(String amount);
+
+  /// No description provided for @suggestionSurplusSavingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your available cushion lets you put {suggestedAmount} toward \"{goalName}\" ({remainingAmount} left to reach target).'**
+  String suggestionSurplusSavingsBody(
+      String suggestedAmount, String goalName, String remainingAmount);
+
+  /// No description provided for @suggestionSurplusSavingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost your \"{goalName}\" goal'**
+  String suggestionSurplusSavingsTitle(String goalName);
+
+  /// No description provided for @suggestionTopCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{category}\" accounts for {percent}% of your expenses ({totalAmount}). Trimming it by just 15% would save around {savingAmount} this cycle.'**
+  String suggestionTopCategoryBody(
+      String category, int percent, String totalAmount, String savingAmount);
+
+  /// No description provided for @suggestionTopCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High spend on \"{category}\"'**
+  String suggestionTopCategoryTitle(String category);
+
+  /// No description provided for @suggestionsAllClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reviewed all current suggestions for this cycle.'**
+  String get suggestionsAllClearBody;
+
+  /// No description provided for @suggestionsAllClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get suggestionsAllClearTitle;
+
+  /// No description provided for @suggestionsDismissTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss suggestion'**
+  String get suggestionsDismissTooltip;
+
+  /// No description provided for @suggestionsEmptyTopicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try switching topics or viewing all suggestions.'**
+  String get suggestionsEmptyTopicBody;
+
+  /// No description provided for @suggestionsEmptyTopicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions in this section'**
+  String get suggestionsEmptyTopicTitle;
+
+  /// No description provided for @suggestionsHealthAttentionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending is ahead of your safe limit — consider trimming non-essential costs.'**
+  String get suggestionsHealthAttentionBody;
+
+  /// No description provided for @suggestionsHealthAttentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High spending pace'**
+  String get suggestionsHealthAttentionTitle;
+
+  /// No description provided for @suggestionsHealthCautionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending pace is creeping up — review the tips below to stay on budget.'**
+  String get suggestionsHealthCautionBody;
+
+  /// No description provided for @suggestionsHealthCautionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a little care'**
+  String get suggestionsHealthCautionTitle;
+
+  /// No description provided for @suggestionsHealthExcellentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spending pace is well balanced — keep up the strong discipline.'**
+  String get suggestionsHealthExcellentBody;
+
+  /// No description provided for @suggestionsHealthExcellentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent financial pace'**
+  String get suggestionsHealthExcellentTitle;
+
+  /// No description provided for @suggestionsHealthGettingStartedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log daily expenses so the app can analyze your habits and suggest practical savings.'**
+  String get suggestionsHealthGettingStartedBody;
+
+  /// No description provided for @suggestionsHealthGettingStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your smart finance assistant'**
+  String get suggestionsHealthGettingStartedTitle;
+
+  /// No description provided for @suggestionsHealthGoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady trajectory with a few easy ways to save even more.'**
+  String get suggestionsHealthGoodBody;
+
+  /// No description provided for @suggestionsHealthGoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid financial health'**
+  String get suggestionsHealthGoodTitle;
+
+  /// No description provided for @suggestionsOfflinePrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'100% offline on-device analysis — your data never leaves your phone'**
+  String get suggestionsOfflinePrivacyNote;
+
+  /// No description provided for @suggestionsPotentialSavingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings opportunity'**
+  String get suggestionsPotentialSavingLabel;
+
+  /// No description provided for @suggestionsPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get suggestionsPriorityHigh;
+
+  /// No description provided for @suggestionsPriorityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get suggestionsPriorityInfo;
+
+  /// No description provided for @suggestionsPriorityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimize'**
+  String get suggestionsPriorityMedium;
+
+  /// No description provided for @suggestionsPriorityPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Great progress'**
+  String get suggestionsPriorityPositive;
+
+  /// No description provided for @suggestionsProjectedEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected end balance'**
+  String get suggestionsProjectedEndLabel;
+
+  /// No description provided for @suggestionsRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh insights'**
+  String get suggestionsRefreshTooltip;
+
+  /// No description provided for @suggestionsRestoreAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore all'**
+  String get suggestionsRestoreAll;
+
+  /// No description provided for @suggestionsRestoreDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore dismissed ({count})'**
+  String suggestionsRestoreDismissed(int count);
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions'**
+  String get suggestionsTitle;
+
+  /// No description provided for @suggestionsTopicPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get suggestionsTopicPlanning;
+
+  /// No description provided for @suggestionsTopicSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get suggestionsTopicSaving;
+
+  /// No description provided for @suggestionsTopicSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get suggestionsTopicSpending;
+
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
@@ -3449,6 +4426,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get themeSystem;
+
+  /// No description provided for @timePickerAm.
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get timePickerAm;
+
+  /// No description provided for @timePickerClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear time'**
+  String get timePickerClear;
+
+  /// No description provided for @timePickerHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get timePickerHour;
+
+  /// No description provided for @timePickerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get timePickerMinute;
+
+  /// No description provided for @timePickerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get timePickerNow;
+
+  /// No description provided for @timePickerPm.
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get timePickerPm;
+
+  /// No description provided for @timePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select time'**
+  String get timePickerTitle;
 
   /// No description provided for @totalFunds.
   ///
@@ -3666,6 +4685,12 @@ abstract class AppLocalizations {
   /// **'This date is inside a closed period. The transaction is kept in that period and the period stays closed.'**
   String get transactionsClosedPeriodWarning;
 
+  /// No description provided for @transactionsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String transactionsCountLabel(int count);
+
   /// No description provided for @transactionsDeleteBody.
   ///
   /// In en, this message translates to:
@@ -3702,6 +4727,18 @@ abstract class AppLocalizations {
   /// **'All periods'**
   String get transactionsFilterAllPeriods;
 
+  /// No description provided for @transactionsFilterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get transactionsFilterApply;
+
+  /// No description provided for @transactionsFilterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get transactionsFilterButton;
+
   /// No description provided for @transactionsFilterCategory.
   ///
   /// In en, this message translates to:
@@ -3713,6 +4750,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From'**
   String get transactionsFilterDateFrom;
+
+  /// No description provided for @transactionsFilterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get transactionsFilterDateRange;
 
   /// No description provided for @transactionsFilterDateTo.
   ///
@@ -3744,11 +4787,29 @@ abstract class AppLocalizations {
   /// **'Period'**
   String get transactionsFilterPeriod;
 
+  /// No description provided for @transactionsFilterPickRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick custom range'**
+  String get transactionsFilterPickRange;
+
+  /// No description provided for @transactionsFilterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get transactionsFilterReset;
+
   /// No description provided for @transactionsFilterSavings.
   ///
   /// In en, this message translates to:
   /// **'Savings'**
   String get transactionsFilterSavings;
+
+  /// No description provided for @transactionsFilterSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter transactions'**
+  String get transactionsFilterSheetTitle;
 
   /// No description provided for @transactionsFilterType.
   ///
@@ -3767,6 +4828,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transactions match these filters'**
   String get transactionsNoResults;
+
+  /// No description provided for @transactionsQuickLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get transactionsQuickLast7Days;
+
+  /// No description provided for @transactionsQuickThisPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle'**
+  String get transactionsQuickThisPeriod;
+
+  /// No description provided for @transactionsQuickToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get transactionsQuickToday;
 
   /// No description provided for @transactionsSaved.
   ///

@@ -155,7 +155,10 @@ void main() {
         await tester.pumpAndSettle();
 
         final surface = theme.colorScheme.surface;
-        for (final colorValue in CategoryIcons.pickerColors) {
+        for (final colorValue in <int>{
+          ...CategoryIcons.pickerColors,
+          ...CategoryIcons.incomePickerColors,
+        }) {
           final adapted = AppTheme.categoryColorOf(capturedContext, colorValue);
           final ratio = _contrastRatio(adapted, surface);
           expect(
@@ -166,6 +169,25 @@ void main() {
                 'had low contrast ($ratio) on $surface (${theme.brightness})',
           );
         }
+      }
+    });
+
+    test('all income and expense picker icons map to explicit icons', () {
+      for (final iconName in <String>[
+        ...CategoryIcons.incomePickerIcons,
+        ...CategoryIcons.expensePickerIcons,
+      ]) {
+        expect(
+          CategoryIcons.fromName(iconName),
+          isNot(equals(Icons.circle_outlined)),
+          reason: 'Picker icon "$iconName" fell back to default circle icon',
+        );
+        expect(
+          CategoryIcons.pickerColors,
+          contains(CategoryIcons.suggestedColorFor(iconName)),
+          reason:
+              'Suggested color for "$iconName" is not in CategoryIcons.pickerColors',
+        );
       }
     });
   });

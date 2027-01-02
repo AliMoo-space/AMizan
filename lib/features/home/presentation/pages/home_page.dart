@@ -8,8 +8,10 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/financial_period.dart';
+import '../../../../domain/entities/period_summary.dart';
 import '../../../../domain/entities/transaction.dart';
 import '../../../../domain/services/period_rules.dart';
+import '../../../../domain/services/transaction_stats.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../common/widgets/app_about_card.dart';
 import '../../../common/widgets/app_snack_bar.dart';
@@ -21,14 +23,18 @@ import '../../../periods/presentation/cubit/periods_state.dart';
 import '../../../periods/presentation/pages/periods_page.dart';
 import '../../../periods/presentation/pages/reset_period_page.dart';
 import '../../../periods/presentation/widgets/edit_opening_balance_dialog.dart';
+import '../../../periods/presentation/widgets/period_end_decision_sheet.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
+import '../../../recurring/presentation/cubit/recurring_cubit.dart';
 import '../../../savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../statistics/presentation/cubit/statistics_cubit.dart';
+import '../../../suggestions/presentation/manager/suggestions_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../../transactions/presentation/pages/transaction_details_page.dart';
 import '../../../transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
+import '../widgets/daily_spending_sheet.dart';
 
 /// Simplified Home dashboard — Soft Minimal Obsidian & Sapphire identity.
 ///
@@ -71,6 +77,18 @@ class _HomePageState extends State<HomePage> {
     final statisticsCubit = context.read<StatisticsCubit>();
     final savingsGoalsCubit = context.read<SavingsGoalsCubit>();
     final settingsCubit = context.read<SettingsCubit>();
+    SuggestionsCubit? suggestionsCubit;
+    try {
+      suggestionsCubit = context.read<SuggestionsCubit>();
+    } catch (_) {
+      suggestionsCubit = null;
+    }
+    RecurringCubit? recurringCubit;
+    try {
+      recurringCubit = context.read<RecurringCubit>();
+    } catch (_) {
+      recurringCubit = null;
+    }
 
     final future = Future.wait<void>(<Future<void>>[
       periodsCubit.refresh(),
@@ -80,6 +98,8 @@ class _HomePageState extends State<HomePage> {
       statisticsCubit.refresh(),
       savingsGoalsCubit.refresh(),
       settingsCubit.refresh(),
+      if (suggestionsCubit != null) suggestionsCubit.refresh(),
+      if (recurringCubit != null) recurringCubit.refresh(),
     ]);
     _refreshFuture = future;
     future.whenComplete(() {
@@ -240,6 +260,10 @@ class _HomePageState extends State<HomePage> {
                 context.watch<CategoriesCubit>().state.categories;
             final paymentMethods =
                 context.watch<PaymentMethodsCubit>().state.methods;
+            final today = AppDates.startOfDay(DateTime.now());
+            final activePeriodTxs = active == null
+                ? const <Transaction>[]
+                : txCubit.transactionsForPeriod(active.id);
             final recent = active == null
                 ? const <Transaction>[]
                 : txCubit
@@ -249,6 +273,28 @@ class _HomePageState extends State<HomePage> {
             final todayExpenseMinor = txCubit.expenseForDay(
               excludeIds: _dismissingIds,
             );
+            final todayDailySummary = TransactionStats.dailySpendingSummary(
+              periodTransactions: activePeriodTxs,
+              categories: categories,
+              day: today,
+              activePeriod: active,
+              availableBalanceMinor: overview.availableBalanceMinor,
+              today: today,
+              excludeIds: _dismissingIds,
+            );
+            final showPeriodEndBanner =
+                active != null &&
+                summary != null &&
+                PeriodRules.isAtOrPastScheduledEnd(
+                  activePeriod: active,
+                  today: today,
+                );
+            final daysPastEnd = active == null
+                ? 0
+                : PeriodRules.daysPastScheduledEnd(
+                    activePeriod: active,
+                    today: today,
+                  );
             final locale = Localizations.localeOf(context).languageCode;
             final shortDateFormat = DateFormat.MMMd(locale);
             final periodRangeText = active == null
@@ -282,9 +328,29 @@ class _HomePageState extends State<HomePage> {
                           ? null
                           : () => openResetPeriodFlow(context, active),
                     ),
+                    if (showPeriodEndBanner) ...<Widget>[
+                      const SizedBox(height: 14),
+                      _PeriodEndAlertBanner(
+                        summary: summary,
+                        daysPastEnd: daysPastEnd,
+                        scheduledEndText: AppDates.format(
+                          shortDateFormat,
+                          active.endDate!,
+                        ),
+                        onExtend: () => showPeriodEndDecisionSheet(
+                          context,
+                          summary: summary,
+                          isEndAlert: true,
+                        ),
+                        onCloseAndNew: () => openResetPeriodFlow(
+                          context,
+                          active,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 18),
 
-                    // 1. Prominent tappable Available Balance card with today's spending.
+                    // 1. Prominent tappable Available Balance card with interactive today's spending.
                     _BalanceHeroCard(
                       label: l10n.availableBalance,
                       editHint: l10n.homeEditOpeningBalanceHint,
@@ -297,6 +363,8 @@ class _HomePageState extends State<HomePage> {
                         todayExpenseMinor,
                         currencyCode: currencyCode,
                       ),
+                      dailySummary: active == null ? null : todayDailySummary,
+                      currencyCode: currencyCode,
                       hidden: hideBalance,
                       toggleTooltip: hideBalance
                           ? l10n.homeShowBalance
@@ -309,6 +377,9 @@ class _HomePageState extends State<HomePage> {
                                 settingsState.defaultOpeningBalanceMinor,
                         currencyCode: currencyCode,
                       ),
+                      onTapDailySpending: active == null
+                          ? null
+                          : () => showDailySpendingSheet(context),
                       onToggleHidden: () =>
                           context.read<SettingsCubit>().toggleHideBalance(),
                     ),
@@ -333,6 +404,8 @@ class _HomePageState extends State<HomePage> {
                         openingBalanceMinor: summary?.openingBalanceMinor ?? 0,
                         currencyCode: currencyCode,
                         hidden: hideBalance,
+                        hasPastTransactions:
+                            txCubit.state.transactions.isNotEmpty,
                         onAddTransaction: () => _openAddTransaction(context),
                         onEditOpeningBalance: () => _editOpeningBalance(
                           context,
@@ -342,6 +415,7 @@ class _HomePageState extends State<HomePage> {
                                   settingsState.defaultOpeningBalanceMinor,
                           currencyCode: currencyCode,
                         ),
+                        onViewAllTransactions: widget.onViewAllTransactions,
                       )
                     else
                       LedgerSection(
@@ -447,7 +521,162 @@ class _HomePageState extends State<HomePage> {
     final remaining = end.difference(today).inDays;
     if (remaining == 0) return l10n.homePeriodEndsToday;
     if (remaining > 0) return l10n.homePeriodDaysLeft(remaining);
-    return null;
+    return l10n.homePeriodOverdueDays(-remaining);
+  }
+}
+
+/// Persistent end-of-cycle banner shown on Home when the active period has
+/// reached or passed its scheduled end date, letting the user decide whether
+/// to extend the current cycle or close it and start a new one.
+class _PeriodEndAlertBanner extends StatelessWidget {
+  const _PeriodEndAlertBanner({
+    required this.summary,
+    required this.daysPastEnd,
+    required this.scheduledEndText,
+    required this.onExtend,
+    required this.onCloseAndNew,
+  });
+
+  final PeriodSummary summary;
+  final int daysPastEnd;
+  final String scheduledEndText;
+  final VoidCallback onExtend;
+  final VoidCallback onCloseAndNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isOverdue = daysPastEnd > 0;
+    final accent =
+        isOverdue ? theme.colorScheme.error : AppTheme.warningOf(context);
+    final softBg = isOverdue
+        ? AppTheme.expenseSoftOf(context)
+        : AppTheme.warningSoftOf(context);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Color.alphaBlend(
+                accent.withValues(alpha: 0.14),
+                theme.colorScheme.surface,
+              )
+            : Color.alphaBlend(
+                accent.withValues(alpha: 0.08),
+                theme.colorScheme.surface,
+              ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: accent.withValues(alpha: isDark ? 0.50 : 0.36),
+          width: 1.25,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: softBg,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  isOverdue
+                      ? Icons.event_busy_rounded
+                      : Icons.event_available_rounded,
+                  size: 20,
+                  color: accent,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      isOverdue
+                          ? l10n.periodEndAlertOverdueTitle
+                          : l10n.periodEndAlertTodayTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: accent,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isOverdue
+                          ? l10n.periodEndBannerOverdueBody(
+                              summary.period.name,
+                              scheduledEndText,
+                            )
+                          : l10n.periodEndBannerTodayBody(summary.period.name),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onExtend,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 9,
+                    ),
+                  ),
+                  icon: const Icon(Icons.update_rounded, size: 17),
+                  label: Text(
+                    l10n.periodExtendAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onCloseAndNew,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: accent,
+                    side: BorderSide(color: accent.withValues(alpha: 0.50)),
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 9,
+                    ),
+                  ),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 17),
+                  label: Text(
+                    l10n.periodEndCloseShort,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -703,7 +932,7 @@ class _HomeHeader extends StatelessWidget {
 }
 
 /// Tappable Sapphire hero card showing Available Balance (with an edit
-/// opening balance affordance) and Today's Spending.
+/// opening balance affordance) and an interactive Today's Spending panel.
 class _BalanceHeroCard extends StatelessWidget {
   const _BalanceHeroCard({
     required this.label,
@@ -711,9 +940,12 @@ class _BalanceHeroCard extends StatelessWidget {
     required this.amountText,
     required this.todayExpenseLabel,
     required this.todayExpenseText,
+    required this.dailySummary,
+    required this.currencyCode,
     required this.hidden,
     required this.toggleTooltip,
     required this.onTap,
+    required this.onTapDailySpending,
     required this.onToggleHidden,
   });
 
@@ -722,9 +954,12 @@ class _BalanceHeroCard extends StatelessWidget {
   final String amountText;
   final String todayExpenseLabel;
   final String todayExpenseText;
+  final DailySpendingSummary? dailySummary;
+  final String currencyCode;
   final bool hidden;
   final String toggleTooltip;
   final VoidCallback onTap;
+  final VoidCallback? onTapDailySpending;
   final VoidCallback onToggleHidden;
 
   @override
@@ -880,69 +1115,13 @@ class _BalanceHeroCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(
-                            alpha: isDark ? 0.08 : 0.14,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withValues(
-                              alpha: isDark ? 0.10 : 0.18,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Icon(
-                                Icons.today_rounded,
-                                size: 16,
-                                color: Colors.white.withValues(alpha: 0.94),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                todayExpenseLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.88),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 150),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: Text(
-                                  hidden ? '••••' : todayExpenseText,
-                                  textDirection: TextDirection.ltr,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: hidden ? 2 : null,
-                                    fontFeatures: AppTheme.tabularFigures,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      _TodaySpendingHeroStrip(
+                        label: todayExpenseLabel,
+                        amountText: todayExpenseText,
+                        dailySummary: dailySummary,
+                        currencyCode: currencyCode,
+                        hidden: hidden,
+                        onTap: onTapDailySpending,
                       ),
                     ],
                   ),
@@ -956,7 +1135,225 @@ class _BalanceHeroCard extends StatelessWidget {
   }
 }
 
-/// Single compact card summarizing active-period Income and Expenses.
+/// Interactive Today's Spending strip inside the Balance hero card showing
+/// today's total, transaction count, safe daily limit progress, and remaining
+/// allowance — tapping opens the full Daily Spending Breakdown sheet.
+class _TodaySpendingHeroStrip extends StatelessWidget {
+  const _TodaySpendingHeroStrip({
+    required this.label,
+    required this.amountText,
+    required this.dailySummary,
+    required this.currencyCode,
+    required this.hidden,
+    required this.onTap,
+  });
+
+  final String label;
+  final String amountText;
+  final DailySpendingSummary? dailySummary;
+  final String currencyCode;
+  final bool hidden;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final summary = dailySummary;
+    final safeLimit = summary?.safeDailyAllowanceMinor;
+    final remaining = summary?.remainingAllowanceMinor;
+    final ratio = (summary?.allowanceUsageRatio ?? 0).clamp(0.0, 1.0);
+
+    final Color progressColor = switch (summary?.status) {
+      DailySpendingStatus.overLimit => const Color(0xFFFDA4AF),
+      DailySpendingStatus.nearLimit => const Color(0xFFFCD34D),
+      _ => const Color(0xFF6EE7B7),
+    };
+
+    return Material(
+      color: Colors.white.withValues(alpha: isDark ? 0.08 : 0.14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.20),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: Colors.white.withValues(alpha: 0.14),
+        highlightColor: Colors.white.withValues(alpha: 0.08),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(
+                      Icons.today_rounded,
+                      size: 16,
+                      color: Colors.white.withValues(alpha: 0.94),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (!hidden &&
+                            summary != null &&
+                            summary.transactionCount > 0) ...<Widget>[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 1.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${summary.transactionCount}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        hidden ? '••••' : amountText,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: hidden ? 2 : null,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (onTap != null) ...<Widget>[
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: Colors.white.withValues(alpha: 0.80),
+                    ),
+                  ],
+                ],
+              ),
+              if (!hidden && summary != null) ...<Widget>[
+                if (safeLimit != null) ...<Widget>[
+                  const SizedBox(height: 9),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: ratio,
+                      minHeight: 5,
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          l10n.dailySpendingSafeLimitShort(
+                            Money.format(safeLimit, currencyCode: currencyCode),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.86),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (remaining != null) ...<Widget>[
+                        const SizedBox(width: 8),
+                        Text(
+                          remaining >= 0
+                              ? l10n.dailySpendingRemainingShort(
+                                  Money.format(
+                                    remaining,
+                                    currencyCode: currencyCode,
+                                  ),
+                                )
+                              : l10n.dailySpendingOverShort(
+                                  Money.format(
+                                    -remaining,
+                                    currencyCode: currencyCode,
+                                  ),
+                                ),
+                          maxLines: 1,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: progressColor,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ] else if (summary.averageDailyExpenseMinor > 0) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.dailySpendingAverageShort(
+                      Money.format(
+                        summary.averageDailyExpenseMinor,
+                        currencyCode: currencyCode,
+                      ),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.84),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dual tinted summary cards for active-period Income (emerald) and
+/// Expenses (crimson), giving clear at-a-glance visual separation.
 class _CompactPeriodSummary extends StatelessWidget {
   const _CompactPeriodSummary({
     required this.incomeLabel,
@@ -977,40 +1374,56 @@ class _CompactPeriodSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final incomeColor = AppTheme.incomeOf(context);
+    final incomeSoft = AppTheme.incomeSoftOf(context);
     final expenseColor = theme.colorScheme.error;
+    final expenseSoft = AppTheme.expenseSoftOf(context);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: AppTheme.cardDecoration(context, radius: 20),
+    return IntrinsicHeight(
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(
-            child: _SummaryMetric(
+            child: _SummaryMetricCard(
               label: incomeLabel,
               amount: hidden
                   ? '••••'
                   : Money.format(incomeMinor, currencyCode: currencyCode),
               color: incomeColor,
-              softColor: AppTheme.incomeSoftOf(context),
+              softColor: incomeSoft,
+              surfaceColor: isDark
+                  ? Color.alphaBlend(
+                      incomeColor.withValues(alpha: 0.08),
+                      theme.colorScheme.surface,
+                    )
+                  : Color.alphaBlend(
+                      incomeColor.withValues(alpha: 0.05),
+                      theme.colorScheme.surface,
+                    ),
+              borderColor: incomeColor.withValues(alpha: isDark ? 0.34 : 0.28),
               icon: Icons.south_west_rounded,
             ),
           ),
-          Container(
-            width: 1,
-            height: 40,
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            color: theme.dividerColor,
-          ),
+          const SizedBox(width: 12),
           Expanded(
-            child: _SummaryMetric(
+            child: _SummaryMetricCard(
               label: expenseLabel,
               amount: hidden
                   ? '••••'
                   : Money.format(expenseMinor, currencyCode: currencyCode),
               color: expenseColor,
-              softColor: AppTheme.expenseSoftOf(context),
+              softColor: expenseSoft,
+              surfaceColor: isDark
+                  ? Color.alphaBlend(
+                      expenseColor.withValues(alpha: 0.08),
+                      theme.colorScheme.surface,
+                    )
+                  : Color.alphaBlend(
+                      expenseColor.withValues(alpha: 0.05),
+                      theme.colorScheme.surface,
+                    ),
+              borderColor: expenseColor.withValues(alpha: isDark ? 0.34 : 0.28),
               icon: Icons.north_east_rounded,
             ),
           ),
@@ -1020,12 +1433,14 @@ class _CompactPeriodSummary extends StatelessWidget {
   }
 }
 
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
+class _SummaryMetricCard extends StatelessWidget {
+  const _SummaryMetricCard({
     required this.label,
     required this.amount,
     required this.color,
     required this.softColor,
+    required this.surfaceColor,
+    required this.borderColor,
     required this.icon,
   });
 
@@ -1033,54 +1448,66 @@ class _SummaryMetric extends StatelessWidget {
   final String amount;
   final Color color;
   final Color softColor;
+  final Color surfaceColor;
+  final Color borderColor;
   final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: softColor,
-                borderRadius: BorderRadius.circular(7),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: AppTheme.cardDecoration(
+        context,
+        radius: 18,
+        color: surfaceColor,
+        borderColor: borderColor,
+        borderWidth: 1.25,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: softColor,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, size: 15, color: color),
               ),
-              child: Icon(icon, size: 14, color: color),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            amount,
-            textDirection: TextDirection.ltr,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-              fontFeatures: AppTheme.tabularFigures,
+            ],
+          ),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              amount,
+              textDirection: TextDirection.ltr,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1093,8 +1520,10 @@ class _ZeroTransactionsCard extends StatelessWidget {
     required this.openingBalanceMinor,
     required this.currencyCode,
     required this.hidden,
+    this.hasPastTransactions = false,
     required this.onAddTransaction,
     this.onEditOpeningBalance,
+    this.onViewAllTransactions,
   });
 
   final String? activePeriodName;
@@ -1102,8 +1531,10 @@ class _ZeroTransactionsCard extends StatelessWidget {
   final int openingBalanceMinor;
   final String currencyCode;
   final bool hidden;
+  final bool hasPastTransactions;
   final VoidCallback onAddTransaction;
   final VoidCallback? onEditOpeningBalance;
+  final VoidCallback? onViewAllTransactions;
 
   @override
   Widget build(BuildContext context) {
@@ -1314,6 +1745,22 @@ class _ZeroTransactionsCard extends StatelessWidget {
                     icon: const Icon(Icons.edit_outlined, size: 16),
                     label: Text(
                       l10n.periodEditOpeningBalanceTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+                if (hasPastTransactions &&
+                    onViewAllTransactions != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  TextButton.icon(
+                    onPressed: onViewAllTransactions,
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.onSurfaceVariant,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.history_rounded, size: 16),
+                    label: Text(
+                      l10n.homeViewHistory,
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
